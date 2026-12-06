@@ -180,6 +180,8 @@ footer{padding-bottom:50px;font-size:12px;color:var(--mute)}
 <div class="qp" id="qp"></div>
 <div id="chat"></div>
 <div class="row"><input type="text" id="tin" placeholder="궁금한 걸 물어보거나 일본어로 말해 보세요"><button class="btn" id="tsend">보내기</button><button class="gh" id="tclear">새 대화</button></div>
+<div class="row"><button class="gh" id="tcopy">💬 Claude 앱에 질문하기 (무료)</button></div>
+<p class="note">이 사이트의 AI 튜터는 API 키가 있어야 작동해요. 키가 없다면 위 버튼을 누르세요. 현재 곡·단원 정보가 붙은 질문이 복사되고 Claude 새 대화가 열려요. 거기에 붙여 넣기(Ctrl+V)만 하면 돼요.</p>
 <div id="terr" class="err" hidden></div>
 </section>
 </div>
@@ -560,6 +562,14 @@ async function sendTutor(){
  }catch(e){el.remove();TUT.msgs.pop();$("terr").hidden=false;$("terr").textContent=e.message}
  finally{TUT.busy=false}
 }
+
+$("tcopy").onclick=async()=>{
+ const q=$("tin").value.trim()||"이 내용으로 일본어 회화를 연습할 수 있게 도와줘. 핵심 표현 설명과 짧은 대화 연습을 해 줘.";
+ const txt=`너는 한국 고등학생의 일본어 회화 선생님이야. 교과서는 「고등학교 일본어 회화」(길벗)야. 한국어로 쉽게 설명하고 예문은 일본어와 한국어 뜻을 같이 보여 줘. 노래 가사는 길게 인용하지 마.\n${ctxText()}\n\n질문: ${q}`;
+ try{await navigator.clipboard.writeText(txt);$("terr").hidden=false;$("terr").style.color="var(--ok)";$("terr").textContent="복사했어요. 열린 Claude 창에 붙여 넣으세요."}
+ catch(e){$("terr").hidden=false;$("terr").style.color="";$("terr").textContent="복사에 실패했어요. 아래 내용을 직접 복사해 주세요:\n"+txt}
+ window.open("https://claude.ai/new","_blank","noopener");
+};
 
 /* ---------- 시작 ---------- */
 fetch("vocab.json").then(r=>r.json()).then(v=>{VOCAB=v;renderUnit();renderTutorCtx()}).catch(()=>{$("qerr").hidden=false;$("qerr").textContent="어휘 데이터를 불러오지 못했어요."});
