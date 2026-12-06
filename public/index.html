@@ -177,6 +177,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .vt table{border-collapse:collapse;width:100%;font-size:14px}
 .vt th,.vt td{border:2px solid #e3d3c3;padding:5px 8px;text-align:left;white-space:nowrap}
 .vt th{background:#fff0c9}
+.toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;padding:8px 2px 10px;margin-bottom:6px;background:linear-gradient(var(--bg) 75%,transparent)}
+.toc button{border:2.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--line);color:var(--ink)}
+.toc button[aria-selected=true]{background:#ffd9e6;transform:translateY(1px)}
 .deco{position:fixed;pointer-events:none;font-size:22px;opacity:.7;animation:tw 4s ease-in-out infinite}
 @keyframes tw{50%{transform:scale(1.25) rotate(12deg);opacity:1}}
 </style>
@@ -267,18 +270,19 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <div id="p-unit" role="tabpanel" hidden>
  <div class="pills" id="pills"></div>
  <section class="card" id="uhead"></section>
- <section class="card"><h2>의사소통 기본 표현 <span class="sm">(교재 단원 첫머리 문장)</span></h2><div id="upats"></div></section>
- <section class="card"><h2>💬 술술 말하기 회화 <span class="sm" id="dtitle"></span></h2>
+ <nav class="toc" id="utoc" aria-label="단원 목차"></nav>
+ <section class="card usec" data-sec="pat"><h2>의사소통 기본 표현 <span class="sm">(교재 단원 첫머리 문장)</span></h2><div id="upats"></div></section>
+ <section class="card usec" data-sec="dlg"><h2>💬 술술 말하기 회화 <span class="sm" id="dtitle"></span></h2>
   <div class="row" style="margin-top:4px"><button class="gh" id="dko" aria-pressed="true">해석 ON</button><select id="drole" style="width:auto"></select><button class="gh" id="dplay">🔊 전체 듣기</button></div>
   <p class="note">역할 연습을 고르면 그 역할의 대사가 가려져요. 말해 본 뒤 눌러서 확인하세요.</p>
   <div id="dlg" class="dlg"></div></section>
- <section class="card"><h2>🎯 말하기 콕! 핵심 표현 <span class="sm">(장면별 짧은 대화)</span></h2><div id="kok" class="dlg"></div></section>
- <section class="card"><h2>📐 문법 정리</h2><div id="gram"></div><div id="vtab"></div></section>
- <section class="card"><h2>📝 교과서식 문제</h2>
+ <section class="card usec" data-sec="kok"><h2>🎯 말하기 콕! 핵심 표현 <span class="sm">(장면별 짧은 대화)</span></h2><div id="kok" class="dlg"></div></section>
+ <section class="card usec" data-sec="gram"><h2>📐 문법 정리</h2><div id="gram"></div><div id="vtab"></div></section>
+ <section class="card usec" data-sec="exam"><h2>📝 교과서식 문제</h2>
   <p class="note" style="margin-top:0">빈칸 채우기·뜻 고르기·대답 고르기·듣고 고르기·문법 문제를 섞어서 8문제가 나와요. 틀린 문제는 오답 노트에 모여요.</p>
   <div class="row"><button class="btn" id="tq">8문제 풀기</button><button class="gh" id="twrong">오답 노트</button></div>
   <div id="tqbox" class="quiz" hidden></div></section>
- <section class="card">
+ <section class="card usec" data-sec="vocab">
   <h2>단어·표현</h2>
   <div class="row" style="margin-top:4px">
    <button class="btn" id="ucards">카드로 외우기</button>
@@ -1195,6 +1199,15 @@ function notesGram(b){
  });
 }
 
+
+/* 단원 목차: 한 번에 한 섹션만 보여 주기 */
+const UTOC=[["pat","📘 기본 표현"],["dlg","💬 회화"],["kok","🎯 말하기 콕"],["gram","📐 문법·활용표"],["exam","📝 문제"],["vocab","🔤 단어"],["all","전체 펼치기"]];
+let UTAB="pat";
+function renderToc(){
+ const t=$("utoc");t.innerHTML="";
+ UTOC.forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-selected",UTAB===k);b.onclick=()=>{UTAB=k;renderToc();if(k!=="all")$("utoc").scrollIntoView({block:"start",behavior:"smooth"})};t.appendChild(b)});
+ document.querySelectorAll("#p-unit .usec").forEach(e=>{e.hidden=!(UTAB==="all"||e.dataset.sec===UTAB)});
+}
 /* ---------- 단원 공부 ---------- */
 let CU=1;
 function renderPills(){
@@ -1230,7 +1243,7 @@ function renderUnit(){
  const ids=unitIds(),box=$("ulist");box.innerHTML="";
  ids.forEach((i,k)=>{const c=chipEl(i);c.onclick=()=>openCards(ids,k);box.appendChild(c)});
  if(!ids.length)box.innerHTML="<p class='note'>해당하는 표현이 없어요.</p>";
- renderDialog();renderKok();renderGram();updWrong();
+ renderDialog();renderKok();renderGram();updWrong();renderToc();
 }
 $("ufilter").onchange=renderUnit;
 $("ucards").onclick=()=>{const ids=unitIds();if(ids.length)openCards(ids,0)};
