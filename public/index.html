@@ -180,6 +180,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;padding:8px 2px 10px;margin-bottom:6px;background:linear-gradient(var(--bg) 75%,transparent)}
 .toc button{border:2.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--line);color:var(--ink)}
 .toc button[aria-selected=true]{background:#ffd9e6;transform:translateY(1px)}
+#ytwrap{position:relative;padding-top:56.25%;background:#000;border:3px solid var(--line);border-radius:16px;overflow:hidden;margin-top:10px}
+#ytwrap>div,#ytwrap iframe{position:absolute;inset:0;width:100%;height:100%}
 .deco{position:fixed;pointer-events:none;font-size:22px;opacity:.7;animation:tw 4s ease-in-out infinite}
 @keyframes tw{50%{transform:scale(1.25) rotate(12deg);opacity:1}}
 </style>
@@ -213,6 +215,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  <section class="card">
   <h2>곡 고르기</h2>
   <div id="spbox"></div>
+  <div class="row" id="ytrow"><input type="text" id="yturl" placeholder="또는 YouTube / YouTube Music 링크 붙여 넣기"><button class="gh" id="ytgo">▶ 재생</button></div>
   <div id="spsearch" hidden>
    <div class="row"><input type="text" id="q" placeholder="Spotify에서 곡 제목, 가수 검색"><button class="btn" id="qgo">검색</button></div>
    <ul class="res" id="reslist"></ul>
@@ -230,6 +233,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="player">
    <aside class="np card" style="margin:0">
     <div class="cover" id="cover">♪</div>
+    <div id="ytwrap" hidden><div id="yt"></div></div>
     <h2 id="stitle"></h2>
     <div class="ctrl">
      <button class="pp" id="pp" aria-label="재생/일시정지" disabled>▶</button>
@@ -613,7 +617,7 @@ async function translateAll(){
   }catch(e){$("serr").hidden=false;$("serr").textContent="한글 해석 실패: "+e.message;$("tstat").textContent="";return}
  }
  try{localStorage.setItem(ck,JSON.stringify(LINES.map(l=>[l.ko,l.nt])))}catch(e){}
- $("tstat").textContent=FREE?"무료 기계번역이라 어색할 수 있어요 (벅스 해석을 붙여 넣으면 더 정확해요)":"";
+ $("tstat").textContent=FREE?"무료 기계번역이라 어색할 수 있어요 (해석을 직접 붙여 넣으면 더 정확해요)":"";
 }
 $("offm").onclick=()=>setOff(-0.5);$("offp").onclick=()=>setOff(0.5);
 function setOff(d){OFF=Math.round((OFF+d)*10)/10;$("offv").textContent=(OFF>0?"+":"")+OFF.toFixed(1)+"초"}
@@ -768,6 +772,53 @@ $("anch").onclick=()=>{
  ANCHMODE=!ANCHMODE;$("anch").classList.toggle("on",ANCHMODE);
  $("tstat").textContent=ANCHMODE?"지금 들리는 가사 줄을 눌러 주세요.":"";
 };
+
+/* ---------- YouTube / YouTube Music (링크) ---------- */
+let YTP=null,ytMode=false,YTR=null,YTPOLL=null;
+function ytId(u){const m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:null)}
+function loadYT(){
+ if(YTR)return YTR;
+ YTR=new Promise((res,rej)=>{window.onYouTubeIframeAPIReady=()=>res();const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>{YTR=null;rej(new Error("YouTube 플레이어를 불러오지 못했어요."))};document.head.appendChild(s)});
+ return YTR;
+}
+function ytOff(){
+ if(!ytMode)return;ytMode=false;
+ try{YTP&&YTP.pauseVideo()}catch(e){}
+ $("ytwrap").hidden=true;
+}
+function ytTick(){
+ if(!ytMode||!YTP||!YTP.getCurrentTime)return;
+ try{const st=YTP.getPlayerState();
+  SPS={pos:YTP.getCurrentTime()*1000,dur:(YTP.getDuration()||0)*1000,paused:st!==1,ts:Date.now()};
+  $("pp").textContent=st===1?"⏸":"▶";$("pp").disabled=false;$("seek").disabled=false}catch(e){}
+}
+function cleanYtTitle(t){
+ return t.replace(/[【\[\(（][^】\]\)）]*(official|mv|music video|lyric|audio|歌詞|公式|リリック|full|ver\.?|short|live|cover|ミュージックビデオ)[^】\]\)）]*[】\]\)）]/ig,"").replace(/\s+/g," ").trim();
+}
+async function mountYT(id){
+ await loadYT();
+ try{if(!SPS.paused){if(ACTSDK&&SPP)SPP.pause();else if(SPTOK)spApi("/me/player/pause",{method:"PUT"}).catch(()=>{})}}catch(e){}
+ ytMode=true;$("ytwrap").hidden=false;
+ if(YTP&&YTP.loadVideoById)YTP.loadVideoById(id);
+ else await new Promise(res=>{YTP=new YT.Player("yt",{videoId:id,playerVars:{playsinline:1,rel:0},events:{onReady:()=>res()}})});
+ if(!YTPOLL)YTPOLL=setInterval(ytTick,250);
+ let title="",author="",dur=0;
+ for(let i=0;i<40;i++){
+  await new Promise(r=>setTimeout(r,150));
+  try{const d=YTP.getVideoData();if(d&&d.title&&d.video_id===id){title=d.title;author=d.author||""}dur=YTP.getDuration()||0}catch(e){}
+  if(title&&dur>0)break;
+ }
+ const name=cleanYtTitle(title||"")||"YouTube 영상";
+ const artist=author.replace(/\s*-\s*Topic$/i,"").replace(/VEVO$/i,"").trim();
+ loadLyricsFor({id:"yt_"+id,name,artists:[artist||""],dur,art:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg"});
+}
+$("ytgo").onclick=async()=>{
+ const id=ytId($("yturl").value.trim());
+ if(!id){spMsg("YouTube 또는 YouTube Music 링크를 확인해 주세요.");return}
+ spMsg("");$("qerr").hidden=true;
+ try{await mountYT(id)}catch(e){spMsg(e.message)}
+};
+$("yturl").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)$("ytgo").onclick()});
 /* ---------- 앨범 커버 색으로 분위기 바꾸기 ---------- */
 let THEME=null;
 function resetTheme(){THEME=null;const r=document.documentElement.style;["--t1","--t2"].forEach(k=>r.removeProperty(k))}
@@ -912,6 +963,7 @@ function trackInfo(t){
  return{id:t.id,uri:t.uri||("spotify:track:"+t.id),name:t.name,artists:(t.artists||[]).map(a=>a.name),dur:(t.duration_ms||0)/1000,art:im.length?im[0].url:""};
 }
 async function pickTrack(t){
+ ytOff();
  $("qerr").hidden=true;spMsg("");
  if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}
  const T=trackInfo(t);
@@ -940,7 +992,7 @@ async function loadLyricsFor(T){
   const sv=JSON.parse(localStorage.getItem("ut_pl_"+T.id)||"null");
   if(sv&&sv.lines&&sv.lines.length){
    if(my!==LTOKEN)return;
-   startSong(`${T.name} · ${T.artists.join(", ")}`,sv.lines.map(l=>({t:l.t==null?null:l.t,text:l.text})),sv.ko,sv.nts);
+   startSong(`${[T.name,T.artists.filter(Boolean).join(", ")].filter(Boolean).join(" · ")}`,sv.lines.map(l=>({t:l.t==null?null:l.t,text:l.text})),sv.ko,sv.nts);
    $("seek").disabled=false;$("pp").disabled=false;autoTime(SPS.dur/1000||T.dur);
    $("tstat").textContent="전에 붙여 넣어 둔 가사를 불러왔어요";return;
   }
@@ -958,7 +1010,7 @@ async function loadLyricsFor(T){
   if(my!==LTOKEN)return;
   const lines=j.synced?parseLRC(j.synced):plainLines(j.plain);
   if(!lines.length){noLyrics(T);return}
-  startSong(`${T.name} · ${T.artists.join(", ")}`,lines);
+  startSong(`${[T.name,T.artists.filter(Boolean).join(", ")].filter(Boolean).join(" · ")}`,lines);
   $("seek").disabled=false;$("pp").disabled=false;
   if(!j.synced)spMsg("이 곡은 시간 정보가 없는 가사라서 자동으로 따라가지는 않아요.");
   else if(Math.abs((best.duration||0)-T.dur)>6)spMsg("가사 DB의 곡 길이가 달라서(다른 버전) 싱크가 어긋날 수 있어요. 싱크 보정으로 맞춰 보세요.");
@@ -972,6 +1024,7 @@ function noLyrics(T){
 
 /* 재생 상태 (Web Playback SDK + Spotify 재생 상태 조회) */
 function applyState(T,pos,paused,viaSdk){
+ if(ytMode)return;
  ACTSDK=viaSdk;
  SPS={pos,dur:T.dur*1000,paused,ts:Date.now()};
  $("pp").textContent=paused?"▶":"⏸";$("pp").disabled=false;$("seek").disabled=false;
@@ -1024,16 +1077,19 @@ async function pollState(){
 function pTime(){return SPS.paused?SPS.pos/1000:(SPS.pos+(Date.now()-SPS.ts))/1000}
 function pDur(){return SPS.dur/1000}
 function pSeek(sec){
+ if(ytMode&&YTP){YTP.seekTo(sec,true);SPS.pos=sec*1000;SPS.ts=Date.now();return}
  const ms=Math.max(0,Math.round(sec*1000));
  if(ACTSDK&&SPP)SPP.seek(ms).catch(()=>{});else spApi("/me/player/seek?position_ms="+ms,{method:"PUT"}).catch(e=>spMsg(e.message));
  SPS.pos=ms;SPS.ts=Date.now();
 }
 function pPlay(){
+ if(ytMode&&YTP){YTP.playVideo();return}
  if(!SPS.paused)return;
  if(ACTSDK&&SPP)SPP.resume();else spApi("/me/player/play",{method:"PUT"}).catch(e=>spMsg(playErr(e)));
  SPS.paused=false;SPS.ts=Date.now();$("pp").textContent="⏸";
 }
 function pPause(){
+ if(ytMode&&YTP){YTP.pauseVideo();return}
  if(ACTSDK&&SPP)SPP.pause();else spApi("/me/player/pause",{method:"PUT"}).catch(e=>spMsg(e.message));
  SPS.pos=pTime()*1000;SPS.paused=true;SPS.ts=Date.now();$("pp").textContent="▶";
 }

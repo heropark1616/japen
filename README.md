@@ -32,6 +32,9 @@ vercel dev
 - **교과서 노트**: 표현·단어 / 교과서 문형(단원 첫머리 의사소통 기본 표현) / 가사 빈칸 퀴즈 / 공부 팁·나만의 문장 만들기
 - **단원 공부**: 단원별 기본 표현, 어휘 카드, 퀴즈, 진도 표시
 
+## YouTube / YouTube Music
+곡 고르기 카드의 링크 칸에 YouTube 또는 YouTube Music 링크를 붙여 넣으면 영상이 재생되고, 제목으로 가사를 찾아 재생 시간에 맞춰 따라가요. 로그인·Premium이 필요 없고 모바일에서도 돼요.
+
 ## Spotify 연결 (무료 개발자 앱, 한 번만)
 이 사이트는 Spotify로 곡을 검색·재생하고, 재생 위치에 맞춰 가사를 따라가요.
 1. https://developer.spotify.com/dashboard 에서 **Create app**
