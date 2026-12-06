@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>노래로 배우는 일본어 회화</title>
+<style>#errbar{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#d70015;color:#fff;border-radius:12px;padding:10px 14px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);word-break:break-all}</style>
+<script>
+(function(){
+ function show(m){var b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent="⚠ 오류(눌러서 닫기): "+m}
+ window.addEventListener("error",function(e){show((e.message||"error")+" ["+(e.lineno||"?")+"]")});
+ window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("약속 오류: "+(r&&r.message||r))});
+ window.__boot=setTimeout(function(){show("화면을 만드는 데 시간이 오래 걸리거나 멈췄어요. 새로고침해 보세요.")},9000);
+})();
+</script>
+
 <link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#ff8fb1">
 <link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="노래일본어">
 <style>
@@ -571,7 +581,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  </section>
 </div>
 </main>
-<footer>교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-0245</span></footer>
 </div>
 
 <div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button></div></div>
@@ -1965,7 +1975,7 @@ $("bkin").onclick=async()=>{
  }catch(e){$("bkstat").textContent="가져오지 못했어요: "+e.message}
 };
 /* ---------- 설치형 앱(PWA) ---------- */
-if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
+try{if("serviceWorker" in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{})}catch(e){}
 
 
 /* ---------- 후리가나 · 한자 눌러 읽기/뜻 ---------- */
@@ -2356,7 +2366,7 @@ function initBook(){
 /* ---------- 시작 ---------- */
 Promise.all([fetch("vocab.json").then(r=>r.json()),fetch("patterns.json").then(r=>r.json()),fetch("dialogs.json").then(r=>r.json()).catch(()=>null)]).then(([v,p,dg])=>{
  BASE={v,p,d:dg};VOCAB=v;UNITS=p.units;PATS=p.patterns;if(dg){DLG=dg.dialogs;GRAM=dg.grammar}
- renderScope();renderUnit();initBook();srsRefresh();
+ renderScope();renderUnit();initBook();srsRefresh();clearTimeout(window.__boot);
 }).catch(()=>{$("qerr").hidden=false;$("qerr").textContent="학습 데이터를 불러오지 못했어요."});
 </script>
 </body>
