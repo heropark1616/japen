@@ -109,11 +109,15 @@ footer{padding-bottom:50px;font-size:12px;color:var(--mute)}
 <section class="card">
 <h2>1. 곡 찾기</h2>
 <p class="sub">곡 제목이나 가수 이름으로 가사를 검색해요. 일본어 제목으로 검색하면 더 잘 나와요.</p>
-<div class="row" style="margin-top:0"><input type="text" id="q" placeholder="예: 곡 제목, 가수 이름"><button class="btn" id="qgo">가사 검색</button></div>
+<div class="row" style="margin-top:0"><input type="text" id="q" placeholder="예: 곡 제목, 가수 이름"><button class="btn" id="qgo">가사 검색</button><button class="gh" id="bugs">벅스에서 찾기</button></div>
 <ul class="res" id="reslist"></ul>
 <div id="qerr" class="err" hidden></div>
-<details style="margin-top:10px"><summary class="note" style="cursor:pointer">검색에 없나요? 가사를 직접 붙여 넣기</summary>
-<textarea id="paste" placeholder="일본어 가사를 붙여 넣으세요. [00:12.30] 같은 시간 표시(LRC)가 있으면 재생과 맞춰서 따라가요."></textarea>
+<details style="margin-top:10px"><summary class="note" style="cursor:pointer">검색에 없나요? 가사·해석을 직접 붙여 넣기 (벅스 등에서 복사)</summary>
+<p class="note">「벅스에서 찾기」로 곡을 열어 일본어 가사와 한글 해석을 각각 복사해 붙여 넣으세요. 줄 수가 같으면 줄마다 짝지어 보여 주고, 해석 칸을 비워 두면 자동 번역을 써요.</p>
+<label class="l" for="paste" style="font-size:13px;color:var(--mute)">일본어 가사 ([00:12.30] 같은 시간 표시가 있으면 재생과 맞춰서 따라가요)</label>
+<textarea id="paste" placeholder="일본어 가사"></textarea>
+<label class="l" for="pko" style="font-size:13px;color:var(--mute)">한글 해석 (선택)</label>
+<textarea id="pko" placeholder="한글 해석 (일본어 가사와 같은 줄 순서로)"></textarea>
 <div class="row"><input type="text" id="ptitle" placeholder="곡 제목 (선택)"><button class="gh" id="pgo">이 가사로 시작</button></div>
 </details>
 </section>
@@ -361,7 +365,19 @@ async function pickSong(r){
 $("pgo").onclick=()=>{
  const t=$("paste").value;if(!t.trim())return;
  const lrc=parseLRC(t);
- startSong($("ptitle").value.trim()||"직접 붙여 넣은 가사",lrc.length?lrc:plainLines(t));
+ const lines=lrc.length?lrc:plainLines(t);
+ const ko=$("pko").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ $("qerr").hidden=true;
+ let kos=null;
+ if(ko.length){
+  if(ko.length===lines.length)kos=ko;
+  else{$("qerr").hidden=false;$("qerr").textContent=`줄 수가 달라서(일본어 ${lines.length}줄 / 한글 ${ko.length}줄) 자동 번역을 대신 써요. 두 칸의 줄 수를 맞추면 붙여 넣은 해석을 써요.`}
+ }
+ startSong($("ptitle").value.trim()||"직접 붙여 넣은 가사",lines,kos);
+};
+$("bugs").onclick=()=>{
+ const q=$("q").value.trim();
+ window.open("https://music.bugs.co.kr/search/integrated?q="+encodeURIComponent(q),"_blank","noopener");
 };
 $("ytfind").onclick=()=>{
  const q=$("ytfind").dataset.q||$("q").value.trim();
@@ -369,11 +385,12 @@ $("ytfind").onclick=()=>{
 };
 
 /* ---------- 가사 화면 ---------- */
-function startSong(title,lines){
- STITLE=title;LINES=lines.map(l=>({t:l.t,text:l.text,ko:"",nt:"",hits:findLocal(l.text)}));
+function startSong(title,lines,kos){
+ STITLE=title;LINES=lines.map((l,i)=>({t:l.t,text:l.text,ko:kos?kos[i]:"",nt:"",hits:findLocal(l.text)}));
  CUR=-1;OFF=0;$("offv").textContent="0.0초";
  $("songarea").hidden=false;$("stitle").textContent=title;$("squiz").hidden=true;
- renderLyrics();renderSide();translateAll();
+ renderLyrics();renderSide();
+ if(kos){FREE=false;$("tstat").textContent="붙여 넣은 해석을 쓰고 있어요"}else translateAll();
  $("songarea").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderLyrics(){
