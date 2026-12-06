@@ -581,7 +581,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  </section>
 </div>
 </main>
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-0245</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-0310</span></footer>
 </div>
 
 <div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button></div></div>
@@ -1990,7 +1990,7 @@ function loadKuro(){
   const base="https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/";
   const sc=document.createElement("script");sc.src=base+"build/kuromoji.js";
   sc.onerror=()=>rej(new Error("읽기 사전을 불러오지 못했어요."));
-  sc.onload=()=>kuromoji.builder({dicPath:base+"dict/"}).build((e,t)=>{if(e)rej(e);else{KURO=t;res(t)}});
+  sc.onload=()=>kuromoji.builder({dicPath:"/kdict/"}).build((e,t)=>{if(e)rej(e);else{KURO=t;res(t)}});
   document.head.appendChild(sc);
  }).catch(e=>{KUROP=null;throw e});
  return KUROP;
@@ -2042,7 +2042,7 @@ async function furiRun(root){
  if(!root||!FURI&&!KURO)return;
  const st=$("furistat");
  try{
-  if(!KURO){st.textContent="후리가나 준비 중… (처음 한 번만, 읽기 사전 약 17MB)";await loadKuro();st.textContent=""}
+  if(!KURO){st.textContent="후리가나 준비 중… (처음 한 번만, 읽기 사전 약 17MB)";await new Promise(r=>setTimeout(r,2500));await loadKuro();st.textContent=""}
   root.querySelectorAll(".jp,.bub .ja").forEach(furiEl);
  }catch(e){st.textContent="후리가나를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.";FURIFAIL=true}
 }
