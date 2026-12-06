@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap">
 <title>노래로 배우는 일본어 회화</title>
 <link rel="manifest" href="/manifest.json"><meta name="theme-color" content="#ff8fb1">
 <link rel="apple-touch-icon" href="/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="노래일본어">
@@ -205,6 +204,116 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .kcell.empty{border-style:dashed;opacity:.25;cursor:default}
 @media(max-width:480px){.kcell b{font-size:24px}}
 
+
+/* ===== Apple 스타일 (깔끔·여백·유리 느낌) ===== */
+:root{--bg:#f5f5f7;--card:#fff;--ink:#1d1d1f;--mute:#6e6e73;--line:rgba(60,60,67,.14);--soft:#f2f2f7;--ac:#0071e3;--acx:#fff;--stage:#fff;--tb:#fff0b8;--g1:#d6e9ff;--g2:#d8f3de;--g3:#f3dcf5;--ok:#248a3d;--bad:#d70015;--shd:rgba(0,0,0,.08);--rad:20px}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#f5f5f7;--mute:#98989d;--line:rgba(235,235,245,.16);--soft:#2c2c2e;--ac:#2997ff;--acx:#fff;--stage:#1c1c1e;--tb:#5a4a12;--g1:#1e3a5a;--g2:#1f4228;--g3:#4a2a4d;--ok:#30d158;--bad:#ff453a;--shd:rgba(0,0,0,.5)}}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Hiragino Sans","Noto Sans KR",system-ui,sans-serif;font-size:16px;line-height:1.6;letter-spacing:-.01em;background:var(--bg);background-image:none;-webkit-font-smoothing:antialiased}
+.deco,.mochi,.brand h1::after,.card h2::before{display:none}
+.wrap{max-width:980px}
+.top{padding:28px 0 4px}
+.brand h1{font-size:30px;font-weight:700;letter-spacing:-.03em}
+.brand span{font-size:14px}
+.card,.scope,.stage{border:0;background:var(--card);border-radius:var(--rad);box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 28px var(--shd)}
+.card{padding:20px 22px;margin-bottom:16px}
+.card h2{font-size:19px;font-weight:700;letter-spacing:-.02em;margin:0 0 6px}
+.scope{padding:14px 18px;margin-top:16px}
+.scope b{font-size:15px;font-weight:600}
+.uc{width:34px;height:34px;border:0;background:var(--soft);color:var(--ink);box-shadow:none;font-weight:600;font-size:14px;opacity:1;transition:background .2s,color .2s,transform .12s}
+.uc[aria-pressed=true]{background:var(--c);color:#fff;text-shadow:none;transform:none}
+.gh,.btn,.pp{border:0;box-shadow:none;border-radius:980px;font-weight:600;font-size:14.5px;padding:8px 16px;transition:transform .12s,opacity .2s,background .2s}
+.gh{background:var(--soft);color:var(--ink)}
+.gh[aria-pressed=true]{background:var(--ac);color:var(--acx)}
+.btn{background:var(--ac);color:var(--acx);padding:9px 20px}
+.gh:hover,.btn:hover{opacity:.88}
+.gh:active,.btn:active,.pp:active{transform:scale(.96);box-shadow:none}
+.gh:disabled,.btn:disabled{opacity:.4}
+.pp{width:46px;height:46px;padding:0;background:var(--ink);color:var(--bg)}
+input[type=text],textarea,select{border:0;background:var(--soft);border-radius:12px;padding:11px 14px;font-size:16px;transition:box-shadow .2s}
+input[type=text]:focus,textarea:focus,select:focus{outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 35%,transparent)}
+input[type=range]{accent-color:var(--ac)}
+.note,.sm{color:var(--mute)}
+/* 탭: 데스크톱은 분할 컨트롤, 모바일은 아래 탭바 */
+nav{display:inline-flex;gap:2px;padding:3px;margin:18px 0 16px;background:var(--soft);border-radius:12px;flex-wrap:nowrap}
+nav button{border:0;box-shadow:none;background:transparent;color:var(--mute);padding:7px 18px;border-radius:9px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:background .2s,color .2s}
+nav button .ni{font-size:15px}
+nav button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+nav button:active{transform:none;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+@media (max-width:760px){
+ .wrap{padding:0 14px 92px}
+ .top{padding-top:20px}
+ .brand h1{font-size:25px}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:0;background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid var(--line)}
+ nav button{flex-direction:column;gap:1px;padding:5px 2px;background:none;font-size:10.5px;font-weight:600}
+ nav button .ni{font-size:22px;line-height:1.1}
+ nav button[aria-selected=true]{background:none;box-shadow:none;color:var(--ac)}
+ .card{padding:18px}
+}
+/* 곡 화면 */
+.cover{border:0;border-radius:18px;box-shadow:0 10px 34px rgba(0,0,0,.28)}
+.stage{padding:8px;background-image:none}
+.ln{border-radius:16px;padding:10px 14px}
+.ln .jp{font-weight:700;letter-spacing:-.02em}
+.ln.on{background:color-mix(in srgb,var(--ac) 11%,transparent);border:0;box-shadow:none;padding:10px 14px}
+.ln.on::before{display:none}
+.ln .nt{color:var(--ac)}
+.playing .ln:not(.on){opacity:.35}
+mark{border-radius:6px;padding:0 3px}
+.chip{border:0;background:var(--soft);border-left:4px solid var(--c,var(--line));border-radius:12px;box-shadow:none}
+.chip.done{background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.pc{border:0;color:var(--ink);background:color-mix(in srgb,var(--c) 22%,var(--card))}
+.pat{border:0;border-left:4px solid var(--c);border-radius:14px;background:var(--soft)}
+.tag{border:0;background:var(--tb);color:var(--ink)}
+.res li{border:0;border-top:.5px solid var(--line);border-radius:0;padding:10px 4px}
+.res li:first-child{border-top:0}
+.res img{border-radius:8px}
+.tabs2 button{border:0;box-shadow:none;background:var(--soft);font-weight:600}
+.tabs2 button[aria-selected=true]{background:var(--ac);color:var(--acx)}
+.toc{background:linear-gradient(var(--bg) 70%,transparent);backdrop-filter:blur(8px)}
+.toc button{border:0;box-shadow:none;background:var(--soft);font-weight:600;color:var(--ink)}
+.toc button[aria-selected=true]{background:var(--ac);color:var(--acx);transform:none}
+.mini>summary{border:0;box-shadow:none;background:var(--soft);font-weight:600;color:var(--ink)}
+.mini[open]>summary{background:var(--ac);color:var(--acx)}
+#ytwrap{border:0;border-radius:14px}
+.item{border-radius:14px}
+.kk{border:1px dashed var(--line);border-radius:14px}
+.vt th,.vt td{border:0;border-bottom:.5px solid var(--line)}
+.vt th{background:var(--soft)}
+.say2{color:var(--ac)}
+/* 회화문: 아이메시지 말풍선 */
+.bub{border:0;box-shadow:none;border-radius:20px;background:var(--soft);color:var(--ink)}
+.bub.L{background:var(--soft);border-top-left-radius:6px}
+.bub.R{background:var(--ac);color:var(--acx);border-top-right-radius:6px}
+.bub.R .ko,.bub.R .sp{color:color-mix(in srgb,var(--acx) 78%,transparent)}
+.bub .ja{font-weight:600}
+/* 팝업 */
+#modal{background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#mc{border:0;border-radius:28px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+#mch .ch button{background:var(--soft);border-radius:14px;font-weight:600}
+#mch .ch button.right{background:color-mix(in srgb,var(--ok) 20%,var(--card));color:var(--ink);box-shadow:inset 0 0 0 2px var(--ok)}
+#mch .ch button.wrong{background:color-mix(in srgb,var(--bad) 16%,var(--card));box-shadow:inset 0 0 0 2px var(--bad)}
+.quiz .ch button.right{background:color-mix(in srgb,var(--ok) 20%,var(--card));box-shadow:inset 0 0 0 2px var(--ok);border:0}
+.quiz .ch button.wrong{background:color-mix(in srgb,var(--bad) 16%,var(--card));box-shadow:inset 0 0 0 2px var(--bad);border:0}
+.kcell{border:0;background:var(--soft);border-radius:16px;transition:background .15s,transform .1s}
+.kcell:active{transform:scale(.96)}
+.kcell.on{background:var(--ac);color:var(--acx)}
+.kcell.empty{background:transparent;opacity:.3;border:1px dashed var(--line)}
+.kcell span{opacity:.7}
+#srsbar .btn{padding:8px 18px}
+footer{color:var(--mute)}
+@property --t1{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+@property --t2{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+body::before{opacity:.5}
+
+.pills button{border:0;background:var(--soft);border-radius:980px;padding:6px 14px;font-weight:600;font-size:14px;box-shadow:inset 0 0 0 0 var(--c);position:relative}
+.pills button::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:1px}
+.pills button[aria-pressed=true]{background:var(--c);color:#fff}
+.pills button[aria-pressed=true]::before{background:#fff}
+.scope label{flex:1 1 100%;display:flex;align-items:center;gap:8px;margin-left:0!important;flex-wrap:wrap;white-space:nowrap}
+.scope label #voicestat{flex-basis:100%;white-space:normal;margin-top:-2px}
+.scope label select{flex:1 1 auto;min-width:0}
+@media (max-width:760px){.scope{padding:14px 16px}.scope #scinfo{flex-basis:100%}}
 /* 곡 분위기 어두운 모드 */
 body,.card,.stage,.chip,.res li,.kcell,input[type=text],textarea,select,nav button,.gh{transition:background-color .9s ease,border-color .9s ease,color .6s ease}
 body.mood{background-image:none}
@@ -236,10 +345,10 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  </div>
 </div>
 <nav role="tablist">
- <button role="tab" aria-selected="true" data-tab="song">🎧 곡으로 공부</button>
- <button role="tab" aria-selected="false" data-tab="unit">📖 단원 공부</button>
- <button role="tab" aria-selected="false" data-tab="kana">あ 가나 연습</button>
- <button role="tab" aria-selected="false" data-tab="book">📚 내 교과서</button>
+ <button role="tab" aria-selected="true" data-tab="song"><span class="ni">🎧</span><span class="nl">곡으로 공부</span></button>
+ <button role="tab" aria-selected="false" data-tab="unit"><span class="ni">📖</span><span class="nl">단원 공부</span></button>
+ <button role="tab" aria-selected="false" data-tab="kana"><span class="ni">あ</span><span class="nl">가나 연습</span></button>
+ <button role="tab" aria-selected="false" data-tab="book"><span class="ni">📚</span><span class="nl">내 교과서</span></button>
 </nav>
 
 <main>
@@ -1096,14 +1205,14 @@ function syncMood(){
  const r=document.documentElement.style;
  if(on){
   const h=TH?TH[0].h:255,h2=TH?TH[1].h:300;
-  const v={"--bg":`hsl(${h} 38% 8%)`,"--card":`hsl(${h} 26% 13%)`,"--stage":`hsl(${h} 28% 11%)`,"--ink":"#f6efe9","--mute":`hsl(${h} 14% 70%)`,"--line":`hsl(${h} 32% 36%)`,"--soft":`hsl(${h} 30% 20%)`,"--ac":`hsl(${h} 80% 72%)`,"--acx":`hsl(${h} 50% 10%)`,"--shd":"rgba(0,0,0,.55)","--tb":"hsl(45 50% 30%)","--g1":"hsl(210 45% 30%)","--g2":"hsl(135 35% 26%)","--g3":"hsl(310 35% 31%)","--t1":`hsl(${h} 62% 27%)`,"--t2":`hsl(${h2} 55% 21%)`};
+  const v={"--bg":`hsl(${h} 38% 8%)`,"--card":`hsl(${h} 26% 13%)`,"--stage":`hsl(${h} 28% 11%)`,"--ink":"#f6efe9","--mute":`hsl(${h} 14% 70%)`,"--line":`hsla(${h},30%,70%,.18)`,"--soft":`hsl(${h} 30% 20%)`,"--ac":`hsl(${h} 80% 72%)`,"--acx":`hsl(${h} 50% 10%)`,"--shd":"rgba(0,0,0,.55)","--tb":"hsl(45 50% 30%)","--g1":"hsl(210 45% 30%)","--g2":"hsl(135 35% 26%)","--g3":"hsl(310 35% 31%)","--t1":`hsl(${h} 62% 27%)`,"--t2":`hsl(${h2} 55% 21%)`};
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
   MV.forEach(k=>r.removeProperty(k));
   if(SONGON&&TH&&!$("p-song").hidden){
    // 밝은 모드에서도 곡의 색을 입혀요
    const h=TH[0].h,h2=TH[1].h;
-   const v={"--bg":`hsl(${h} 70% 95%)`,"--card":`hsl(${h} 60% 98%)`,"--stage":`hsl(${h} 60% 98%)`,"--soft":`hsl(${h} 70% 90%)`,"--line":`hsl(${h} 28% 26%)`,"--ink":`hsl(${h} 25% 17%)`,"--mute":`hsl(${h} 15% 40%)`,"--ac":`hsl(${h} 85% 72%)`,"--acx":`hsl(${h} 30% 15%)`,"--shd":`hsl(${h} 28% 26% / .9)`,"--t1":`hsl(${h} 75% 80%)`,"--t2":`hsl(${h2} 70% 82%)`};
+   const v={"--bg":`hsl(${h} 70% 95%)`,"--card":`hsl(${h} 60% 98%)`,"--stage":`hsl(${h} 60% 98%)`,"--soft":`hsl(${h} 70% 90%)`,"--line":`hsla(${h},25%,30%,.16)`,"--ink":`hsl(${h} 25% 17%)`,"--mute":`hsl(${h} 15% 40%)`,"--ac":`hsl(${h} 85% 72%)`,"--acx":`hsl(${h} 30% 15%)`,"--shd":`hsl(${h} 28% 26% / .9)`,"--t1":`hsl(${h} 75% 80%)`,"--t2":`hsl(${h2} 70% 82%)`};
    Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
   }else if(TH){const pas=o=>`hsl(${o.h} ${Math.round(45+o.s*35)}% 86%)`;r.setProperty("--t1",pas(TH[0]));r.setProperty("--t2",pas(TH[1]))}
  }
