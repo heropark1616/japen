@@ -199,7 +199,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div id="qerr" class="err" hidden></div>
   <details id="pastebox" style="margin-top:10px"><summary class="note" style="cursor:pointer">가사가 안 나오나요? 가사·해석 직접 붙여 넣기 (벅스 등에서 복사)</summary>
    <p class="note">일본어 가사와 한글 해석을 각각 복사해 붙여 넣으세요. 줄 수가 같으면 줄마다 짝지어 보여 주고, 해석 칸을 비우면 자동 번역을 써요.</p>
-   <textarea id="paste" placeholder="일본어 가사 ([00:12.30] 같은 시간 표시가 있으면 재생과 맞춰 따라가요)"></textarea>
+   <textarea id="paste" placeholder="일본어 가사 — 일본어·발음·해석이 섞여 있어도 돼요(해석만 자동으로 골라 써요). ([00:12.30] 같은 시간 표시가 있으면 재생과 맞춰 따라가요)"></textarea>
    <textarea id="pko" placeholder="한글 해석 (선택, 같은 줄 순서)" style="margin-top:8px"></textarea>
    <div class="row"><input type="text" id="ptitle" placeholder="곡 제목 (선택)"><button class="gh" id="pgo">이 가사로 시작</button></div>
   </details>
@@ -461,17 +461,43 @@ function plainLines(text){return text.split(/\r?\n/).map(s=>s.trim()).filter(Boo
 /* ---------- 곡 검색 ---------- */
 let LINES=[],STITLE="",SQUERY="",OFF=0,CUR=-1,FREE=false,ART="";
 /* (Spotify 검색은 아래 Spotify 구역에 있어요) */
+/* 일본어·발음·해석이 섞인 붙여넣기에서 일본어 줄과 해석만 골라내기 */
+const HAN=/[\uAC00-\uD7A3]/;
+function smartSplit(text){
+ const raw=text.replace(/[\u200B-\u200D\uFEFF]/g,"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ const out=[];let cur=null,title="",pend=null;
+ for(const ln of raw){
+  if(/^[(（].*[)）]$/.test(ln)){if(cur)cur.nt=(cur.nt?cur.nt+" · ":"")+ln.replace(/^[(（]|[)）]$/g,"");continue}
+  if(!HAN.test(ln)){cur={ja:ln,h:[],nt:""};out.push(cur);continue}
+  if(!cur){if(!title)title=ln;continue}
+  cur.h.push(ln);
+ }
+ // 한글 줄이 2개 이상이면 첫째=발음, 마지막=해석 / 1개면 해석
+ const lines=[],kos=[],nts=[];
+ out.forEach(o=>{lines.push({t:null,text:o.ja});kos.push(o.h.length?o.h[o.h.length-1]:"");nts.push(o.nt)});
+ return{title,lines,kos,nts,hasKo:out.some(o=>o.h.length)};
+}
 $("pgo").onclick=()=>{
  const t=$("paste").value;if(!t.trim())return;
- const lrc=parseLRC(t);const lines=lrc.length?lrc:plainLines(t);
- const ko=$("pko").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
- $("qerr").hidden=true;let kos=null;
- if(ko.length){
-  if(ko.length===lines.length)kos=ko;
-  else{$("qerr").hidden=false;$("qerr").textContent=`줄 수가 달라서(일본어 ${lines.length}줄 / 한글 ${ko.length}줄) 자동 번역을 대신 써요. 두 칸의 줄 수를 맞추면 붙여 넣은 해석을 써요.`}
+ $("qerr").hidden=true;
+ let lines,kos=null,nts=null,title=$("ptitle").value.trim();
+ const lrc=parseLRC(t);
+ if(!lrc.length&&!$("pko").value.trim()&&HAN.test(t)){
+  const r=smartSplit(t);
+  if(!r.lines.length){$("qerr").hidden=false;$("qerr").textContent="일본어 가사 줄을 찾지 못했어요.";return}
+  lines=r.lines;if(r.hasKo){kos=r.kos;nts=r.nts}if(!title)title=r.title;
+  $("tstat").textContent=`일본어 ${lines.length}줄과 해석을 자동으로 나눴어요 (발음 줄은 뺐어요)`;
+ }else{
+  lines=lrc.length?lrc:plainLines(t);
+  const ko=$("pko").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  if(ko.length){
+   if(ko.length===lines.length)kos=ko;
+   else{$("qerr").hidden=false;$("qerr").textContent=`줄 수가 달라서(일본어 ${lines.length}줄 / 한글 ${ko.length}줄) 자동 번역을 대신 써요. 두 칸의 줄 수를 맞추면 붙여 넣은 해석을 써요.`}
+  }
  }
- SQUERY=$("ptitle").value.trim();ART="";CURTRACK=null;resetTheme();
- startSong($("ptitle").value.trim()||"직접 붙여 넣은 가사",lines,kos);
+ SQUERY=title;
+ startSong(title||"직접 붙여 넣은 가사",lines,kos,nts);
+ if(kos)$("tstat").textContent=$("tstat").textContent||"붙여 넣은 해석을 쓰고 있어요";
 };
 /* ---------- 가사 화면 ---------- */
 function analyzeLines(){
@@ -482,16 +508,16 @@ function topUnits(){
  LINES.forEach(l=>{l.hits.forEach(h=>{const u=VOCAB[h.i].u;c[u]=(c[u]||0)+1});l.ph.forEach(p=>{const u=PATS[p.pi].u;c[u]=(c[u]||0)+2})});
  return Object.keys(c).map(Number).sort((a,b)=>c[b]-c[a]);
 }
-function startSong(title,lines,kos){
+function startSong(title,lines,kos,nts){
  STITLE=title;
- LINES=lines.map((l,i)=>({t:l.t,text:l.text,ko:kos?kos[i]:"",nt:"",hits:[],ph:[]}));
+ LINES=lines.map((l,i)=>({t:l.t,text:l.text,ko:kos?kos[i]:"",nt:nts?nts[i]:"",hits:[],ph:[]}));
  analyzeLines();
  CUR=-1;OFF=0;$("offv").textContent="0.0초";$("stage").classList.remove("playing");
  $("songarea").hidden=false;$("stitle").textContent=title;
  NTAB="words";document.querySelectorAll("#ntabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.n===NTAB));
  renderLyrics();renderNotes();
  $("lyr").scrollTop=0;
- if(kos){FREE=false;$("tstat").textContent="붙여 넣은 해석을 쓰고 있어요"}else translateAll();
+ if(kos){FREE=false}else translateAll();
  $("songarea").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderLyrics(){
