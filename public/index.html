@@ -202,6 +202,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="sc" id="sc"></div>
   <button class="gh" id="scall">전체</button>
   <span class="sm" id="scinfo"></span>
+  <label class="sm" style="margin-left:auto">🔊 목소리 <select id="voicesel" style="width:auto;padding:4px 8px"></select><button class="gh" id="voicetest" style="padding:3px 10px">들어보기</button></label>
  </div>
 </div>
 <nav role="tablist">
@@ -367,6 +368,8 @@ async function api(path,opt){
 }
 $("codesave").onclick=()=>{try{localStorage.setItem("ut_code",$("codein").value.trim())}catch(e){}$("codebox").hidden=true};
 
+$("voicesel").onchange=()=>{VSEL=$("voicesel").value;try{localStorage.setItem("ut_voice",VSEL)}catch(e){}speak("はじめまして。よろしくお願いします。")};
+$("voicetest").onclick=()=>speak("はじめまして。よろしくお願いします。");
 /* ---------- 탭 ---------- */
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(n){
@@ -487,7 +490,26 @@ $("mclose").onclick=closeModal;
 $("mprev").onclick=()=>{CI=(CI-1+CL.length)%CL.length;CSHOW=false;drawCard()};
 $("mnext").onclick=()=>{CI=(CI+1)%CL.length;CSHOW=false;drawCard()};
 $("mknow").onclick=()=>{const k=kkey(VOCAB[CL[CI]]);KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();drawCard()};
-function speak(t){try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(t.replace(/[～‒]/g,""));u.lang="ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+/* ---------- 목소리 (부드러운 일본어 음성 고르기) ---------- */
+const VPREF=[/nanami/i,/kyoko|きょうこ/i,/o-?ren|オーレン/i,/haruka|はるか/i,/ayumi/i,/mizuki/i,/google.*日本語|google.*japanese/i,/natural|neural|online/i,/female|woman/i,/japan|日本語|ja[-_]jp/i];
+let VOICES=[],VSEL=localStorage.getItem("ut_voice")||"";
+function loadVoices(){
+ if(!window.speechSynthesis)return;
+ VOICES=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));
+ const sel=$("voicesel");if(!sel)return;
+ const score=v=>{const i=VPREF.findIndex(r=>r.test(v.name));return i<0?99:i};
+ VOICES.sort((a,b)=>score(a)-score(b));
+ sel.innerHTML=VOICES.length?VOICES.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /,""))}</option>`).join(""):`<option value="">일본어 음성 없음</option>`;
+ if(!VOICES.some(v=>v.name===VSEL))VSEL=VOICES[0]?VOICES[0].name:"";
+ sel.value=VSEL;
+}
+function mkUtt(t){
+ const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";
+ const v=VOICES.find(x=>x.name===VSEL)||VOICES[0];if(v)u.voice=v;
+ u.rate=0.88;u.pitch=1.1;return u;
+}
+if(window.speechSynthesis){speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,100)}
+function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();speechSynthesis.speak(mkUtt(t.replace(/[～‒]/g,"")))}catch(e){}}
 $("mspeak").onclick=()=>speak(VOCAB[CL[CI]].r);
 $("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
 function chipEl(i,note){
@@ -1131,7 +1153,7 @@ spInit();
 /* ---------- 교과서 회화·문법·문제 ---------- */
 let DLG=null,GRAM=[];
 const tts=t=>t.replace(/[（(].*?[)）]/g,"").replace(/[～‒]/g,"");
-function speakSeq(arr){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();arr.forEach(t=>{const u=new SpeechSynthesisUtterance(tts(t));u.lang="ja-JP";speechSynthesis.speak(u)})}catch(e){}}
+function speakSeq(arr){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();arr.forEach(t=>speechSynthesis.speak(mkUtt(tts(t))))}catch(e){}}
 function bubble(l,i,side){
  const d=document.createElement("div");d.className="bub "+side;
  d.innerHTML=`${l.sp?`<div class="sp">${esc(l.sp)}</div>`:""}<div class="ja">${esc(l.ja)}</div><div class="ko">${esc(l.ko)}</div>`;
