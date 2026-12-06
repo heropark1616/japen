@@ -73,7 +73,7 @@ mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{backgr
 .hideko .ko,.hideko .nt{display:none}
 #anch.on{background:#ffd966}
 #kotog[aria-pressed=false]{background:#eee;color:#9a8b80;box-shadow:0 1px 0 var(--line);transform:translateY(2px)}
-#kotog[aria-pressed=true]{background:#ffd9e6}
+#kotog[aria-pressed=true]{background:var(--ac);color:var(--acx)}
 .pc{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;margin:4px 4px 0 0;background:var(--c);color:#fff;cursor:pointer}
 /* 노트 */
 .tabs2{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -118,7 +118,7 @@ ol.steps{margin:6px 0;padding-left:20px}ol.steps li{margin:3px 0}
 #mn{font-size:13px;color:var(--mute)}
 footer{padding:10px 0 50px;font-size:12px;color:var(--mute)}
 /* ===== 말랑 파스텔 테마 (오리지널 캐릭터 '모찌') ===== */
-:root,:root{--bg:#fff8ef;--card:#fffdf9;--ink:#4a3b35;--mute:#8d7b70;--line:#4a3b35;--soft:#fff0c9;--ac:#ff8fb1;--acx:#4a3b35;--stage:#fffdf9;--tb:#ffe58f;--g1:#cdeaff;--g2:#d6f5d2;--g3:#f9d6ee;--ok:#3f9b5a;--bad:#e5575f;--rad:22px}
+:root,:root{--shd:rgba(74,59,53,.9);--bg:#fff8ef;--card:#fffdf9;--ink:#4a3b35;--mute:#8d7b70;--line:#4a3b35;--soft:#fff0c9;--ac:#ff8fb1;--acx:#4a3b35;--stage:#fffdf9;--tb:#ffe58f;--g1:#cdeaff;--g2:#d6f5d2;--g3:#f9d6ee;--ok:#3f9b5a;--bad:#e5575f;--rad:22px}
 @media (prefers-color-scheme:dark){:root{--bg:#fff8ef;--card:#fffdf9;--ink:#4a3b35;--mute:#8d7b70;--line:#4a3b35;--soft:#fff0c9;--ac:#ff8fb1;--acx:#4a3b35;--stage:#fffdf9;--tb:#ffe58f;--g1:#cdeaff;--g2:#d6f5d2;--g3:#f9d6ee}}
 body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans KR",system-ui,sans-serif;background-color:var(--bg);background-image:radial-gradient(#ffd9e6 2px,transparent 2.5px),radial-gradient(#d5ecff 2px,transparent 2.5px);background-size:46px 46px;background-position:0 0,23px 23px}
 .brand h1{font-size:26px;display:flex;align-items:center;gap:10px}
@@ -126,43 +126,43 @@ body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans KR",sy
 .mochi{width:54px;height:54px;flex:none;animation:bob 3s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
 .card,.scope,.stage,.chip,.res li{border:2.5px solid var(--line)}
-.card,.scope,.stage{border-radius:var(--rad);box-shadow:0 5px 0 rgba(74,59,53,.9)}
+.card,.scope,.stage{border-radius:var(--rad);box-shadow:0 5px 0 var(--shd)}
 .card{padding:18px}
 .card h2::before{content:"● ";color:var(--ac);font-size:.7em;vertical-align:middle}
 .res li{border-width:0 0 2px;border-style:dashed;border-color:#d9c7b8;border-radius:0}
 .gh,.btn,nav button,.pp{border:2.5px solid var(--line);border-radius:99px;box-shadow:0 3px 0 var(--line);font-weight:700;transition:transform .08s,box-shadow .08s}
-.gh{background:#fff;color:var(--ink)}
-.btn{background:var(--ac);color:var(--ink)}
+.gh{background:var(--card);color:var(--ink)}
+.btn{background:var(--ac);color:var(--acx)}
 .gh:active,.btn:active,nav button:active,.pp:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
-nav button{background:#fff;padding:9px 18px}
+nav button{background:var(--card);padding:9px 18px}
 nav button[aria-selected=true]{background:#bfe3ff;color:var(--ink);border-color:var(--line)}
 .pp{background:#ffd966;color:var(--ink)}
-input[type=text],textarea,select{border:2.5px solid var(--line);border-radius:16px;background:#fff}
+input[type=text],textarea,select{border:2.5px solid var(--line);border-radius:16px;background:var(--card)}
 input[type=text]:focus,textarea:focus{outline:3px solid #ffd1e0}
-.uc{border:2.5px solid var(--line);background:#fff;opacity:1;box-shadow:0 3px 0 var(--line);color:var(--ink)}
+.uc{border:2.5px solid var(--line);background:var(--card);opacity:1;box-shadow:0 3px 0 var(--line);color:var(--ink)}
 .uc[aria-pressed=true]{background:var(--c);color:#fff;text-shadow:0 1px 0 rgba(74,59,53,.45);transform:translateY(1px)}
 .cover{border:3px solid var(--line);border-radius:26px;box-shadow:0 5px 0 var(--line)}
 .stage{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c1,#ff8fb1) 16%,transparent),transparent 45%)}
-.ln.on{background:#fff;border:2.5px solid var(--line);border-radius:22px;box-shadow:0 4px 0 var(--line);padding:8px 12px}
+.ln.on{background:var(--card);border:2.5px solid var(--line);border-radius:22px;box-shadow:0 4px 0 var(--line);padding:8px 12px}
 .ln.on::before{content:"♪";float:right;color:var(--ac);font-weight:800}
 .ln .jp{font-weight:800}
-.ln .nt{color:#d6578a}
-.chip{border-radius:16px;border-left-width:7px;background:#fff;box-shadow:0 3px 0 rgba(74,59,53,.85)}
+.ln .nt{color:var(--ac)}
+.chip{border-radius:16px;border-left-width:7px;background:var(--card);box-shadow:0 3px 0 var(--shd)}
 .chip.done{background:#e3f7dc}
 .tag{border-radius:99px;padding:0 8px;border:1.5px solid rgba(74,59,53,.5)}
 mark{border-radius:8px}
-.pc{border:2px solid var(--line);color:var(--ink);background:color-mix(in srgb,var(--c) 45%,#fff)}
-.pat{border:2.5px solid var(--line);border-radius:18px;background:#fff}
+.pc{border:2px solid var(--line);color:var(--ink);background:color-mix(in srgb,var(--c) 45%,var(--card))}
+.pat{border:2.5px solid var(--line);border-radius:18px;background:var(--card)}
 .item{border-radius:16px}
-.tabs2 button{border:2.5px solid var(--line);border-radius:99px;background:#fff;box-shadow:0 3px 0 var(--line);font-weight:700}
+.tabs2 button{border:2.5px solid var(--line);border-radius:99px;background:var(--card);box-shadow:0 3px 0 var(--line);font-weight:700}
 .tabs2 button[aria-selected=true]{background:#ffd9e6}
 #mc{border:3px solid var(--line);border-radius:28px;box-shadow:0 7px 0 var(--line)}
 @property --t1{syntax:"<color>";inherits:true;initial-value:#ffd9e6}
 @property --t2{syntax:"<color>";inherits:true;initial-value:#cdeaff}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 12% 8%,var(--t1),transparent 48%),radial-gradient(circle at 90% 35%,var(--t2),transparent 50%),radial-gradient(circle at 40% 100%,var(--t1),transparent 45%);opacity:.75;transition:--t1 1.2s ease,--t2 1.2s ease}
 .dlg{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.bub{position:relative;max-width:88%;padding-right:30px!important;border:2.5px solid var(--line);border-radius:20px;padding:8px 14px 8px 12px;background:#fff;box-shadow:0 3px 0 var(--line)}
-.bub.L{align-self:flex-start;border-top-left-radius:6px;background:color-mix(in srgb,var(--c,#ff8fb1) 22%,#fff)}
+.bub{position:relative;max-width:88%;padding-right:30px!important;border:2.5px solid var(--line);border-radius:20px;padding:8px 14px 8px 12px;background:var(--card);box-shadow:0 3px 0 var(--line)}
+.bub.L{align-self:flex-start;border-top-left-radius:6px;background:color-mix(in srgb,var(--c,#ff8fb1) 22%,var(--card))}
 .bub.R{align-self:flex-end;border-top-right-radius:6px}
 .bub .sp{font-size:11px;color:var(--mute);font-weight:700}
 .bub .ja{font-size:17px;font-weight:800;line-height:1.5}
@@ -176,15 +176,15 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .vt{overflow:auto;margin-top:8px}
 .vt table{border-collapse:collapse;width:100%;font-size:14px}
 .vt th,.vt td{border:2px solid #e3d3c3;padding:5px 8px;text-align:left;white-space:nowrap}
-.vt th{background:#fff0c9}
+.vt th{background:var(--soft)}
 .toc{position:sticky;top:0;z-index:5;display:flex;gap:6px;flex-wrap:wrap;padding:8px 2px 10px;margin-bottom:6px;background:linear-gradient(var(--bg) 75%,transparent)}
-.toc button{border:2.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--line);color:var(--ink)}
+.toc button{border:2.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 3px 0 var(--line);color:var(--ink)}
 .toc button[aria-selected=true]{background:#ffd9e6;transform:translateY(1px)}
 #ytwrap{position:relative;padding-top:56.25%;background:#000;border:3px solid var(--line);border-radius:16px;overflow:hidden;margin-top:10px}
 #ytwrap>div,#ytwrap iframe{position:absolute;inset:0;width:100%;height:100%}
 .minis{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;margin-top:12px}
 .mini{font-size:14px}
-.mini>summary{list-style:none;cursor:pointer;display:inline-block;border:2px solid var(--line);border-radius:99px;padding:3px 12px;background:#fff;font-weight:700;font-size:13px;box-shadow:0 2px 0 var(--line);color:var(--ink)}
+.mini>summary{list-style:none;cursor:pointer;display:inline-block;border:2px solid var(--line);border-radius:99px;padding:3px 12px;background:var(--card);font-weight:700;font-size:13px;box-shadow:0 2px 0 var(--line);color:var(--ink)}
 .mini>summary::-webkit-details-marker{display:none}
 .mini[open]>summary{background:#ffd9e6}
 .minis .mini[open]{flex:1 1 100%}
@@ -196,12 +196,20 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .kseg{margin:6px 0}
 .kgrid{display:grid;gap:8px;margin-top:10px}
 .kgrid.c5{grid-template-columns:repeat(5,1fr)}.kgrid.c3{grid-template-columns:repeat(3,1fr)}
-.kcell{border:2.5px solid var(--line);border-radius:14px;background:#fff;padding:8px 2px;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.kcell{border:2.5px solid var(--line);border-radius:14px;background:var(--card);padding:8px 2px;text-align:center;cursor:pointer;font:inherit;color:inherit}
 .kcell b{display:block;font-size:30px;line-height:1.2}
 .kcell span{display:block;font-size:12px;opacity:.75}
 .kcell.on{background:var(--ac)}
 .kcell.empty{border-style:dashed;opacity:.25;cursor:default}
 @media(max-width:480px){.kcell b{font-size:24px}}
+
+/* 곡 분위기 어두운 모드 */
+body,.card,.stage,.chip,.res li,.kcell,input[type=text],textarea,select,nav button,.gh{transition:background-color .9s ease,border-color .9s ease,color .6s ease}
+body.mood{background-image:none}
+body.mood::before{opacity:.95}
+body.mood .deco{opacity:.25}
+body.mood input[type=text],body.mood textarea,body.mood select{background:var(--bg)}
+body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
@@ -233,7 +241,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <!-- ===== 곡 ===== -->
 <div id="p-song" role="tabpanel">
  <section class="card">
-  <h2>곡 고르기</h2>
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">곡 고르기</h2><button class="gh" id="pickbtn" hidden>🔎 곡 바꾸기</button></div>
+  <div id="qerr" class="err" hidden></div>
+  <div id="pickbody">
   <div id="spbox"></div>
   <div id="spsearch" hidden>
    <div class="row"><input type="text" id="q" placeholder="Spotify에서 곡 제목, 가수 검색"><button class="btn" id="qgo">검색</button></div>
@@ -241,7 +251,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
    <ul class="res" id="reslist"></ul>
    <details id="recent" hidden style="margin-top:10px"><summary class="note" style="cursor:pointer"><b>🕘 최근 공부한 곡</b> <span id="reccount" class="sm"></span></summary><ul class="res" id="recentlist"></ul><div class="row" style="justify-content:flex-end;margin-top:4px"><button class="gh" id="recclear">전체 삭제</button></div></details>
   </div>
-  <div id="qerr" class="err" hidden></div>
   <div class="minis">
   <details class="mini" id="ytbox"><summary>▶ YouTube로 재생</summary>
    <div class="row"><input type="text" id="yturl" placeholder="YouTube / YouTube Music 링크"><button class="gh" id="ytgo">재생</button></div>
@@ -252,6 +261,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
    <textarea id="pko" placeholder="한글 해석 (선택, 같은 줄 순서)" style="margin-top:8px"></textarea>
    <div class="row"><input type="text" id="ptitle" placeholder="곡 제목 (선택)"><button class="gh" id="pgo">이 가사로 시작</button><button class="btn" id="pclip">📋 복사한 가사 바로 시작</button></div>
   </details>
+  </div>
   </div>
  </section>
 
@@ -268,7 +278,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
     </div>
     <div class="opts">
      <button class="gh" id="b5m">⟲ 5초</button><button class="gh" id="b5p">5초 ⟳</button>
-     <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button>
+     <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button><button class="gh" id="moodtog" aria-pressed="true">🌙 어둡게 ON</button>
     </div>
     <details class="mini"><summary>⚙️ 싱크 설정</summary>
      <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
@@ -422,6 +432,7 @@ function showTab(n){
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===n));
  ["song","unit","kana","book"].forEach(t=>$("p-"+t).hidden=t!==n);
  if(n==="kana")renderKana();
+ syncMood();
  if(n==="book")renderBookNow();
 }
 
@@ -689,7 +700,7 @@ function startSong(title,lines,kos,nts){
  LINES=lines.map((l,i)=>({t:l.t,t0:l.t,text:l.text,ko:kos?kos[i]:"",nt:nts?nts[i]:"",hits:[],ph:[]}));
  analyzeLines();
  ANCH=[];ANCHMODE=false;CUR=-1;OFF=0;$("offv").textContent="0.0초";$("stage").classList.remove("playing");
- $("songarea").hidden=false;$("stitle").textContent=title;
+ $("songarea").hidden=false;$("stitle").textContent=title;SONGON=true;pickCollapse(true);syncMood();
  NTAB="words";document.querySelectorAll("#ntabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.n===NTAB));
  renderLyrics();renderNotes();
  $("lyr").scrollTop=0;
@@ -932,7 +943,23 @@ $("ytgo").onclick=async()=>{
 $("yturl").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)$("ytgo").onclick()});
 /* ---------- 앨범 커버 색으로 분위기 바꾸기 ---------- */
 let THEME=null;
-function resetTheme(){THEME=null;const r=document.documentElement.style;["--t1","--t2"].forEach(k=>r.removeProperty(k))}
+let TH=null,MOOD=localStorage.getItem("ut_mood")!=="0",SONGON=false;
+const MV=["--bg","--card","--ink","--mute","--line","--soft","--ac","--acx","--stage","--shd","--tb","--g1","--g2","--g3","--t1","--t2"];
+function syncMood(){
+ const on=MOOD&&SONGON&&!$("p-song").hidden;
+ document.body.classList.toggle("mood",on);
+ const r=document.documentElement.style;
+ if(on){
+  const h=TH?TH[0].h:255,h2=TH?TH[1].h:300;
+  const v={"--bg":`hsl(${h} 38% 8%)`,"--card":`hsl(${h} 26% 13%)`,"--stage":`hsl(${h} 28% 11%)`,"--ink":"#f6efe9","--mute":`hsl(${h} 14% 70%)`,"--line":`hsl(${h} 32% 36%)`,"--soft":`hsl(${h} 30% 20%)`,"--ac":`hsl(${h} 80% 72%)`,"--acx":`hsl(${h} 50% 10%)`,"--shd":"rgba(0,0,0,.55)","--tb":"hsl(45 50% 30%)","--g1":"hsl(210 45% 30%)","--g2":"hsl(135 35% 26%)","--g3":"hsl(310 35% 31%)","--t1":`hsl(${h} 62% 27%)`,"--t2":`hsl(${h2} 55% 21%)`};
+  Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
+ }else{
+  MV.forEach(k=>r.removeProperty(k));
+  if(TH){const pas=o=>`hsl(${o.h} ${Math.round(45+o.s*35)}% 86%)`;r.setProperty("--t1",pas(TH[0]));r.setProperty("--t2",pas(TH[1]))}
+ }
+ const mt=$("moodtog");if(mt){mt.setAttribute("aria-pressed",MOOD);mt.textContent=MOOD?"🌙 어둡게 ON":"🌙 어둡게 OFF"}
+}
+function resetTheme(){THEME=null;TH=null;syncMood()}
 function themeFromArt(url){
  return new Promise(res=>{
   const im=new Image();im.crossOrigin="anonymous";
@@ -958,9 +985,8 @@ function themeFromArt(url){
 }
 function applyTheme(t){
  if(!t)return;
- const pas=o=>`hsl(${o.h} ${Math.round(45+o.s*35)}% 86%)`,mid=o=>`hsl(${o.h} ${Math.round(55+o.s*30)}% 68%)`;
- THEME=[mid(t[0]),mid(t[1])];
- const r=document.documentElement.style;r.setProperty("--t1",pas(t[0]));r.setProperty("--t2",pas(t[1]));
+ const mid=o=>`hsl(${o.h} ${Math.round(55+o.s*30)}% 68%)`;
+ THEME=[mid(t[0]),mid(t[1])];TH=t;syncMood();
  [$("cover"),$("stage")].forEach(e=>{e.style.setProperty("--c1",THEME[0]);e.style.setProperty("--c2",THEME[1])});
 }
 /* ---------- Spotify (로그인 · 검색 · 재생 · 가사 싱크) ---------- */
@@ -1075,6 +1101,12 @@ function trackInfo(t){
  const im=t.album&&t.album.images||[];
  return{id:t.id,uri:t.uri||("spotify:track:"+t.id),name:t.name,artists:(t.artists||[]).map(a=>a.name),dur:(t.duration_ms||0)/1000,art:im.length?im[0].url:""};
 }
+function pickCollapse(on){
+ $("pickbody").hidden=on;$("pickbtn").hidden=false;$("pickbtn").textContent=on?"🔎 곡 바꾸기":"접기 ▲";
+ if(on){$("reslist").innerHTML=""}
+}
+$("pickbtn").onclick=()=>pickCollapse(!$("pickbody").hidden);
+$("moodtog").onclick=()=>{MOOD=!MOOD;try{localStorage.setItem("ut_mood",MOOD?"1":"0")}catch(e){}syncMood()};
 function recGet(){try{return JSON.parse(localStorage.getItem("ut_recent")||"[]")}catch(e){return[]}}
 function recAdd(T){
  const a=recGet().filter(x=>x.id!==T.id);a.unshift({id:T.id,uri:T.uri,name:T.name,artists:T.artists,dur:T.dur,art:T.art});
@@ -1089,12 +1121,12 @@ function renderRecent(){
   const li=document.createElement("li");li.style.cursor="pointer";
   li.innerHTML=`<span class="who">${T.art?`<img src="${esc(T.art)}" alt="">`:""}<span><b>${esc(T.name)}</b><br><span class="sm">${esc((T.artists||[]).join(", "))}</span></span></span><span class="row" style="gap:6px;flex:none"><button class="btn">▶</button><button class="gh recx" title="목록에서 지우기" aria-label="목록에서 지우기">✕</button></span>`;
   li.querySelector(".recx").onclick=e=>{e.stopPropagation();recSet(recGet().filter(x=>x.id!==T.id))};
-  li.onclick=async()=>{ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}loadLyricsFor(T);try{await playUri(T.uri)}catch(e){spMsg(playErr(e))}};
+  li.onclick=async()=>{pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}loadLyricsFor(T);try{await playUri(T.uri)}catch(e){spMsg(playErr(e))}};
   L.appendChild(li);
  });
 }
 async function pickTrack(t){
- ytOff();
+ pickCollapse(true);ytOff();
  $("qerr").hidden=true;spMsg("");
  if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}
  const T=trackInfo(t);
@@ -1145,12 +1177,12 @@ async function loadLyricsFor(T){
   $("seek").disabled=false;$("pp").disabled=false;
   if(!j.synced)spMsg("이 곡은 시간 정보가 없는 가사라서 자동으로 따라가지는 않아요.");
   else if(Math.abs((best.duration||0)-T.dur)>6)spMsg("가사 DB의 곡 길이가 달라서(다른 버전) 싱크가 어긋날 수 있어요. 싱크 보정으로 맞춰 보세요.");
- }catch(e){if(my===LTOKEN){$("tstat").textContent="";$("qerr").hidden=false;$("qerr").textContent=e.message}}
+ }catch(e){if(my===LTOKEN){$("tstat").textContent="";$("qerr").hidden=false;$("qerr").textContent=e.message;pickCollapse(false)}}
 }
 function noLyrics(T){
  $("tstat").textContent="";$("qerr").hidden=false;
  $("qerr").textContent=`「${T.name}」 가사를 가사 DB(LRCLIB)에서 못 찾았어요. 아래 「직접 붙여 넣기」로 가사를 넣을 수 있어요. (재생은 계속돼요)`;
- $("pastebox").open=true;$("ptitle").value=T.name;
+ $("pastebox").open=true;$("ptitle").value=T.name;pickCollapse(false);
 }
 
 /* 재생 상태 (Web Playback SDK + Spotify 재생 상태 조회) */
