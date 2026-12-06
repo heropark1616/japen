@@ -539,6 +539,7 @@ $("pgo").onclick=()=>{
  }
  SQUERY=title;PASTED=true;
  startSong(title||"직접 붙여 넣은 가사",lines,kos,nts);
+ if(CURTRACK){try{localStorage.setItem("ut_pl_"+CURTRACK,JSON.stringify({title:title||"",lines:lines.map(l=>({t:l.t,text:l.text})),ko:kos,nts}))}catch(e){}}
  if(CURTRACK&&SPS.dur)autoTime(SPS.dur/1000);
  else if(!lines.some(l=>l.t!=null))$("tstat").textContent="곡을 재생하면 시간을 자동으로 배정해요.";
  if(kos)$("tstat").textContent=$("tstat").textContent||"붙여 넣은 해석을 쓰고 있어요";
@@ -941,6 +942,13 @@ async function loadLyricsFor(T){
  PASTED=false;const my=++LTOKEN;CURTRACK=T.id;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;SQUERY=T.name+" "+T.artists[0];
  $("qerr").hidden=true;$("tstat").textContent="가사 찾는 중…";
  try{
+  const sv=JSON.parse(localStorage.getItem("ut_pl_"+T.id)||"null");
+  if(sv&&sv.lines&&sv.lines.length){
+   if(my!==LTOKEN)return;
+   startSong(`${T.name} · ${T.artists.join(", ")}`,sv.lines.map(l=>({t:l.t==null?null:l.t,text:l.text})),sv.ko,sv.nts);
+   $("seek").disabled=false;$("pp").disabled=false;autoTime(SPS.dur/1000||T.dur);
+   $("tstat").textContent="전에 붙여 넣어 둔 가사를 불러왔어요";return;
+  }
   let res=[];
   for(const q of [T.name+" "+T.artists[0],T.name]){
    const j=await api("/api/lyrics?q="+encodeURIComponent(q));
