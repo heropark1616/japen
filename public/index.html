@@ -214,7 +214,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <h2>곡 고르기</h2>
   <div id="spbox"></div>
   <div id="spsearch" hidden>
-   <div class="row"><input type="text" id="q" placeholder="Spotify에서 곡 제목, 가수 검색"><button class="btn" id="qgo">검색</button><button class="gh" id="bugs">벅스에서 찾기</button></div>
+   <div class="row"><input type="text" id="q" placeholder="Spotify에서 곡 제목, 가수 검색"><button class="btn" id="qgo">검색</button><button class="gh" id="bugs">벅스</button><button class="gh" id="nmw">나무위키</button><button class="gh" id="mxm">Musixmatch</button></div>
+   <p class="note" style="margin:6px 0 0">Spotify에 없는 가사·한글 해석은 위 버튼으로 찾아서 아래 「직접 붙여 넣기」에 넣어 주세요.</p>
    <ul class="res" id="reslist"></ul>
   </div>
   <div id="qerr" class="err" hidden></div>
@@ -885,7 +886,10 @@ async function spInit(){
 /* 검색 */
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doSearch()});
 $("qgo").onclick=doSearch;
-$("bugs").onclick=()=>{window.open("https://music.bugs.co.kr/search/integrated?q="+encodeURIComponent($("q").value.trim()),"_blank","noopener")};
+const sq=()=>(SQUERY||$("q").value).trim();
+$("bugs").onclick=()=>window.open("https://music.bugs.co.kr/search/integrated?q="+encodeURIComponent(sq()),"_blank","noopener");
+$("nmw").onclick=()=>window.open("https://namu.wiki/Search?q="+encodeURIComponent(sq()+" 가사"),"_blank","noopener");
+$("mxm").onclick=()=>window.open("https://www.musixmatch.com/search/"+encodeURIComponent(sq()),"_blank","noopener");
 async function doSearch(){
  const q=$("q").value.trim();if(!q)return;
  $("qerr").hidden=true;$("reslist").innerHTML="<li class='sm'>검색 중…</li>";
