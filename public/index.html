@@ -461,7 +461,11 @@ function songIds(){
 }
 async function translateAll(){
  $("serr").hidden=true;
- const n=LINES.length,B=40;let done=0;$("tstat").textContent="한글 해석 만드는 중…";
+ const n=LINES.length,B=40;let done=0;
+ const ck="ut_tr_"+(CURTRACK||STITLE);
+ try{const c=JSON.parse(localStorage.getItem(ck)||"null");
+  if(c&&c.length===n){c.forEach((x,i)=>{LINES[i].ko=x[0];LINES[i].nt=x[1];const el=$("lyr").children[i];if(el){el.querySelector(".ko").textContent=x[0];el.querySelector(".nt").textContent=x[1]}});$("tstat").textContent="저장해 둔 한글 해석을 불러왔어요";return}}catch(e){}
+ $("tstat").textContent="한글 해석 만드는 중…";
  for(let s=0;s<n;s+=B){
   const idx=[];for(let i=s;i<Math.min(n,s+B);i++)idx.push(i);
   try{
@@ -471,6 +475,7 @@ async function translateAll(){
    done+=idx.length;FREE=j.engine==="free";$("tstat").textContent=`해석 ${done}/${n}줄`;
   }catch(e){$("serr").hidden=false;$("serr").textContent="한글 해석 실패: "+e.message;$("tstat").textContent="";return}
  }
+ try{localStorage.setItem(ck,JSON.stringify(LINES.map(l=>[l.ko,l.nt])))}catch(e){}
  $("tstat").textContent=FREE?"무료 기계번역이라 어색할 수 있어요 (벅스 해석을 붙여 넣으면 더 정확해요)":"";
 }
 $("offm").onclick=()=>setOff(-0.5);$("offp").onclick=()=>setOff(0.5);
