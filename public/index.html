@@ -182,6 +182,13 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .toc button[aria-selected=true]{background:#ffd9e6;transform:translateY(1px)}
 #ytwrap{position:relative;padding-top:56.25%;background:#000;border:3px solid var(--line);border-radius:16px;overflow:hidden;margin-top:10px}
 #ytwrap>div,#ytwrap iframe{position:absolute;inset:0;width:100%;height:100%}
+.minis{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;margin-top:12px}
+.mini{font-size:14px}
+.mini>summary{list-style:none;cursor:pointer;display:inline-block;border:2px solid var(--line);border-radius:99px;padding:3px 12px;background:#fff;font-weight:700;font-size:13px;box-shadow:0 2px 0 var(--line);color:var(--ink)}
+.mini>summary::-webkit-details-marker{display:none}
+.mini[open]>summary{background:#ffd9e6}
+.minis .mini[open]{flex:1 1 100%}
+#ytwrap{max-width:220px!important;padding-top:123px!important;margin-left:auto;margin-right:auto}
 .deco{position:fixed;pointer-events:none;font-size:22px;opacity:.7;animation:tw 4s ease-in-out infinite}
 @keyframes tw{50%{transform:scale(1.25) rotate(12deg);opacity:1}}
 </style>
@@ -215,18 +222,22 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  <section class="card">
   <h2>곡 고르기</h2>
   <div id="spbox"></div>
-  <div class="row" id="ytrow"><input type="text" id="yturl" placeholder="또는 YouTube / YouTube Music 링크 붙여 넣기"><button class="gh" id="ytgo">▶ 재생</button></div>
   <div id="spsearch" hidden>
    <div class="row"><input type="text" id="q" placeholder="Spotify에서 곡 제목, 가수 검색"><button class="btn" id="qgo">검색</button></div>
    <ul class="res" id="reslist"></ul>
   </div>
   <div id="qerr" class="err" hidden></div>
-  <details id="pastebox" style="margin-top:10px"><summary class="note" style="cursor:pointer">가사가 안 나오나요? 가사·해석 직접 붙여 넣기 (벅스 등에서 복사)</summary>
-   <p class="note">일본어 가사와 한글 해석을 각각 복사해 붙여 넣으세요. 줄 수가 같으면 줄마다 짝지어 보여 주고, 해석 칸을 비우면 자동 번역을 써요.</p>
+  <div class="minis">
+  <details class="mini" id="ytbox"><summary>▶ YouTube로 재생</summary>
+   <div class="row"><input type="text" id="yturl" placeholder="YouTube / YouTube Music 링크"><button class="gh" id="ytgo">재생</button></div>
+  </details>
+  <details class="mini" id="pastebox"><summary>📝 가사 직접 넣기</summary>
+   <p class="note">일본어·발음·해석이 섞인 채로 통째로 붙여 넣어도 일본어와 해석만 골라 써요. 해석이 없으면 자동 번역을 써요.</p>
    <textarea id="paste" placeholder="일본어 가사 — 일본어·발음·해석이 섞여 있어도 돼요(해석만 자동으로 골라 써요). ([00:12.30] 같은 시간 표시가 있으면 재생과 맞춰 따라가요)"></textarea>
    <textarea id="pko" placeholder="한글 해석 (선택, 같은 줄 순서)" style="margin-top:8px"></textarea>
    <div class="row"><input type="text" id="ptitle" placeholder="곡 제목 (선택)"><button class="gh" id="pgo">이 가사로 시작</button><button class="btn" id="pclip">📋 복사한 가사 바로 시작</button></div>
   </details>
+  </div>
  </section>
 
  <div id="songarea" hidden>
@@ -244,8 +255,10 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
      <button class="gh" id="b5m">⟲ 5초</button><button class="gh" id="b5p">5초 ⟳</button>
      <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button>
     </div>
-    <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
-    <div class="opts">싱크 보정 <button class="gh" id="offm">−0.5</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.5</button></div>
+    <details class="mini"><summary>⚙️ 싱크 설정</summary>
+     <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
+     <div class="opts">싱크 보정 <button class="gh" id="offm">−0.5</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.5</button></div>
+    </details>
     <div id="yterr" class="note"></div>
     <div id="tstat" class="note"></div>
    </aside>
