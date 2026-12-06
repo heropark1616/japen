@@ -5,6 +5,8 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") return res.status(405).json({ error: "method" });
   if (!guard(req, res)) return;
+  if (!process.env.ANTHROPIC_API_KEY)
+    return res.status(503).json({ error: "AI 튜터는 ANTHROPIC_API_KEY가 설정돼야 쓸 수 있어요." });
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
     const msgs = (Array.isArray(body.messages) ? body.messages : [])

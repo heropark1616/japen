@@ -328,7 +328,7 @@ function parseLRC(text){
 function plainLines(text){return text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(s=>({t:null,text:s}))}
 
 /* ---------- 곡 검색 ---------- */
-let LINES=[],STITLE="",OFF=0,CUR=-1;
+let LINES=[],STITLE="",OFF=0,CUR=-1,FREE=false;
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doSearch()});
 $("qgo").onclick=doSearch;
 async function doSearch(){
@@ -412,10 +412,10 @@ async function translateAll(){
    const j=await api("/api/analyze",{method:"POST",body:JSON.stringify({title:STITLE,lines:idx.map(i=>LINES[i].text)})});
    (j.t||[]).forEach(x=>{const li=idx[x.i];if(li==null)return;LINES[li].ko=x.ko||"";LINES[li].nt=x.n||"";
     const el=$("lyr").children[li];if(el){el.querySelector(".ko").textContent=LINES[li].ko;el.querySelector(".nt").textContent=LINES[li].nt}});
-   done+=idx.length;$("tstat").textContent=`해석 ${done}/${n}줄`;
+   done+=idx.length;FREE=j.engine==="free";$("tstat").textContent=`해석 ${done}/${n}줄`;
   }catch(e){$("serr").hidden=false;$("serr").textContent="한글 해석 실패: "+e.message;$("tstat").textContent="";return}
  }
- $("tstat").textContent="";
+ $("tstat").textContent=FREE?"무료 기계번역이라 어색할 수 있어요":"";
 }
 $("retr").onclick=translateAll;
 $("offm").onclick=()=>setOff(-0.5);$("offp").onclick=()=>setOff(0.5);
