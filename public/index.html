@@ -24,6 +24,16 @@
 .exh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
 .exbig{font-size:54px;font-weight:800;letter-spacing:-1px}.exbig.ok{color:var(--ok)}
 #exunits button[aria-pressed=true]{background:var(--c);color:#fff}
+
+/* 첫 화면 정리·도구 */
+.tools{display:flex;gap:6px;justify-content:flex-end;margin-bottom:6px}
+.tools .gh{padding:5px 11px;font-size:13px}
+.scope2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#scopedet>summary{font-weight:600}
+#samples{margin:8px 0 0}
+body.fz-1 [role=tabpanel],body.fz-1 .scope{zoom:.92}
+body.fz1 [role=tabpanel],body.fz1 .scope{zoom:1.12}
+body.fz2 [role=tabpanel],body.fz2 .scope{zoom:1.25}
 </style>
 <script>
 (function(){
@@ -421,15 +431,20 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
 <div id="bgfx" aria-hidden="true"><div id="bgart"></div><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><div id="bgvig"></div><div id="bggrain"></div></div>
 <div class="wrap">
 <div class="top">
+ <div class="tools"><button class="gh" id="moodtop" aria-label="어둡게 전환">🌙</button><button class="gh" id="fzm" aria-label="글자 작게">가−</button><button class="gh" id="fzp" aria-label="글자 크게">가＋</button></div>
  <div class="brand"><h1><svg class="mochi" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="17" ry="3.5" fill="#4a3b35" opacity=".15"/><path d="M32 8c-2 5-1 9 1 11" stroke="#4a3b35" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 12c5-6 12-4 12-4-1 6-6 8-12 4z" fill="#a8e6a3" stroke="#4a3b35" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 18c15 0 25 9 25 21 0 11-9 18-25 18S7 50 7 39c0-12 10-21 25-21z" fill="#fff" stroke="#4a3b35" stroke-width="2.8"/><circle cx="23" cy="38" r="2.6" fill="#4a3b35"/><circle cx="41" cy="38" r="2.6" fill="#4a3b35"/><ellipse cx="17" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><ellipse cx="47" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><path d="M28.5 43c1.5 2.6 5.5 2.6 7 0" stroke="#4a3b35" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>노래로 배우는 일본어 회화</h1><span>고등학교 일본어 회화(길벗) 연동</span></div>
  <div class="scope">
-  <b>공부 범위</b>
-  <div class="sc" id="sc"></div>
-  <button class="gh" id="scall">전체</button>
-  <span class="sm" id="scinfo"></span>
-  <label class="sm" style="margin-left:auto">🔊 목소리 <select id="voicesel" style="width:auto;padding:4px 8px"></select><button class="gh" id="voicetest" style="padding:3px 10px">들어보기</button> <span id="voicestat" class="sm"></span></label>
-  <div class="row" id="srsbar" style="flex-basis:100%;margin-top:0"><button class="btn" id="srsgo">🔁 오늘 복습 <span id="srsn"></span></button><span class="sm" id="streak"></span></div>
+  <div class="row" id="srsbar" style="flex-basis:100%;margin-top:0"><button class="btn" id="srsgo">🔁 오늘 복습 <span id="srsn"></span></button><button class="gh" id="resume" hidden></button><span class="sm" id="streak"></span></div>
   <div id="goalbar" style="flex-basis:100%"></div>
+  <details class="mini" id="scopedet" style="flex-basis:100%"><summary id="scopesum">⚙ 공부 범위 · 목소리</summary>
+   <div class="scope2">
+    <b>공부 범위</b>
+    <div class="sc" id="sc"></div>
+    <button class="gh" id="scall">전체</button>
+    <span class="sm" id="scinfo"></span>
+    <label class="sm" style="margin-left:auto">🔊 목소리 <select id="voicesel" style="width:auto;padding:4px 8px"></select><button class="gh" id="voicetest" style="padding:3px 10px">들어보기</button> <span id="voicestat" class="sm"></span></label>
+   </div>
+  </details>
  </div>
 </div>
 <nav role="tablist">
@@ -457,6 +472,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
   <div id="spsearch" hidden>
    <div class="row"><input type="text" id="q" placeholder="곡 제목, 가수 검색 (로그인 없이 가사 찾기)"><button class="btn" id="qgo">검색</button></div>
    <p class="note" id="autohint" style="margin:6px 0 0"></p>
+   <div class="chips" id="samples" hidden></div>
    <ul class="res" id="reslist"></ul>
    <details id="recent" hidden style="margin-top:10px"><summary class="note" style="cursor:pointer"><b>🕘 최근 공부한 곡</b> <span id="reccount" class="sm"></span></summary><ul class="res" id="recentlist"></ul><div class="row" style="justify-content:flex-end;margin-top:4px"><button class="gh" id="recclear">전체 삭제</button></div></details>
   </div>
@@ -592,7 +608,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="bbackup">
   <h2>💾 백업 · 기기 옮기기</h2>
   <p class="note" style="margin-top:0">복습 기록, 외운 단어, 저장한 가사·번역, 내 교과서가 이 기기 브라우저에만 저장돼 있어요. 폰을 바꾸거나 다른 기기에서 이어 하려면 내보내기 → 가져오기를 해 주세요. (Spotify 로그인 정보는 포함되지 않아요.)</p>
-  <div class="row"><button class="btn" id="bkout">파일로 내보내기</button><button class="gh" id="bkcopy">복사하기</button></div>
+  <div class="row"><button class="btn" id="bkout">파일로 내보내기</button><button class="gh" id="bkcopy">복사하기</button><button class="gh" id="bklink">🔗 옮기기 링크 만들기</button></div>
   <div class="row"><input type="file" id="bkfile" accept="application/json,.json"><button class="gh" id="bkin" disabled>가져오기</button></div>
   <textarea id="bktext" placeholder="복사한 백업 내용을 여기에 붙여 넣고 「가져오기」를 눌러도 돼요" style="min-height:60px;margin-top:8px"></textarea>
   <div id="bkstat" class="note"></div>
@@ -611,7 +627,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-0415</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-0450</span></footer>
 </div>
 
 <div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button></div></div>
@@ -679,6 +695,7 @@ function renderScope(){
   box.appendChild(b);
  }
  const vc=VOCAB.filter(v=>SEL.has(v.u)).length;
+ $("scopesum").textContent=`⚙ 공부 범위 ${[...SEL].sort().join("·")}과 · 목소리`;
  $("scinfo").textContent=`선택한 ${SEL.size}개 단원의 어휘 ${vc}개·문형 ${PATS.filter(p=>SEL.has(p.u)).length}개만 가사에서 찾아요`;
 }
 function _noop(){}
@@ -1295,7 +1312,7 @@ function palVars(dark){
  return out;
 }
 function syncMood(){
- const on=MOOD&&SONGON,fx=on||(SONGON&&!!TH);
+ const EXPL=localStorage.getItem("ut_mood")==="1",on=MOOD&&(SONGON||EXPL),fx=on||(SONGON&&!!TH);
  document.body.classList.toggle("mood",on);document.body.classList.toggle("fx",fx);
  const r=document.documentElement.style;
  // 가장 선명한 색을 강조색으로
@@ -1313,6 +1330,7 @@ function syncMood(){
    Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
   }
  }
+ const mp=$("moodtop");if(mp){mp.textContent=on?"☀️":"🌙";mp.setAttribute("aria-pressed",on);mp.title=on?"밝게":"어둡게"}
  const mt=$("moodtog");if(mt){mt.setAttribute("aria-pressed",MOOD);mt.textContent=MOOD?"🌙 어둡게 ON":"🌙 어둡게 OFF"}
 }
 function resetTheme(){THEME=null;TH=null;try{$("bgart").style.backgroundImage=""}catch(e){}syncMood()}
@@ -1491,7 +1509,7 @@ async function pickLyric(t){
   const lines=j.synced?parseLRC(j.synced):plainLines(j.plain);
   if(!lines.length)throw new Error("가사가 비어 있어요.");
   CURTRACK=null;ART="";resetTheme();SQUERY=t.title+" "+t.artist;PASTED=true;LTOKEN++;
-  startSong(`${t.title} · ${t.artist}`,lines);
+  startSong(`${t.title} · ${t.artist}`,lines);recAdd({id:"lrc"+t.id,lyric:t.id,name:t.title,artists:[t.artist]});
   $("tstat").textContent=j.synced?"가사를 불러왔어요. 재생하려면 YouTube 링크를 붙여 주세요.":"시간 정보가 없는 가사예요. YouTube 링크를 붙이면 재생 시간에 맞춰 자동으로 배정해요.";
  }catch(e){pickCollapse(false);$("tstat").textContent="";$("qerr").hidden=false;$("qerr").textContent=e.message}
 }
@@ -1512,10 +1530,11 @@ function pickCollapse(on){
  if(on){$("reslist").innerHTML=""}
 }
 $("pickbtn").onclick=()=>pickCollapse(!$("pickbody").hidden);
+$("moodtop").onclick=()=>{MOOD=!document.body.classList.contains("mood");try{localStorage.setItem("ut_mood",MOOD?"1":"0")}catch(e){}syncMood()};
 $("moodtog").onclick=()=>{MOOD=!MOOD;try{localStorage.setItem("ut_mood",MOOD?"1":"0")}catch(e){}syncMood()};
 function recGet(){try{return JSON.parse(localStorage.getItem("ut_recent")||"[]")}catch(e){return[]}}
 function recAdd(T){
- const a=recGet().filter(x=>x.id!==T.id);a.unshift({id:T.id,uri:T.uri,name:T.name,artists:T.artists,dur:T.dur,art:T.art});
+ const a=recGet().filter(x=>x.id!==T.id);a.unshift({id:T.id,uri:T.uri,lyric:T.lyric,name:T.name,artists:T.artists,dur:T.dur,art:T.art});
  try{localStorage.setItem("ut_recent",JSON.stringify(a.slice(0,8)))}catch(e){}
  renderRecent();
 }
@@ -1527,7 +1546,7 @@ function renderRecent(){
   const li=document.createElement("li");li.style.cursor="pointer";
   li.innerHTML=`<span class="who">${T.art?`<img src="${esc(T.art)}" alt="">`:""}<span><b>${esc(T.name)}</b><br><span class="sm">${esc((T.artists||[]).join(", "))}</span></span></span><span class="row" style="gap:6px;flex:none"><button class="btn">▶</button><button class="gh recx" title="목록에서 지우기" aria-label="목록에서 지우기">✕</button></span>`;
   li.querySelector(".recx").onclick=e=>{e.stopPropagation();recSet(recGet().filter(x=>x.id!==T.id))};
-  li.onclick=async()=>{pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}loadLyricsFor(T);try{await playUri(T.uri)}catch(e){spMsg(playErr(e))}};
+  li.onclick=async()=>{if(T.lyric){pickLyric({id:T.lyric,title:T.name,artist:(T.artists||[])[0]||""});return}pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}loadLyricsFor(T);try{await playUri(T.uri)}catch(e){spMsg(playErr(e))}};
   L.appendChild(li);
  });
 }
@@ -2573,6 +2592,50 @@ function examResult(qs,ans,sec,unitsLabel){
  row.innerHTML=`<button class="btn" id="exagain">다시 시험 보기</button>`;R.appendChild(row);
  $("exagain").onclick=renderExamHome;
 }
+
+/* ================= 편의: 글자 크기·이어서 하기·샘플 곡·기기 옮기기 링크 ================= */
+let FZ=0;try{FZ=Math.max(-1,Math.min(2,+localStorage.getItem("ut_fz")||0))}catch(e){}
+function applyFz(){["-1","1","2"].forEach(n=>document.body.classList.toggle("fz"+n,+n===FZ));try{localStorage.setItem("ut_fz",FZ)}catch(e){}$("fzm").disabled=FZ<=-1;$("fzp").disabled=FZ>=2}
+$("fzm").onclick=()=>{FZ--;applyFz()};$("fzp").onclick=()=>{FZ++;applyFz()};applyFz();
+
+const SAMPLES=["夜に駆ける YOASOBI","Lemon 米津玄師","ドライフラワー 優里","アイドル YOASOBI"];
+function updHome(){
+ const a=recGet(),r=$("resume");
+ if(r){r.hidden=!a.length;if(a.length)r.textContent="▶ 이어서: "+(a[0].name.length>14?a[0].name.slice(0,14)+"…":a[0].name)}
+ const sm=$("samples");if(sm){sm.hidden=!!a.length;if(!a.length&&!sm.children.length){
+  const t=document.createElement("span");t.className="sm";t.textContent="예시로 눌러 보세요: ";sm.appendChild(t);
+  SAMPLES.forEach(x=>{const b=document.createElement("button");b.className="chip";b.textContent=x;b.onclick=()=>{$("q").value=x;doSearch()};sm.appendChild(b)});
+ }}
+}
+{const _rr=renderRecent;renderRecent=function(){_rr();updHome()}}
+$("resume").onclick=()=>{showTab("song");const f=$("recentlist").firstElementChild;if(f)f.click()};
+updHome();
+
+/* 다른 기기로 옮기기: 기록을 담은 링크 */
+async function gzB64(str){const cs=new CompressionStream("gzip"),w=cs.writable.getWriter();w.write(new TextEncoder().encode(str));w.close();const u=new Uint8Array(await new Response(cs.readable).arrayBuffer());let s="";u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+async function ungzB64(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";const u=Uint8Array.from(atob(t),c=>c.charCodeAt(0)),ds=new DecompressionStream("gzip"),w=ds.writable.getWriter();w.write(u);w.close();return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer())}
+$("bklink").onclick=async()=>{
+ const st=$("bkstat");
+ try{
+  if(!window.CompressionStream)throw new Error("이 브라우저는 링크 만들기를 지원하지 않아요. 파일이나 복사하기를 써 주세요.");
+  const link=location.origin+"/#bk="+await gzB64(bkBuild());
+  if(navigator.share){try{await navigator.share({title:"일본어 학습 기록",url:link});st.textContent="공유 창에서 내 다른 기기(메모·메신저 등)로 보내세요. 그 기기에서 링크를 열면 가져올 수 있어요.";return}catch(e){if(e&&e.name==="AbortError")return}}
+  try{await navigator.clipboard.writeText(link);st.textContent=`링크를 복사했어요(${link.length.toLocaleString()}자). 다른 기기로 보내 열어 보세요.`+(link.length>6000?" 길어서 일부 메신저에서는 잘릴 수 있어요. 그럴 땐 「파일로 내보내기」를 쓰세요.":"")}
+  catch(e){$("bktext").value=link;$("bktext").select();st.textContent="아래 칸의 링크를 복사해서 다른 기기로 보내세요."}
+ }catch(e){st.textContent=e.message}
+};
+(async function(){
+ if(!/^#bk=/.test(location.hash))return;
+ const raw=location.hash.slice(4);history.replaceState({},"",location.pathname+location.search);
+ try{
+  const j=JSON.parse(await ungzB64(raw));if(!j||j.app!=="uta-nihongo"||!j.data)throw new Error("x");
+  const bar=document.createElement("div");bar.id="impbar";bar.style.cssText="position:fixed;left:10px;right:10px;top:10px;z-index:98;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+  bar.innerHTML=`<b>다른 기기의 학습 기록이 들어 있는 링크예요.</b><div class="sm" style="margin:4px 0 10px">가져오면 이 기기의 같은 기록(복습·외운 단어 등)이 덮어써져요.</div><div class="row"><button class="btn" id="impok">가져오기</button><button class="gh" id="impno">취소</button></div>`;
+  document.body.appendChild(bar);
+  $("impno").onclick=()=>bar.remove();
+  $("impok").onclick=()=>{let n=0;Object.keys(j.data).forEach(k=>{if(/^ut_/.test(k)&&!BKX.has(k)){try{localStorage.setItem(k,j.data[k]);n++}catch(e){}}});bar.innerHTML=`<b>${n}개 항목을 가져왔어요.</b> 새로고침해요…`;setTimeout(()=>location.reload(),800)};
+ }catch(e){const b=document.createElement("div");b.className="note";b.style.cssText="position:fixed;left:10px;right:10px;top:10px;z-index:98;background:var(--card);padding:12px;border-radius:12px";b.textContent="링크를 읽지 못했어요. 링크가 잘렸을 수 있어요. 파일로 옮겨 주세요.";document.body.appendChild(b);setTimeout(()=>b.remove(),5000)}
+})();
 </script>
 </body>
 </html>
