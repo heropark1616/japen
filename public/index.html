@@ -4,7 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>노래로 배우는 일본어 회화</title>
-<style>#errbar{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#d70015;color:#fff;border-radius:12px;padding:10px 14px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);word-break:break-all}</style>
+<style>#errbar{position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#d70015;color:#fff;border-radius:12px;padding:10px 14px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);word-break:break-all}
+/* 학습량·진도·시험·따라 하기 */
+.gbar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0}
+.gbar i{display:block;height:100%;background:var(--ac);border-radius:99px;transition:width .4s}
+.gl .gt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pg{display:flex;align-items:center;gap:8px;margin:6px 0}
+.pg .pn{width:22px;height:22px;border-radius:99px;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.pg .pb{position:relative;flex:1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.pg .pb i{position:absolute;left:0;top:0;bottom:0;border-radius:99px}
+.pg .pb i.s{background:color-mix(in srgb,var(--ac) 28%,transparent)}
+.pg .pt{width:54px;text-align:right}
+.rch{margin:-2px 0 12px}.rch .ch{display:grid;grid-template-columns:1fr;gap:6px}
+.rch .ch button{text-align:left;font-size:15px}
+.quiz .ch button.sel,.quiz .ch button[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 18%,var(--card));box-shadow:inset 0 0 0 2px var(--ac)}
+.shadow .sh-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.sh-st b{font-size:12px;font-weight:600;color:var(--mute);margin-left:8px}.sh-st b.on{color:var(--ink)}.sh-st b.dn{color:var(--ok)}
+.sh-line{text-align:center;padding:18px 8px}.sh-line .ja{font-size:22px;line-height:1.9}.sh-hide{font-size:18px;color:var(--mute);padding:14px 0}.sh-ko{margin-top:6px;font-size:15px}
+.exh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line)}
+.exbig{font-size:54px;font-weight:800;letter-spacing:-1px}.exbig.ok{color:var(--ok)}
+#exunits button[aria-pressed=true]{background:var(--c);color:#fff}
+</style>
 <script>
 (function(){
  function show(m){var b=document.getElementById("errbar");if(!b){b=document.createElement("div");b.id="errbar";b.onclick=function(){b.remove()};(document.body||document.documentElement).appendChild(b)}b.textContent="⚠ 오류(눌러서 닫기): "+m}
@@ -254,7 +274,7 @@ nav button:active{transform:none;box-shadow:0 1px 3px rgba(0,0,0,.14)}
  .wrap{padding:0 14px 92px}
  .top{padding-top:20px}
  .brand h1{font-size:25px}
- nav{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:0;background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid var(--line)}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-radius:0;background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:.5px solid var(--line)}
  nav button{flex-direction:column;gap:1px;padding:5px 2px;background:none;font-size:10.5px;font-weight:600}
  nav button .ni{font-size:22px;line-height:1.1}
  nav button[aria-selected=true]{background:none;box-shadow:none;color:var(--ac)}
@@ -409,6 +429,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
   <span class="sm" id="scinfo"></span>
   <label class="sm" style="margin-left:auto">🔊 목소리 <select id="voicesel" style="width:auto;padding:4px 8px"></select><button class="gh" id="voicetest" style="padding:3px 10px">들어보기</button> <span id="voicestat" class="sm"></span></label>
   <div class="row" id="srsbar" style="flex-basis:100%;margin-top:0"><button class="btn" id="srsgo">🔁 오늘 복습 <span id="srsn"></span></button><span class="sm" id="streak"></span></div>
+  <div id="goalbar" style="flex-basis:100%"></div>
  </div>
 </div>
 <nav role="tablist">
@@ -416,6 +437,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <button role="tab" aria-selected="false" data-tab="unit"><span class="ni">📖</span><span class="nl">단원 공부</span></button>
  <button role="tab" aria-selected="false" data-tab="kana"><span class="ni">あ</span><span class="nl">가나 연습</span></button>
  <button role="tab" aria-selected="false" data-tab="book"><span class="ni">📚</span><span class="nl">내 교과서</span></button>
+ <button role="tab" aria-selected="false" data-tab="exam"><span class="ni">📝</span><span class="nl">시험</span></button>
 </nav>
 
 <main>
@@ -489,6 +511,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
     <button aria-selected="false" data-n="pats">교과서 문형</button>
     <button aria-selected="false" data-n="dlg">회화 연결</button>
     <button aria-selected="false" data-n="gram">문법</button>
+    <button aria-selected="false" data-n="shadow">🎤 한 줄씩 따라 하기</button>
     <button aria-selected="false" data-n="cloze">가사 빈칸 퀴즈</button>
     <button aria-selected="false" data-n="tips">공부 팁</button>
    </div>
@@ -512,7 +535,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card usec" data-sec="gram"><h2>📐 문법 정리</h2><div id="gram"></div><div id="vtab"></div></section>
  <section class="card usec" data-sec="exam"><h2>📝 교과서식 문제</h2>
   <p class="note" style="margin-top:0">빈칸 채우기·뜻 고르기·대답 고르기·듣고 고르기·문법 문제를 섞어서 8문제가 나와요. 틀린 문제는 오답 노트에 모여요.</p>
-  <div class="row"><button class="btn" id="tq">8문제 풀기</button><button class="gh" id="twrong">오답 노트</button></div>
+  <div class="row"><button class="btn" id="tq">8문제 풀기</button><button class="btn" id="tlisten">🎧 듣기 10문제</button><button class="gh" id="twrong">오답 노트</button></div>
   <div id="tqbox" class="quiz" hidden></div></section>
  <section class="card usec" data-sec="vocab">
   <h2>단어·표현</h2>
@@ -581,7 +604,14 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  </section>
 </div>
 </main>
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-0310</span></footer>
+<!-- ===== 시험 ===== -->
+<div id="p-exam" role="tabpanel" hidden>
+ <section class="card" id="exhome"></section>
+ <section class="card" id="exrun" hidden></section>
+ <section class="card" id="exres" hidden></section>
+</div>
+
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-0400</span></footer>
 </div>
 
 <div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button></div></div>
@@ -632,7 +662,8 @@ $("voicetest").onclick=()=>speak("はじめまして。よろしくお願いし�
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(n){
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===n));
- ["song","unit","kana","book"].forEach(t=>$("p-"+t).hidden=t!==n);
+ ["song","unit","kana","book","exam"].forEach(t=>$("p-"+t).hidden=t!==n);
+ if(n==="exam"&&window.renderExamHome)renderExamHome();
  if(n==="kana")renderKana();
  syncMood();
  if(n==="book")renderBookNow();
@@ -1101,6 +1132,7 @@ function renderNotes(){
  else if(NTAB==="dlg")notesDlg(b);
  else if(NTAB==="gram")notesGram(b);
  else if(NTAB==="cloze")notesCloze(b);
+ else if(NTAB==="shadow")notesShadow(b);
  else notesTips(b,ids,pg);
 }
 function notesWords(b,ids){
@@ -1745,7 +1777,7 @@ const loadWrong=()=>{try{return JSON.parse(localStorage.getItem(WR_KEY)||"[]")}c
 const saveWrong=a=>{try{localStorage.setItem(WR_KEY,JSON.stringify(a.slice(-60)))}catch(e){}};
 const shuf=a=>[...a].sort(()=>Math.random()-.5);
 function allLines(u){const D=DLG[u-1],o=[];D.lines.forEach((l,i)=>o.push({...l,k:"d"+i,prev:D.lines[i-1]}));D.kok.forEach((k,ki)=>k.lines.forEach((l,i)=>o.push({...l,k:"k"+ki+"_"+i,prev:k.lines[i-1],next:k.lines[i+1]})));return o.filter(l=>l.ja&&!/^\(/.test(l.ja)&&l.ja.length<40)}
-function makeExam(u){
+function makeExam(u,N=8){
  const mine=allLines(u),others=[].concat(...[1,2,3,4,5,6,7,8].filter(x=>x!==u).map(allLines));
  const qs=[];
  const pickDist=(n,not,key)=>shuf(mine.concat(others)).filter(x=>x[key]!==not&&x[key]).filter((x,i,a)=>a.findIndex(y=>y[key]===x[key])===i).slice(0,n).map(x=>x[key]);
@@ -1765,7 +1797,7 @@ function makeExam(u){
   return null;
  };
  const types=["blank","ko2ja","ja2ko","listen","reply","gram","blank","ko2ja","ja2ko","reply","listen"];
- let tries=0;while(qs.length<8&&tries<80){tries++;const q=mk(types[qs.length%types.length]);if(q&&!qs.some(x=>x.q===q.q))qs.push(q)}
+ let tries=0;while(qs.length<N&&tries<80+N*6){tries++;const ty=types[tries%types.length];const q=mk(ty);if(q&&!qs.some(x=>x.q===q.q)){q.t=ty;qs.push(q)}}
  return qs;
 }
 function runExam(qs,title){
@@ -2368,6 +2400,196 @@ Promise.all([fetch("vocab.json").then(r=>r.json()),fetch("patterns.json").then(r
  BASE={v,p,d:dg};VOCAB=v;UNITS=p.units;PATS=p.patterns;if(dg){DLG=dg.dialogs;GRAM=dg.grammar}
  renderScope();renderUnit();initBook();srsRefresh();clearTimeout(window.__boot);
 }).catch(()=>{$("qerr").hidden=false;$("qerr").textContent="학습 데이터를 불러오지 못했어요."});
+
+/* ================= 학습량·진도 / 역할연습 선택형 / 듣기 / 따라 하기 / 모의시험 ================= */
+const DYK="ut_daily",GLK="ut_goal",EXK="ut_exams";
+function dailyGet(){try{const d=JSON.parse(localStorage.getItem(DYK)||"null");if(d&&d.d===today())return d}catch(e){}return{d:today(),n:0,ok:0}}
+function dailyAdd(ok){const d=dailyGet();d.n++;if(ok)d.ok++;try{localStorage.setItem(DYK,JSON.stringify(d))}catch(e){}streakTouch();renderGoal()}
+const goalGet=()=>{try{return+localStorage.getItem(GLK)||20}catch(e){return 20}};
+function renderGoal(){
+ const g=$("goalbar");if(!g||!VOCAB.length)return;
+ const open=$("progdet")&&$("progdet").open;
+ const d=dailyGet(),goal=goalGet(),pc=Math.min(100,Math.round(d.n/goal*100));
+ let h=`<div class="gl"><div class="gt"><b>오늘 목표</b> <span class="sm">${d.n} / ${goal}문제${d.n?` · 정답률 ${Math.round(d.ok/d.n*100)}%`:""}${d.n>=goal?" 🎉 달성!":""}</span><button class="gh" id="goalset" style="padding:3px 10px;margin-left:auto">목표 ${goal}</button></div><div class="gbar"><i style="width:${pc}%"></i></div></div>`;
+ h+=`<details class="mini" id="progdet"${open?" open":""}><summary>📊 단원별 진도</summary>`;
+ UNITS.forEach((u,i)=>{
+  const tot=VOCAB.filter(v=>v.u===i+1),dn=tot.filter(v=>KNOWN.has(kkey(v))).length,seen=tot.filter(v=>SRS[kkey(v)]).length;
+  const pr=tot.length?Math.round(dn/tot.length*100):0,ps=tot.length?Math.round(seen/tot.length*100):0;
+  h+=`<div class="pg"><span class="pn" style="background:${u.color}">${i+1}</span><div class="pb"><i class="s" style="width:${ps}%"></i><i style="width:${pr}%;background:${u.color}"></i></div><span class="sm pt">${dn}/${tot.length}</span></div>`;
+ });
+ h+=`<p class="note" style="margin:6px 0 0">진한 막대 = 외운 단어, 연한 막대 = 한 번이라도 복습한 단어예요.</p></details>`;
+ g.innerHTML=h;
+ $("goalset").onclick=()=>{const a=[10,20,30,50],n=a[(a.indexOf(goal)+1)%a.length];try{localStorage.setItem(GLK,n)}catch(e){}renderGoal()};
+}
+{const _sr=srsRefresh;srsRefresh=function(){_sr();renderGoal()}}
+{const _a=srsRecord;srsRecord=function(ok){_a(ok);dailyAdd(ok)}}
+{const _b=srsAnswer;srsAnswer=function(ok){_b(ok);dailyAdd(ok)}}
+{const _q=renderQuiz;renderQuiz=function(box,qs,title,onAns){return _q(box,qs,title,(q,ok)=>{dailyAdd(ok);if(onAns)onAns(q,ok)})}}
+renderGoal();
+
+/* ---- 역할 연습: 가려진 대사를 보기에서 고르기 ---- */
+function roleChoices(){
+ const box=$("dlg"),sel=$("drole");if(!box||!DLG||!sel||!sel.value)return;
+ const D=DLG[CU-1],pool=[...new Set(allLines(CU).map(x=>x.ja))];
+ [...box.children].forEach((b,i)=>{
+  const l=D.lines[i];if(!b.classList||!b.classList.contains("mask")||!l||!l.ja)return;
+  const ds=shuf(pool.filter(j=>j!==l.ja)).slice(0,3);if(ds.length<3)return;
+  const c=shuf([...ds,l.ja]);
+  const w=document.createElement("div");w.className="quiz rch";const ch=document.createElement("div");ch.className="ch";
+  c.forEach((t,k)=>{
+   const bt=document.createElement("button");bt.className="gh";bt.textContent=t;
+   bt.onclick=e=>{e.stopPropagation();if(w.dataset.d)return;w.dataset.d="1";
+    const ok=t===l.ja;[...ch.children].forEach((x,n)=>{x.disabled=true;if(c[n]===l.ja)x.classList.add("right")});if(!ok)bt.classList.add("wrong");
+    b.classList.remove("mask");speak(l.ja);dailyAdd(ok);
+    if(!ok){let wr=loadWrong().filter(x=>x.q!==l.ko);wr.push({q:l.ko||l.ja,ko:"알맞은 일본어 대사는?",choices:c,answer:c.indexOf(l.ja),why:l.ja,say:l.ja,u:CU,t:"ko2ja"});saveWrong(wr);updWrong()}
+    setTimeout(()=>{w.hidden=true},1400)};
+   ch.appendChild(bt)});
+  w.appendChild(ch);b.after(w);
+ });
+}
+{const _r=renderDialog;renderDialog=function(){_r.apply(this,arguments);roleChoices()}}
+$("drole").onchange=()=>renderDialog();
+if(DLG)renderDialog();
+const _noteRole=$("p-unit").querySelector('[data-sec="dlg"] .note');if(_noteRole)_noteRole.textContent="역할 연습을 고르면 그 역할의 대사가 가려지고, 아래 보기에서 알맞은 대사를 골라요. 흐린 말풍선을 눌러도 정답을 볼 수 있어요.";
+
+/* ---- 듣기 문제 ---- */
+function makeListen(n,U){
+ let lines=[];if(DLG)[...U].forEach(u=>{lines=lines.concat(allLines(u).filter(l=>l.ja&&l.ko).map(l=>({...l,u})))});
+ const vs=shuf(VOCAB.map((v,i)=>i).filter(i=>U.has(VOCAB[i].u))),ls=shuf(lines);
+ const near=(l,key)=>{const r=shuf(lines.filter(x=>x[key]!==l[key]&&Math.abs(x.ja.length-l.ja.length)<=6)).concat(shuf(lines.filter(x=>x[key]!==l[key])));const o=[];for(const x of r){if(!o.includes(x[key]))o.push(x[key]);if(o.length===3)break}return o};
+ const kinds=lines.length>=4?["lk","lj","vl","lk","lj"]:["vl"],qs=[];let a=0,b=0;
+ for(let k=0;qs.length<n&&k<n*4;k++){
+  const kd=kinds[k%kinds.length];
+  if(kd==="vl"){if(b>=vs.length)continue;const q=vocabQ(vs[b++],"vl",U);if(q&&!qs.some(x=>x.say===q.say))qs.push(q);continue}
+  if(a>=ls.length)continue;const l=ls[a++],key=kd==="lk"?"ko":"ja",d=near(l,key);if(d.length<3)continue;
+  const c=shuf([...d,l[key]]);
+  qs.push({q:"🎧 듣고 고르세요 (🔊를 눌러요)",ko:kd==="lk"?"들은 문장의 뜻은?":"들은 문장은 어느 것일까요?",choices:c,answer:c.indexOf(l[key]),why:`${l.ja} = ${l.ko}`,say:l.ja,u:l.u,t:"listen"});
+ }
+ return qs;
+}
+$("tlisten").onclick=()=>{const qs=makeListen(10,SEL);if(!qs.length){$("tqbox").hidden=false;$("tqbox").innerHTML="<p class='note'>듣기 문제를 만들 수 없어요. 공부 범위를 확인해 주세요.</p>";return}runExam(qs,"🎧 듣기 연습")};
+
+/* ---- 곡 한 줄씩 따라 하기 ---- */
+function notesShadow(b){
+ const idx=LINES.map((l,i)=>i).filter(i=>{const t=(LINES[i].text||"").trim();return t.length>=2&&!/^[♪♬♫\s]+$/.test(t)});
+ if(!idx.length){b.innerHTML="<p class='note'>먼저 곡을 고르거나 가사를 넣어 주세요.</p>";return}
+ let queue=[...idx],pos=0,step=0,redo=new Set(),okN=0;
+ const box=document.createElement("div");box.className="shadow";b.appendChild(box);
+ const draw=()=>{
+  if(pos>=queue.length){
+   box.innerHTML=`<div class="item"><b>🎉 한 곡 끝!</b><div class="exp">${idx.length}줄 중 ${okN}줄을 따라 했어요.${redo.size?` 다시 해 볼 줄 ${redo.size}개는 마지막에 한 번 더 나왔어요.`:""}</div><button class="btn" id="shre" style="margin-top:8px">처음부터 다시</button></div>`;
+   $("shre").onclick=()=>{queue=[...idx];pos=0;step=0;redo=new Set();okN=0;draw()};return;
+  }
+  const li=queue[pos],L=LINES[li],labels=["① 듣기","② 가리고 말하기","③ 확인"];
+  const meaning=L.ko?esc(L.ko):"<span class='sm'>(한글 해석이 아직 없어요 — 위쪽 「한글 해석」을 켜 보세요)</span>";
+  let h=`<div class="sh-h"><span class="sm">${pos+1} / ${queue.length}</span><span class="sh-st">${labels.map((x,n)=>`<b class="${n===step?"on":n<step?"dn":""}">${x}</b>`).join("")}</span></div>`;
+  h+=`<div class="sh-line">${step===1?`<div class="sh-hide">🙈 가렸어요</div>`:`<div class="ja jp">${esc(L.text)}</div>`}<div class="sm sh-ko">${meaning}</div></div>`;
+  h+=`<div class="row" style="justify-content:center;gap:8px;margin-top:8px"><button class="gh" id="shsay">🔊 목소리로</button>${CURTRACK&&L.t!=null?`<button class="gh" id="shsong">▶ 원곡으로</button>`:""}</div>`;
+  h+=step===0?`<p class="note" style="text-align:center">읽으면서 두세 번 들어 보세요.</p><button class="btn" id="shnext" style="width:100%">다음 ▸ 가리고 말해 보기</button>`
+   :step===1?`<p class="note" style="text-align:center">해석만 보고 소리 내어 말해 보세요.</p><button class="btn" id="shnext" style="width:100%">확인하기 ▸</button>`
+   :`<p class="note" style="text-align:center">내가 말한 것과 비교해 보세요.</p><div class="row" style="gap:8px"><button class="btn" id="shok" style="flex:1">✔ 따라 했어요</button><button class="gh" id="shno" style="flex:1">↻ 다시</button></div>`;
+  box.innerHTML=h;
+  $("shsay").onclick=()=>speak(L.text);
+  if($("shsong"))$("shsong").onclick=()=>jumpLine(li);
+  if($("shnext"))$("shnext").onclick=()=>{step++;draw();if(step===2)speak(L.text)};
+  if($("shok"))$("shok").onclick=()=>{okN++;dailyAdd(true);pos++;step=0;draw()};
+  if($("shno"))$("shno").onclick=()=>{dailyAdd(false);if(!redo.has(li)){redo.add(li);queue.push(li)}pos++;step=0;draw()};
+  if(step===0)speak(L.text);
+  if(window.furiRun&&(FURI||KURO))furiRun(box);
+ };
+ draw();
+}
+
+/* ---- 모의시험 ---- */
+const EXL={blank:"빈칸 채우기",ko2ja:"한→일 표현",ja2ko:"일→한 표현",listen:"듣기",reply:"대답 고르기",gram:"문법",vw:"단어 뜻",vk:"단어 쓰기",vl:"단어 듣기"};
+let EXU=null,EXN=20,EXTIME=false,EXTIMER=null;
+function vocabQ(i,kind,U){
+ const v=VOCAB[i],key=kind==="vk"?x=>x.w:x=>x.m;
+ let pool=VOCAB.map((x,k)=>k).filter(k=>k!==i&&VOCAB[k].m!==v.m&&VOCAB[k].w!==v.w&&U.has(VOCAB[k].u));
+ if(pool.length<6)pool=VOCAB.map((x,k)=>k).filter(k=>k!==i&&VOCAB[k].m!==v.m&&VOCAB[k].w!==v.w);
+ const same=shuf(pool.filter(k=>VOCAB[k].pos===v.pos&&!!VOCAB[k].g===!!v.g)),seen=new Set([key(v)]),ds=[];
+ for(const k of [...same,...shuf(pool)]){const t=key(VOCAB[k]);if(!seen.has(t)){seen.add(t);ds.push(t)}if(ds.length===3)break}
+ if(ds.length<3)return null;
+ const ans=key(v),c=shuf([...ds,ans]),why=`${v.w}${v.r!==v.w?" ("+v.r+")":""} = ${v.m}`,rd=v.r||v.w;
+ if(kind==="vw")return{q:v.w+(v.r!==v.w?`  (${v.r})`:""),ko:"뜻을 고르세요",choices:c,answer:c.indexOf(ans),why,say:rd,u:v.u,t:"vw"};
+ if(kind==="vk")return{q:v.m,ko:"알맞은 일본어를 고르세요",choices:c,answer:c.indexOf(ans),why,u:v.u,t:"vk"};
+ return{q:"🎧 듣고 뜻을 고르세요 (🔊를 눌러요)",ko:"들은 단어의 뜻은?",choices:c,answer:c.indexOf(ans),why,say:rd,u:v.u,t:"vl"};
+}
+function makeMock(U,N){
+ const nv=DLG?Math.round(N*.4):N,ns=N-nv;let qs=[];
+ if(DLG&&ns>0){let s=[];[...U].forEach(u=>{s=s.concat(makeExam(u,Math.ceil(ns/U.size)+2))});s=shuf(s).filter((x,i,a)=>a.findIndex(y=>y.q===x.q)===i);qs=s.slice(0,ns)}
+ const vs=shuf(VOCAB.map((v,i)=>i).filter(i=>U.has(VOCAB[i].u))),kd=["vw","vk","vl"];let k=0;
+ while(qs.length<N&&k<vs.length){const q=vocabQ(vs[k],kd[k%3],U);k++;if(q)qs.push(q)}
+ return shuf(qs).slice(0,N);
+}
+const exHist=()=>{try{return JSON.parse(localStorage.getItem(EXK)||"[]")}catch(e){return[]}};
+function renderExamHome(){
+ if(!VOCAB.length)return;
+ if(!EXU)EXU=new Set(SEL);
+ $("exhome").hidden=false;$("exrun").hidden=true;$("exres").hidden=true;
+ const hist=exHist().slice(-5).reverse(),wn=loadWrong().length;
+ let h=`<h2>📝 모의시험</h2><p class="note" style="margin-top:0">고른 단원에서 단어·표현·문법·듣기 문제를 섞어서 내요. 시험처럼 풀고 나서 한꺼번에 채점해요. 80점 이상이면 합격!</p>`;
+ h+=`<div class="sm" style="margin:8px 0 4px">시험 범위</div><div class="sc" id="exunits"></div>`;
+ h+=`<div class="row" style="margin-top:10px"><label class="sm">문제 수 <select id="exn" style="width:auto">${[10,20,30].map(n=>`<option${n===EXN?" selected":""}>${n}</option>`).join("")}</select></label><label class="sm"><input type="checkbox" id="extime"${EXTIME?" checked":""}> 제한 시간 (문제당 30초)</label></div>`;
+ h+=`<div class="row" style="margin-top:12px"><button class="btn" id="exgo">시험 시작</button><button class="gh" id="exwr"${wn?"":" disabled"}>오답 노트로 시험 (${wn})</button></div>`;
+ if(hist.length)h+=`<div class="sm" style="margin:16px 0 4px">최근 성적</div>`+hist.map(r=>`<div class="exh"><span>${esc(r.date)}</span><b>${r.s}점</b><span class="sm">${r.c}/${r.n}문제 · ${esc(r.units)}과 · ${Math.floor(r.sec/60)}분 ${r.sec%60}초</span></div>`).join("");
+ $("exhome").innerHTML=h;
+ const U=$("exunits");
+ UNITS.forEach((u,i)=>{const b=document.createElement("button");b.textContent=i+1;b.style.setProperty("--c",u.color);b.setAttribute("aria-pressed",EXU.has(i+1));
+  b.onclick=()=>{if(EXU.has(i+1)){if(EXU.size>1)EXU.delete(i+1)}else EXU.add(i+1);b.setAttribute("aria-pressed",EXU.has(i+1))};U.appendChild(b)});
+ $("exn").onchange=e=>{EXN=+e.target.value};$("extime").onchange=e=>{EXTIME=e.target.checked};
+ $("exgo").onclick=()=>{const qs=makeMock(EXU,EXN);if(!qs.length){alert("문제를 만들 수 없어요. 범위를 확인해 주세요.");return}examRun(qs,[...EXU].sort().join("·"))};
+ $("exwr").onclick=()=>{const w=loadWrong();if(!w.length)return;examRun(shuf(w).slice(0,EXN).map(q=>{const a=q.choices[q.answer],c=shuf(q.choices);return{...q,choices:c,answer:c.indexOf(a)}}),"오답")};
+}
+function examRun(qs,unitsLabel){
+ clearInterval(EXTIMER);
+ const N=qs.length,ans=new Array(N).fill(-1),t0=Date.now(),limit=EXTIME?N*30:0;let i=0,fin=false;
+ $("exhome").hidden=true;$("exres").hidden=true;$("exrun").hidden=false;
+ const fmtT=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+ const finish=()=>{if(fin)return;fin=true;clearInterval(EXTIMER);examResult(qs,ans,Math.round((Date.now()-t0)/1000),unitsLabel)};
+ const draw=()=>{
+  const q=qs[i],box=$("exrun");
+  box.innerHTML=`<div class="row" style="justify-content:space-between"><b>문제 ${i+1} / ${N}</b><span class="sm" id="extm"></span></div><div class="gbar"><i style="width:${Math.round(i/N*100)}%"></i></div><div class="quiz"><div class="q" style="margin-top:12px">${esc(q.q)}</div><div class="exp">${esc(q.ko||"")}</div></div>`;
+  const qb=box.querySelector(".quiz");
+  if(q.say){const sb=document.createElement("button");sb.className="gh";sb.textContent="🔊 듣기";sb.style.margin="4px 0";sb.onclick=()=>speakSeq([q.say]);qb.appendChild(sb)}
+  const ch=document.createElement("div");ch.className="ch";
+  q.choices.forEach((c,k)=>{const b=document.createElement("button");b.className="gh";b.textContent=c;b.setAttribute("aria-pressed",ans[i]===k);
+   b.onclick=()=>{ans[i]=k;[...ch.children].forEach((x,n)=>{x.setAttribute("aria-pressed",n===k);x.classList.toggle("sel",n===k)});nx.disabled=false};
+   if(ans[i]===k)b.classList.add("sel");ch.appendChild(b)});
+  qb.appendChild(ch);
+  const row=document.createElement("div");row.className="row";row.style.marginTop="12px";
+  const pv=document.createElement("button");pv.className="gh";pv.textContent="◀ 이전";pv.disabled=i===0;pv.onclick=()=>{i--;draw()};
+  const nx=document.createElement("button");nx.className="btn";nx.textContent=i===N-1?"제출하기":"다음 ▶";nx.disabled=ans[i]<0;nx.onclick=()=>{if(i===N-1)finish();else{i++;draw()}};
+  row.append(pv,nx);qb.appendChild(row);tick();
+  if(q.say&&ans[i]<0)speakSeq([q.say]);
+ };
+ const tick=()=>{const e=$("extm");if(!e)return;const s=Math.round((Date.now()-t0)/1000);e.textContent=limit?`⏱ 남은 시간 ${fmtT(Math.max(0,limit-s))}`:`⏱ ${fmtT(s)}`;if(limit&&s>=limit)finish()};
+ EXTIMER=setInterval(tick,500);
+ draw();
+}
+function examResult(qs,ans,sec,unitsLabel){
+ const N=qs.length;let c=0;const bt={},bu={},wrong=[];
+ qs.forEach((q,k)=>{const ok=ans[k]===q.answer;if(ok)c++;const t=q.t||"etc";(bt[t]=bt[t]||[0,0])[1]++;(bu[q.u]=bu[q.u]||[0,0])[1]++;if(ok){bt[t][0]++;bu[q.u][0]++}else wrong.push({q,k})});
+ const s=Math.round(c/N*100);
+ if(unitsLabel!=="오답"){let w=loadWrong();wrong.forEach(x=>{const o={...x.q};w=w.filter(y=>y.q!==o.q);w.push(o)});saveWrong(w);updWrong()}
+ const hist=exHist();hist.push({date:new Date().toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}),s,c,n:N,sec,units:unitsLabel});try{localStorage.setItem(EXK,JSON.stringify(hist.slice(-12)))}catch(e){}
+ for(let k=0;k<N;k++)dailyAdd(ans[k]===qs[k].answer);
+ $("exrun").hidden=true;const R=$("exres");R.hidden=false;
+ const pass=s>=80;
+ let h=`<div style="text-align:center"><div class="exbig ${pass?"ok":""}">${s}점</div><div>${pass?"🎉 합격이에요!":s>=60?"👍 조금만 더!":"💪 오답 노트로 다시 다져 봐요"}</div><div class="sm">${c} / ${N}문제 · ${Math.floor(sec/60)}분 ${sec%60}초</div></div>`;
+ h+=`<div class="sm" style="margin:14px 0 4px">유형별</div>`+Object.keys(bt).map(t=>`<div class="exh"><span>${EXL[t]||"기타"}</span><b>${bt[t][0]}/${bt[t][1]}</b></div>`).join("");
+ h+=`<div class="sm" style="margin:12px 0 4px">단원별</div>`+Object.keys(bu).sort().map(u=>`<div class="exh"><span>${u}과 ${esc(UNITS[u-1]?UNITS[u-1].t:"")}</span><b>${bu[u][0]}/${bu[u][1]}</b></div>`).join("");
+ R.innerHTML=h;
+ if(wrong.length){
+  const d=document.createElement("div");d.innerHTML=`<div class="sm" style="margin:14px 0 4px">틀린 문제 (${wrong.length}) — 오답 노트에도 저장했어요</div>`;
+  wrong.forEach(({q,k})=>{const it=document.createElement("div");it.className="item";it.innerHTML=`<div class="q">${k+1}. ${esc(q.q)}</div><div class="exp">내 답: <s>${ans[k]>=0?esc(q.choices[ans[k]]):"(무응답)"}</s> → 정답: <b>${esc(q.choices[q.answer])}</b></div><div class="exp">${esc(q.why||"")}</div>`;
+   if(q.say){const b=document.createElement("button");b.className="gh";b.textContent="🔊";b.onclick=()=>speakSeq([q.say]);it.appendChild(b)}d.appendChild(it)});
+  R.appendChild(d);
+ }
+ const row=document.createElement("div");row.className="row";row.style.marginTop="14px";
+ row.innerHTML=`<button class="btn" id="exagain">다시 시험 보기</button>`;R.appendChild(row);
+ $("exagain").onclick=renderExamHome;
+}
 </script>
 </body>
 </html>
