@@ -31,6 +31,10 @@ vercel dev
 - **교과서 노트**: 표현·단어 / 교과서 문형(단원 첫머리 의사소통 기본 표현) / 가사 빈칸 퀴즈 / 공부 팁·나만의 문장 만들기
 - **단원 공부**: 단원별 기본 표현, 어휘 카드, 퀴즈, 진도 표시
 
+## 재생 방법: YouTube 또는 Spotify
+- **Spotify**: 곡 링크(open.spotify.com/track/…)를 붙여 넣고 「Spotify 연결」. Spotify 임베드 플레이어의 재생 위치로 가사가 따라와요. 전체 곡은 같은 브라우저에서 Spotify에 로그인했을 때 재생되고, 아니면 미리듣기예요. 속도 조절은 YouTube에서만 돼요. (Spotify에는 곡 검색 API 제한 때문에 검색 연동은 넣지 않았어요.)
+- **YouTube**: 링크를 붙여 넣거나, 아래 `YOUTUBE_API_KEY`를 넣으면 자동으로 찾아요.
+
 ## 선택 설정: 노래 영상 자동 찾기 (무료)
 `YOUTUBE_API_KEY`를 넣으면 곡을 고를 때 YouTube 영상을 자동으로 찾아 재생해요. 없으면 링크를 직접 붙여 넣으면 돼요.
 Google Cloud Console → 프로젝트 만들기 → "YouTube Data API v3" 사용 설정 → 사용자 인증 정보에서 API 키 만들기. 무료 할당량으로 하루 약 100번 검색할 수 있어요. 키에 HTTP 리퍼러/API 제한을 걸어 두세요.

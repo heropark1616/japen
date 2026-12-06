@@ -160,6 +160,7 @@ footer{padding:10px 0 50px;font-size:12px;color:var(--mute)}
     <div class="cover" id="cover">♪</div>
     <h2 id="stitle"></h2>
     <div id="ytwrap" hidden><div id="yt"></div></div>
+    <div id="spwrap" hidden style="margin-top:10px"><div id="sp"></div></div>
     <div class="ctrl">
      <button class="pp" id="pp" aria-label="재생/일시정지" disabled>▶</button>
      <input type="range" id="seek" min="0" max="1000" value="0" disabled>
@@ -171,8 +172,9 @@ footer{padding:10px 0 50px;font-size:12px;color:var(--mute)}
      <label><input type="checkbox" id="showko" checked> 한글 해석</label>
     </div>
     <div class="opts">싱크 보정 <button class="gh" id="offm">−0.5</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.5</button></div>
-    <div class="row"><input type="text" id="yturl" placeholder="YouTube 링크 붙여 넣기"><button class="gh" id="ytgo">연결</button></div>
-    <div class="row"><button class="gh" id="ytfind">YouTube에서 찾기</button><button class="gh" id="ytnext" hidden>다른 영상</button></div>
+    <div class="row"><input type="text" id="yturl" placeholder="YouTube 링크"><button class="gh" id="ytgo">YouTube 연결</button></div>
+    <div class="row"><input type="text" id="spurl" placeholder="Spotify 곡 링크 (open.spotify.com/track/…)"><button class="gh" id="spgo">Spotify 연결</button></div>
+    <div class="row"><button class="gh" id="ytfind">YouTube에서 찾기</button><button class="gh" id="spfind">Spotify에서 찾기</button><button class="gh" id="ytnext" hidden>다른 영상</button></div>
     <div id="yterr" class="note"></div>
     <div id="tstat" class="note"></div>
    </aside>
@@ -440,6 +442,7 @@ $("pgo").onclick=()=>{
  SQUERY=$("ptitle").value.trim();
  startSong($("ptitle").value.trim()||"직접 붙여 넣은 가사",lines,kos);
 };
+$("spfind").onclick=()=>{window.open("https://open.spotify.com/search/"+encodeURIComponent(SQUERY||$("q").value.trim()),"_blank","noopener")};
 $("ytfind").onclick=()=>{
  window.open("https://www.youtube.com/results?search_query="+encodeURIComponent((SQUERY||$("q").value.trim())+" 公式"),"_blank","noopener");
 };
@@ -485,7 +488,7 @@ $("lyr").addEventListener("click",e=>{
  const pc=e.target.closest(".pc");
  if(pc){setNTab("pats");highlightPat(+pc.dataset.pi);return}
  const ln=e.target.closest(".ln");
- if(ln&&PLAYER&&PLAYER.seekTo&&LINES[+ln.dataset.i].t!=null){PLAYER.seekTo(Math.max(0,LINES[+ln.dataset.i].t+OFF),true);PLAYER.playVideo()}
+ if(ln&&SRC&&LINES[+ln.dataset.i].t!=null){pSeek(Math.max(0,LINES[+ln.dataset.i].t+OFF));pPlay()}
 });
 $("showko").onchange=()=>$("p-song").classList.toggle("hideko",!$("showko").checked);
 function songIds(){
@@ -636,11 +639,11 @@ function loadYT(){
  return YTREADY;
 }
 async function mountVideo(id){
- await loadYT();$("ytwrap").hidden=false;
+ await loadYT();spOff();SRC="yt";$("ytwrap").hidden=false;
  if(PLAYER&&PLAYER.loadVideoById){PLAYER.loadVideoById(id)}
  else PLAYER=new YT.Player("yt",{videoId:id,playerVars:{playsinline:1,rel:0},events:{
   onReady:()=>{$("pp").disabled=false;$("seek").disabled=false},
-  onStateChange:e=>{$("pp").textContent=e.data===1?"⏸":"▶";if(e.data===1&&RATE!==1)PLAYER.setPlaybackRate(RATE)}}});
+  onStateChange:e=>{if(SRC==="yt")$("pp").textContent=e.data===1?"⏸":"▶";if(e.data===1&&RATE!==1)PLAYER.setPlaybackRate(RATE)}}});
  $("pp").disabled=false;$("seek").disabled=false;
 }
 async function autoVideo(){
@@ -651,7 +654,7 @@ async function autoVideo(){
   if(YTLIST.length){await mountVideo(YTLIST[0].id);$("yterr").textContent="영상: "+YTLIST[0].title;$("ytnext").hidden=YTLIST.length<2;return}
   $("yterr").textContent="영상을 찾지 못했어요. 아래에 YouTube 링크를 붙여 넣어 주세요.";
  }catch(e){
-  $("yterr").textContent=e.status===501?"노래를 재생하려면 YouTube 링크를 붙여 넣고 「연결」을 누르세요. (「YouTube에서 찾기」로 링크를 찾을 수 있어요)":"영상 자동 찾기에 실패했어요: "+e.message;
+  $("yterr").textContent=e.status===501?"노래를 재생하려면 YouTube 또는 Spotify 링크를 붙여 넣고 연결을 누르세요. (「찾기」 버튼으로 링크를 찾을 수 있어요)":"영상 자동 찾기에 실패했어요: "+e.message;
  }
 }
 $("ytnext").onclick=async()=>{if(!YTLIST.length)return;YTIDX=(YTIDX+1)%YTLIST.length;await mountVideo(YTLIST[YTIDX].id);$("yterr").textContent="영상: "+YTLIST[YTIDX].title};
@@ -660,16 +663,79 @@ $("ytgo").onclick=async()=>{
  if(!id){$("yterr").textContent="YouTube 링크를 확인해 주세요.";return}
  try{await mountVideo(id);$("yterr").textContent=""}catch(e){$("yterr").textContent=e.message}
 };
-$("pp").onclick=()=>{if(!PLAYER||!PLAYER.getPlayerState)return;PLAYER.getPlayerState()===1?PLAYER.pauseVideo():PLAYER.playVideo()};
-$("b5m").onclick=()=>{if(PLAYER&&PLAYER.seekTo)PLAYER.seekTo(Math.max(0,PLAYER.getCurrentTime()-5),true)};
-$("b5p").onclick=()=>{if(PLAYER&&PLAYER.seekTo)PLAYER.seekTo(PLAYER.getCurrentTime()+5,true)};
-$("spd").onclick=()=>{RATE=RATE===1?0.75:RATE===0.75?0.5:1;$("spd").textContent="속도 "+(RATE===1?"1":RATE)+"×";if(PLAYER&&PLAYER.setPlaybackRate)PLAYER.setPlaybackRate(RATE)};
+/* 플레이어 공통 (YouTube / Spotify) */
+let SRC=null,SP=null,SPAPI=null,SPREADY=null,SPS={pos:0,dur:0,paused:true,ts:0};
+function pTime(){
+ if(SRC==="sp")return SPS.paused?SPS.pos/1000:(SPS.pos+(Date.now()-SPS.ts))/1000;
+ if(SRC==="yt"&&PLAYER&&PLAYER.getCurrentTime){try{return PLAYER.getCurrentTime()}catch(e){}}
+ return 0;
+}
+function pDur(){
+ if(SRC==="sp")return SPS.dur/1000;
+ if(SRC==="yt"&&PLAYER&&PLAYER.getDuration){try{return PLAYER.getDuration()||0}catch(e){}}
+ return 0;
+}
+function pPlaying(){
+ if(SRC==="sp")return !SPS.paused;
+ return !!(PLAYER&&PLAYER.getPlayerState&&PLAYER.getPlayerState()===1);
+}
+function pSeek(sec){
+ if(SRC==="sp"&&SP){SP.seek(sec);SPS.pos=sec*1000;SPS.ts=Date.now()}
+ else if(SRC==="yt"&&PLAYER&&PLAYER.seekTo)PLAYER.seekTo(sec,true);
+}
+function pPlay(){if(SRC==="sp"&&SP){if(SPS.paused)SP.resume()}else if(PLAYER&&PLAYER.playVideo)PLAYER.playVideo()}
+function pPause(){if(SRC==="sp"&&SP)SP.pause();else if(PLAYER&&PLAYER.pauseVideo)PLAYER.pauseVideo()}
+function spOff(){if(SP){try{SP.pause()}catch(e){}}$("spwrap").hidden=true}
+function ytOff(){if(PLAYER&&PLAYER.pauseVideo){try{PLAYER.pauseVideo()}catch(e){}}$("ytwrap").hidden=true}
+function spId(u){const m=u.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?track\/([A-Za-z0-9]+)/)||u.match(/spotify:track:([A-Za-z0-9]+)/);return m?m[1]:null}
+function loadSP(){
+ if(SPREADY)return SPREADY;
+ SPREADY=new Promise((res,rej)=>{
+  window.onSpotifyIframeApiReady=api=>{SPAPI=api;res()};
+  const s=document.createElement("script");s.src="https://open.spotify.com/embed/iframe-api/v1";s.async=true;
+  s.onerror=()=>{SPREADY=null;rej(new Error("Spotify 플레이어를 불러오지 못했어요."))};
+  document.head.appendChild(s);
+ });
+ return SPREADY;
+}
+async function mountSpotify(id){
+ await loadSP();ytOff();SRC="sp";$("spwrap").hidden=false;
+ const uri="spotify:track:"+id;
+ if(SP){SP.loadUri(uri);return}
+ await new Promise(res=>{
+  SPAPI.createController($("sp"),{uri,width:"100%",height:152},ctrl=>{
+   SP=ctrl;
+   ctrl.addListener("playback_update",e=>{
+    const d=e.data||{};
+    SPS={pos:d.position||0,dur:d.duration||0,paused:!!d.isPaused,ts:Date.now()};
+    $("pp").textContent=d.isPaused?"▶":"⏸";
+   });
+   res();
+  });
+ });
+}
+$("spgo").onclick=async()=>{
+ const id=spId($("spurl").value.trim());
+ if(!id){$("yterr").textContent="Spotify 곡 링크를 확인해 주세요. (open.spotify.com/track/… 형태)";return}
+ try{
+  await mountSpotify(id);
+  $("pp").disabled=false;$("seek").disabled=false;
+  $("yterr").textContent="Spotify 플레이어의 ▶를 눌러 재생하세요. 전체 곡은 이 브라우저에서 Spotify에 로그인했을 때 재생돼요(아니면 30초 미리듣기). 속도 조절은 YouTube에서만 돼요.";
+ }catch(e){$("yterr").textContent=e.message}
+};
+$("pp").onclick=()=>{if(!SRC)return;if(SRC==="sp"&&SP){SP.togglePlay();return}pPlaying()?pPause():pPlay()};
+$("b5m").onclick=()=>{if(SRC)pSeek(Math.max(0,pTime()-5))};
+$("b5p").onclick=()=>{if(SRC)pSeek(pTime()+5)};
+$("spd").onclick=()=>{
+ if(SRC==="sp"){$("yterr").textContent="Spotify에서는 재생 속도를 바꿀 수 없어요.";return}
+ RATE=RATE===1?0.75:RATE===0.75?0.5:1;$("spd").textContent="속도 "+(RATE===1?"1":RATE)+"×";if(PLAYER&&PLAYER.setPlaybackRate)PLAYER.setPlaybackRate(RATE);
+};
 $("seek").addEventListener("input",()=>{SEEKING=true});
-$("seek").addEventListener("change",()=>{if(PLAYER&&PLAYER.getDuration)PLAYER.seekTo(PLAYER.getDuration()*$("seek").value/1000,true);SEEKING=false});
+$("seek").addEventListener("change",()=>{const d=pDur();if(d)pSeek(d*$("seek").value/1000);SEEKING=false});
 const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 setInterval(()=>{
- if(!PLAYER||!PLAYER.getCurrentTime)return;
- let cur=0,dur=0;try{cur=PLAYER.getCurrentTime();dur=PLAYER.getDuration()||0}catch(e){return}
+ if(!SRC)return;
+ const cur=pTime(),dur=pDur();
  if(!SEEKING&&dur)$("seek").value=Math.round(cur/dur*1000);
  $("tm").textContent=fmt(cur)+(dur?" / "+fmt(dur):"");
  if(!LINES.length||!LINES.some(l=>l.t!=null))return;
