@@ -314,6 +314,8 @@ body::before{opacity:.5}
 .scope label #voicestat{flex-basis:100%;white-space:normal;margin-top:-2px}
 .scope label select{flex:1 1 auto;min-width:0}
 @media (max-width:760px){.scope{padding:14px 16px}.scope #scinfo{flex-basis:100%}}
+input[type=file]{color:var(--mute);font:inherit;font-size:14px;max-width:100%}
+input[type=file]::file-selector-button{border:0;border-radius:980px;background:var(--soft);color:var(--ink);font:inherit;font-weight:600;font-size:14px;padding:8px 16px;margin-right:10px;cursor:pointer}
 /* 곡 분위기 어두운 모드 */
 body,.card,.stage,.chip,.res li,.kcell,input[type=text],textarea,select,nav button,.gh{transition:background-color .9s ease,border-color .9s ease,color .6s ease}
 body.mood{background-image:none}
@@ -1200,7 +1202,7 @@ let THEME=null;
 let TH=null,MOOD=localStorage.getItem("ut_mood")!=="0",SONGON=false;
 const MV=["--bg","--card","--ink","--mute","--line","--soft","--ac","--acx","--stage","--shd","--tb","--g1","--g2","--g3","--t1","--t2"];
 function syncMood(){
- const on=MOOD&&SONGON&&!$("p-song").hidden;
+ const on=MOOD&&SONGON;
  document.body.classList.toggle("mood",on);
  const r=document.documentElement.style;
  if(on){
@@ -1209,7 +1211,7 @@ function syncMood(){
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
   MV.forEach(k=>r.removeProperty(k));
-  if(SONGON&&TH&&!$("p-song").hidden){
+  if(SONGON&&TH){
    // 밝은 모드에서도 곡의 색을 입혀요
    const h=TH[0].h,h2=TH[1].h;
    const v={"--bg":`hsl(${h} 70% 95%)`,"--card":`hsl(${h} 60% 98%)`,"--stage":`hsl(${h} 60% 98%)`,"--soft":`hsl(${h} 70% 90%)`,"--line":`hsla(${h},25%,30%,.16)`,"--ink":`hsl(${h} 25% 17%)`,"--mute":`hsl(${h} 15% 40%)`,"--ac":`hsl(${h} 85% 72%)`,"--acx":`hsl(${h} 30% 15%)`,"--shd":`hsl(${h} 28% 26% / .9)`,"--t1":`hsl(${h} 75% 80%)`,"--t2":`hsl(${h2} 70% 82%)`};
