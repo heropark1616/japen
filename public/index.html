@@ -212,6 +212,14 @@ body.mood::before{opacity:.95}
 body.mood .deco{opacity:.25}
 body.mood input[type=text],body.mood textarea,body.mood select{background:var(--bg)}
 body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
+
+/* 복습 카드: 듀오링고식 고르기 */
+#mch .ch{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0 4px}
+#mch .ch button{padding:12px 14px;font-size:17px;text-align:center}
+#mch .ch button.right{border-color:var(--ok);background:var(--g2);color:var(--ink)}
+#mch .ch button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,var(--card));color:var(--ink)}
+#mch .ch button[disabled]{opacity:1}
+#mfb.ok #mfbt{color:var(--ok)}#mfb.bad #mfbt{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -402,6 +410,8 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <div id="mc" role="dialog" aria-modal="true">
   <div id="mn"></div><div id="mw"></div><div id="mr"></div><div id="mm"></div>
   <div id="mwhere"></div>
+  <div id="mch" class="quiz" hidden><div class="ch"></div></div>
+  <div id="mfb" hidden><div id="mfbt" style="font-weight:800;margin:8px 0 2px"></div><div id="mfbs" class="sm"></div><button class="btn" id="mcont" style="margin-top:8px;width:100%">계속</button></div>
   <div class="row" style="justify-content:center"><button class="gh" id="mshow">뜻 보기</button><button class="gh" id="mspeak">🔊</button><button class="gh" id="mknow">외웠어요</button><button class="btn" id="mok" hidden>알아요 ✔</button><button class="gh" id="mmiss" hidden>몰라요 ✖</button></div>
   <div class="row" style="justify-content:center"><button class="gh" id="mprev">◀</button><button class="gh" id="mclose">닫기</button><button class="gh" id="mnext">▶</button></div>
  </div>
@@ -568,6 +578,54 @@ function srsAnswer(ok){
  streakTouch();CI++;CSHOW=false;drawCard();srsRefresh();
 }
 $("mok").onclick=()=>srsAnswer(true);$("mmiss").onclick=()=>srsAnswer(false);
+function revQuestion(i){
+ const v=VOCAB[i],e=SRS[kkey(v)],b=e?e.b:0,r=Math.random();
+ const type=b>=3&&r<.3?"listen":b>=2&&r<.65?"rev":"fwd";
+ let pool=VOCAB.map((x,k)=>k).filter(k=>k!==i&&SEL.has(VOCAB[k].u)&&VOCAB[k].m!==v.m&&VOCAB[k].w!==v.w);
+ if(pool.length<6)pool=VOCAB.map((x,k)=>k).filter(k=>k!==i&&VOCAB[k].m!==v.m&&VOCAB[k].w!==v.w);
+ const same=pool.filter(k=>VOCAB[k].pos===v.pos&&!!VOCAB[k].g===!!v.g);
+ const pick=[...new Set([...same.sort(()=>Math.random()-.5).slice(0,3),...pool.sort(()=>Math.random()-.5)])];
+ const seen=new Set(),ds=[];
+ for(const k of pick){const t=type==="rev"?VOCAB[k].w:VOCAB[k].m;if(!seen.has(t)){seen.add(t);ds.push(t)}if(ds.length===3)break}
+ const ans=type==="rev"?v.w:v.m,ch=[...ds,ans].sort(()=>Math.random()-.5);
+ const prompt=type==="rev"?v.m:type==="listen"?"🔊 듣고 뜻을 고르세요":v.w;
+ const sub=type==="fwd"?(v.r!==v.w?v.r:""):type==="rev"?"일본어로 고르세요":"";
+ return{type,prompt,sub,ch,answer:ch.indexOf(ans),v};
+}
+function revCard(){
+ const q=revQuestion(CL[CI]),v=q.v;
+ $("mc").style.setProperty("--c",UC(v.u));
+ $("mn").textContent=`🔁 복습 ${v.u}과 · ${Math.min(CI+1,CL.length)}/${CL.length}`;
+ $("mw").textContent=q.prompt;$("mr").textContent=q.sub;$("mm").textContent="";$("mwhere").innerHTML="";
+ $("mshow").hidden=true;$("mfb").hidden=true;$("mfb").className="";
+ const box=$("mch");box.hidden=false;const L=box.querySelector(".ch");L.innerHTML="";
+ q.ch.forEach((t,k)=>{
+  const b=document.createElement("button");b.className="gh";b.textContent=t;
+  b.onclick=()=>{
+   if(L.dataset.d)return;L.dataset.d="1";
+   const ok=k===q.answer;
+   [...L.children].forEach((x,n)=>{x.disabled=true;if(n===q.answer)x.classList.add("right")});
+   if(!ok)b.classList.add("wrong");
+   srsRecord(ok);speak(v.r||v.w);
+   $("mfb").className=ok?"ok":"bad";$("mfb").hidden=false;
+   $("mfbt").textContent=ok?"✔ 정답!":"✖ 아쉬워요";
+   $("mfbs").textContent=`${v.w}${v.r!==v.w?" ("+v.r+")":""} = ${v.m}`;
+   $("mcont").focus();
+  };
+  L.appendChild(b);
+ });
+ delete L.dataset.d;
+ if(q.type==="listen")speak(v.r||v.w);
+}
+function srsRecord(ok){
+ const v=VOCAB[CL[CI]],k=kkey(v),e=SRS[k]||{b:0,d:0},t=today();
+ if(ok){e.b=Math.min(5,e.b+1);e.d=t+INTV[e.b]}else{e.b=0;e.d=t;if(!REQ.has(CL[CI])){REQ.add(CL[CI]);CL.push(CL[CI])}}
+ SRS[k]=e;srsSave();
+ if(e.b>=4)KNOWN.add(k);else if(!ok)KNOWN.delete(k);saveKnown();
+ streakTouch();srsRefresh();
+}
+$("mcont").onclick=()=>{CI++;CSHOW=false;drawCard()};
+
 
 /* ---------- 카드 모달 ---------- */
 let CL=[],CI=0,CSHOW=false;
@@ -575,11 +633,13 @@ function openCards(list,i){CL=list;CI=i||0;CSHOW=false;$("modal").hidden=false;d
 function drawCard(){
  const rv=REV;
  ["mknow","mprev","mnext"].forEach(id=>$(id).hidden=rv);
- $("mok").hidden=!rv||!CSHOW;$("mmiss").hidden=!rv||!CSHOW;
+ $("mok").hidden=true;$("mmiss").hidden=true;
  if(rv&&CI>=CL.length){
   $("mn").textContent="오늘 복습";$("mw").textContent="🎉 끝났어요!";$("mr").textContent="";$("mm").textContent="틀린 것은 곧 다시 나와요. 내일 또 만나요.";
-  $("mshow").hidden=true;$("mok").hidden=true;$("mmiss").hidden=true;$("mwhere").innerHTML="";return;
+  $("mshow").hidden=true;$("mok").hidden=true;$("mmiss").hidden=true;$("mwhere").innerHTML="";$("mch").hidden=true;$("mfb").hidden=true;return;
  }
+ if(rv){revCard();return}
+ $("mch").hidden=true;$("mfb").hidden=true;
  const v=VOCAB[CL[CI]];
  $("mc").style.setProperty("--c",UC(v.u));
  $("mn").textContent=(rv?"🔁 복습 ":"")+`${v.u}과 ${v.p?"· "+v.p+"쪽 ":""}· ${CI+1}/${CL.length}`+(v.g?` · ${GN[v.g]}`:"")+(v.pos?` · ${v.pos}`:"");
