@@ -208,7 +208,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <nav role="tablist">
  <button role="tab" aria-selected="true" data-tab="song">🎧 곡으로 공부</button>
  <button role="tab" aria-selected="false" data-tab="unit">📖 단원 공부</button>
- <button role="tab" aria-selected="false" data-tab="tutor">🤖 AI 튜터</button>
+ <button role="tab" aria-selected="false" data-tab="book">📚 내 교과서</button>
 </nav>
 
 <main>
@@ -313,17 +313,29 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  </section>
 </div>
 
-<!-- ===== 튜터 ===== -->
-<div id="p-tutor" role="tabpanel" hidden>
+<!-- ===== 내 교과서 ===== -->
+<div id="p-book" role="tabpanel" hidden>
  <section class="card">
-  <h2>AI 튜터</h2>
-  <p class="note" id="tctx" style="margin-top:0"></p>
-  <div class="qp" id="qp"></div>
-  <div id="chat"></div>
-  <div class="row"><input type="text" id="tin" placeholder="궁금한 걸 물어보거나 일본어로 말해 보세요"><button class="btn" id="tsend">보내기</button><button class="gh" id="tclear">새 대화</button></div>
-  <div class="row"><button class="gh" id="tcopy">💬 Claude 앱에 질문하기 (무료)</button></div>
-  <p class="note">이 사이트의 AI 튜터는 API 키가 있어야 작동해요. 키가 없다면 위 버튼을 누르세요. 현재 곡·단원 정보가 붙은 질문이 복사되고 Claude 새 대화가 열려요. 거기에 붙여 넣기만 하면 돼요.</p>
-  <div id="terr" class="err" hidden></div>
+  <h2>📚 내 교과서 올리기</h2>
+  <p class="note" style="margin-top:0">교과서 PDF를 올리면 단원·단어·문장을 이 브라우저 안에서 분석해요. 파일은 서버로 보내지 않고, 분석 결과만 이 기기에 저장돼요. 글자가 들어 있는 PDF(스캔 이미지가 아닌 것)에서 가장 잘 돼요.</p>
+  <div class="row"><input type="file" id="bfile" accept="application/pdf,.pdf"><button class="btn" id="bgo" disabled>분석 시작</button></div>
+  <div id="bstat" class="note"></div>
+  <div id="bunits" hidden>
+   <h3 style="margin:14px 0 4px;font-size:15px">① 단원 나누기 <span class="sm">(시작 쪽을 고치고 「다시 분석」)</span></h3>
+   <div id="burows"></div>
+   <div class="row"><button class="gh" id="badd">＋ 단원 추가</button><button class="btn" id="brun">다시 분석</button></div>
+  </div>
+  <div id="bres" hidden>
+   <h3 style="margin:14px 0 4px;font-size:15px">② 결과 확인·고치기 <span class="sm">(한 줄에 「일본어 | 뜻」)</span></h3>
+   <div class="row"><input type="text" id="bname" placeholder="교재 이름 (예: 고등 일본어 1)"></div>
+   <div id="bedit"></div>
+   <div class="row"><button class="btn" id="bsave">저장하고 이 교재로 공부</button></div>
+  </div>
+ </section>
+ <section class="card" id="bcur">
+  <h2>사용 중인 교재</h2>
+  <div id="bnow" class="note" style="margin-top:0"></div>
+  <div class="row"><button class="gh" id="bbase">기본 교재(길벗 고등 일본어 회화)로 보기</button><button class="gh" id="bmine">내 교재로 보기</button><button class="gh" id="bdel">내 교재 삭제</button></div>
  </section>
 </div>
 </main>
@@ -374,14 +386,14 @@ $("voicetest").onclick=()=>speak("はじめまして。よろしくお願いし�
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(n){
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===n));
- ["song","unit","tutor"].forEach(t=>$("p-"+t).hidden=t!==n);
- if(n==="tutor")renderTutorCtx();
+ ["song","unit","book"].forEach(t=>$("p-"+t).hidden=t!==n);
+ if(n==="book")renderBookNow();
 }
 
 /* ---------- 공부 범위 ---------- */
 function renderScope(){
  const box=$("sc");box.innerHTML="";
- for(let n=1;n<=8;n++){
+ for(let n=1;n<=UNITS.length;n++){
   const b=document.createElement("button");b.className="uc";b.style.setProperty("--c",UC(n));b.textContent=n;
   b.title=UNITS[n-1]?`${n}과 ${UNITS[n-1].t}`:"";b.setAttribute("aria-pressed",SEL.has(n));
   b.onclick=()=>{SEL.has(n)?SEL.delete(n):SEL.add(n);if(!SEL.size)SEL.add(n);saveSel();onScopeChange()};
@@ -390,7 +402,7 @@ function renderScope(){
  const vc=VOCAB.filter(v=>SEL.has(v.u)).length;
  $("scinfo").textContent=`선택한 ${SEL.size}개 단원의 어휘 ${vc}개·문형 ${PATS.filter(p=>SEL.has(p.u)).length}개만 가사에서 찾아요`;
 }
-$("scall").onclick=()=>{SEL=new Set([1,2,3,4,5,6,7,8]);saveSel();onScopeChange()};
+$("scall").onclick=()=>{SEL=new Set(UNITS.map((u,i)=>i+1));saveSel();onScopeChange()};
 function onScopeChange(){
  renderScope();MATCH=null;
  if(LINES.length){analyzeLines();renderLyrics();renderNotes()}
@@ -464,7 +476,7 @@ function openCards(list,i){CL=list;CI=i||0;CSHOW=false;$("modal").hidden=false;d
 function drawCard(){
  const v=VOCAB[CL[CI]];
  $("mc").style.setProperty("--c",UC(v.u));
- $("mn").textContent=`${v.u}과 · ${v.p}쪽 · ${CI+1}/${CL.length}`+(v.g?` · ${GN[v.g]}`:"")+(v.pos?` · ${v.pos}`:"");
+ $("mn").textContent=`${v.u}과 ${v.p?"· "+v.p+"쪽 ":""}· ${CI+1}/${CL.length}`+(v.g?` · ${GN[v.g]}`:"")+(v.pos?` · ${v.pos}`:"");
  $("mw").textContent=v.w;
  $("mr").textContent=CSHOW&&v.r!==v.w?v.r:"";
  $("mm").textContent=CSHOW?v.m:"";
@@ -727,23 +739,6 @@ function notesTips(b,ids,pg){
  h+=`<div class="item"><b>이렇게 공부해 보세요</b><ol class="steps"><li>해석을 끄고(한글 해석 체크 해제) 먼저 가사만 보며 한 번 들어요.</li><li>색칠된 글자를 눌러 단어 카드를 보고 뜻을 확인해요.</li><li>「교과서 문형」 탭에서 교재 문장과 비교해요.</li><li>속도를 0.75×로 낮춰 한 줄씩 따라 말해요(쉐도잉).</li><li>「가사 빈칸 퀴즈」로 확인하고, 아래에서 내 문장을 만들어 봐요.</li></ol></div>`;
  if(tu.length){h+=`<div class="item"><b>단원별 공부 팁</b>`;tu.slice(0,3).forEach(u=>{h+=`<div class="exp"><span class="num" style="--c:${UC(u)}">${u}</span> ${esc(UNITS[u-1].tip)}</div>`});h+="</div>"}
  b.innerHTML=h;
- const keys=[...pg.keys()].slice(0,3);
- if(keys.length){
-  const w=document.createElement("div");w.className="item";w.innerHTML="<b>나만의 문장 만들기</b><div class='exp'>교재 문형으로 내 이야기를 한 문장 써 보세요. 쓴 뒤 「첨삭 받기」를 누르면 Claude 앱에 붙여 넣을 질문이 복사돼요(무료).</div>";
-  keys.forEach(pi=>{const P=PATS[pi];const d=document.createElement("div");d.style.margin="8px 0";
-   d.innerHTML=`<div class="sm"><span class="num" style="--c:${UC(P.u)}">${P.u}</span> 교재: ${esc(P.ja)} (${esc(P.fn)})</div>`;
-   const t=document.createElement("input");t.type="text";t.placeholder="이 문형으로 내 문장 쓰기";t.style.marginTop="4px";
-   const bt=document.createElement("button");bt.className="gh";bt.textContent="첨삭 받기";bt.style.marginTop="4px";
-   bt.onclick=()=>copyToClaude(`교재 문형: ${P.ja} (${P.fn})\n내가 쓴 문장: ${t.value||"(아직 안 썼어요)"}\n\n이 문장이 자연스러운지 첨삭해 주고, 같은 문형으로 다른 예문 2개를 보여 줘.`);
-   d.appendChild(t);d.appendChild(bt);w.appendChild(d)});
-  b.appendChild(w);
- }
-}
-async function copyToClaude(body){
- const txt=`너는 한국 고등학생의 일본어 회화 선생님이야. 교과서는 「고등학교 일본어 회화」(길벗)야. 한국어로 쉽게 설명하고 예문은 일본어와 한국어 뜻을 같이 보여 줘.\n${ctxText()}\n\n${body}`;
- try{await navigator.clipboard.writeText(txt)}catch(e){}
- window.open("https://claude.ai/new","_blank","noopener");
- return txt;
 }
 
 /* ---------- 퀴즈 공통 ---------- */
@@ -1308,8 +1303,9 @@ const UTOC=[["pat","📘 기본 표현"],["dlg","💬 회화"],["kok","🎯 말�
 let UTAB="pat";
 function renderToc(){
  const t=$("utoc");t.innerHTML="";
- UTOC.forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-selected",UTAB===k);b.onclick=()=>{UTAB=k;renderToc();if(k!=="all")$("utoc").scrollIntoView({block:"start",behavior:"smooth"})};t.appendChild(b)});
- document.querySelectorAll("#p-unit .usec").forEach(e=>{e.hidden=!(UTAB==="all"||e.dataset.sec===UTAB)});
+ if(!DLG&&["dlg","kok","exam"].includes(UTAB))UTAB="pat";
+ UTOC.filter(([k])=>DLG||!["dlg","kok","exam"].includes(k)).forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.setAttribute("aria-selected",UTAB===k);b.onclick=()=>{UTAB=k;renderToc();if(k!=="all")$("utoc").scrollIntoView({block:"start",behavior:"smooth"})};t.appendChild(b)});
+ document.querySelectorAll("#p-unit .usec").forEach(e=>{e.hidden=!(UTAB==="all"||e.dataset.sec===UTAB)||(!DLG&&["dlg","kok","exam"].includes(e.dataset.sec))});
 }
 /* ---------- 단원 공부 ---------- */
 let CU=1;
@@ -1353,53 +1349,187 @@ $("ucards").onclick=()=>{const ids=unitIds();if(ids.length)openCards(ids,0)};
 $("uquiz").onclick=()=>{const pool=VOCAB.map((v,i)=>i).filter(i=>VOCAB[i].u===CU&&VOCAB[i].m.length<22);renderQuiz($("uquizbox"),meaningQuiz(pool,pool),`${CU}과 어휘 퀴즈`)};
 
 /* ---------- 튜터 ---------- */
-const TUT={msgs:[],ctx:"unit",busy:false};
-function ctxText(){
- const sel=[...SEL].sort().join(",");
- if(TUT.ctx==="song"&&LINES.length){
-  const ex=songIds().slice(0,15).map(i=>VOCAB[i].w).join(", ");
-  const ps=[...new Set(LINES.flatMap(l=>l.ph.map(p=>PATS[p.pi].ja)))].slice(0,6).join(" / ");
-  return`학생의 공부 범위: ${sel}과. 학생이 공부 중인 곡: ${STITLE}. 이 곡에서 찾은 교과서 표현: ${ex||"(없음)"}. 교과서 문형: ${ps||"(없음)"}.`;
+
+/* ---------- 내 교과서 (PDF 올리기 · 브라우저 안에서 분석) ---------- */
+const BK="ut_book",BM="ut_bookmode";
+let BASE=null,MYBOOK=null,BPAGES=null,BDET=[];
+const BCOL=["#e0408a","#e5533c","#6aaad6","#e8d34a","#4cb86e","#6bc0c4","#efd45a","#d765b0","#8e7cc3","#f39c5a"];
+const JPC=/[ぁ-ゟ゠-ヿ一-鿿]/,HANC=/[가-힣]/;
+function loadPdfJs(){
+ if(window.pdfjsLib)return Promise.resolve();
+ return new Promise((res,rej)=>{
+  const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+  sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";res()};
+  sc.onerror=()=>rej(new Error("PDF 읽기 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."));
+  document.head.appendChild(sc);
+ });
+}
+async function extractPages(file,onProg){
+ await loadPdfJs();
+ const buf=await file.arrayBuffer();
+ const doc=await pdfjsLib.getDocument({data:buf}).promise;
+ const pages=[];
+ for(let i=1;i<=doc.numPages;i++){
+  const pg=await doc.getPage(i);const tc=await pg.getTextContent();
+  const its=tc.items.filter(t=>t.str&&t.str.trim()).map(t=>({s:t.str,x:t.transform[4],y:t.transform[5],h:Math.abs(t.transform[3])||t.height||0}));
+  // 후리가나(작은 가나)는 버리기
+  const big=its.filter(t=>JPC.test(t.s)&&t.s.length>3).map(t=>t.h).sort((a,b)=>a-b);
+  const mode=big.length?big[Math.floor(big.length*0.6)]:0;
+  const keep=its.filter(t=>!(mode&&/^[ぁ-んァ-ヶー]{1,4}$/.test(t.s)&&t.h<mode*0.66));
+  keep.sort((a,b)=>b.y-a.y||a.x-b.x);
+  const lines=[];
+  keep.forEach(t=>{const L=lines.find(l=>Math.abs(l.y-t.y)<Math.max(2.5,t.h*0.35));if(L){L.items.push(t)}else lines.push({y:t.y,items:[t]})});
+  pages.push(lines.sort((a,b)=>b.y-a.y).map(l=>l.items.sort((a,b)=>a.x-b.x).map(t=>t.s).join(" ").replace(/\s+/g," ").trim()).filter(Boolean));
+  if(onProg&&i%5===0)onProg(i,doc.numPages);
  }
- const u=UNITS[CU-1];
- const ex=VOCAB.filter(v=>v.u===CU).slice(0,40).map(v=>v.w+"="+v.m.slice(0,12)).join(", ");
- const ps=PATS.filter(p=>p.u===CU).map(p=>p.ja).join(" / ");
- return`학생이 공부 중인 단원: ${CU}과「${u.t}」(${u.f}). 교재 기본 표현: ${ps}. 이 단원 어휘 일부: ${ex}.`;
+ return pages;
 }
-function renderTutorCtx(){
- const song=TUT.ctx==="song"&&LINES.length;
- $("tctx").textContent=song?`지금 기준: 곡「${STITLE}」`:`지금 기준: ${CU}과「${UNITS[CU-1].t}」 (단원 공부에서 단원을 바꾸면 따라가요)`;
- const qp=$("qp");qp.innerHTML="";
- (song?["이 곡 표현으로 짧은 대화문 만들어 줘","이 곡에서 헷갈리는 문법 설명해 줘","이 곡 표현으로 일본어 역할극 해 보자"]
-  :[`${CU}과 핵심 문형을 쉽게 설명해 줘`,`${CU}과 표현으로 일본어 역할극 해 보자`,"틀리기 쉬운 포인트 퀴즈 내 줘"]).forEach(t=>{
-  const b=document.createElement("button");b.className="gh";b.textContent=t;b.onclick=()=>{$("tin").value=t;sendTutor()};qp.appendChild(b)});
- $("terr").hidden=true;
+function detectUnits(pages){
+ const found=new Map();
+ pages.forEach((ls,i)=>{
+  ls.slice(-4).concat(ls.slice(0,4)).forEach(l=>{
+   let m=l.match(/^(\d{1,2})\s*[.．]\s*([^\d]{2,30}?)\s+\d{1,3}$/);   // 푸터 "1. はじめまして 21"
+   if(!m)m=l.match(/^\d{1,3}\s+(\d{1,2})\s*[.．]\s*([^\d]{2,30})$/);
+   if(m){const n=+m[1];if(n>=1&&n<=40&&!found.has(n)&&JPC.test(m[2]))found.set(n,{n,t:m[2].replace(/[\u0000-\u001f]/g,"").trim(),start:i+1})}
+  });
+  if(!found.size||true){
+   const h=ls.slice(0,6).join(" ");
+   const m2=h.match(/第\s*(\d{1,2})\s*課\s*([^\s]{0,20})|(?:^|\s)(\d{1,2})\s*과\s+([^\s]{1,20})|Unit\s*(\d{1,2})\s*([^\s]{0,20})|Lesson\s*(\d{1,2})\s*([^\s]{0,20})/i);
+   if(m2){const n=+(m2[1]||m2[3]||m2[5]||m2[7]);const t=(m2[2]||m2[4]||m2[6]||m2[8]||"").trim();if(n>=1&&n<=40&&!found.has(n))found.set(n,{n,t:t||n+"과",start:i+1})}
+  }
+ });
+ const arr=[...found.values()].sort((a,b)=>a.n-b.n);
+ // 푸터가 단원 중간쪽에서 먼저 잡히면 시작쪽을 앞으로 당기기 위해 그대로 둠(사용자가 수정 가능)
+ return arr;
 }
-function addMsg(role,text){const d=document.createElement("div");d.className="msg "+(role==="user"?"u":"a");d.textContent=text;$("chat").appendChild(d);$("chat").scrollTop=1e9;return d}
-$("tsend").onclick=sendTutor;
-$("tin").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)sendTutor()});
-$("tclear").onclick=()=>{TUT.msgs=[];$("chat").innerHTML=""};
-async function sendTutor(){
- const t=$("tin").value.trim();if(!t||TUT.busy)return;
- $("terr").hidden=true;TUT.busy=true;$("tin").value="";
- TUT.msgs.push({role:"user",content:t});addMsg("user",t);
- const el=addMsg("assistant","…");
+function parsePairs(lines){
+ const words=[],sents=[];
+ const cj=t=>t.replace(/[\u0000-\u001f]/g,"").replace(/([ぁ-ゟ゠-ヿ一-鿿])\s+(?=[ぁ-ゟ゠-ヿ一-鿿])/g,"$1").replace(/\s+/g," ").trim();
+ const addW=(ja,ko)=>{ja=cj(ja).replace(/[(（~～\-\s]+$/,"");ko=ko.replace(/\s+/g," ").trim();if(/^[^(]*\)/.test(ko)||/^['’‘]/.test(ja))return;
+  if(!ja||!ko||ja.length>18||ko.length>40||!JPC.test(ja)&&!/^[A-Za-zＡ-Ｚ]+$/.test(ja))return;
+  if(/[。？！?!]$/.test(ja)||/\s/.test(ja)&&ja.split(" ").length>3)return;
+  words.push([ja,ko])};
+ const addS=(ja,ko)=>{ja=cj(ja);ko=ko.replace(/\s+/g," ").trim();if(ja.length>=5&&ja.length<=60&&ko.length>=3&&JPC.test(ja))sents.push([ja,ko])};
+ const split=l=>{const i=l.search(HANC);return i<0?[l,""]:[l.slice(0,i).trim(),l.slice(i).trim()]};
+ for(let k=0;k<lines.length;k++){
+  const l=lines[k];if(l.length<2||/^\d+$/.test(l))continue;
+  if(/[｜|]/.test(l)&&HANC.test(l)&&JPC.test(l)){l.split(/[｜|]/).forEach(seg=>{const [ja,ko]=split(seg.trim());addW(ja.replace(/^ことば\s*/,""),ko)});continue}
+  const [ja,ko]=split(l);
+  if(JPC.test(ja)&&ko){
+   if(/[。？！?!]/.test(ja)||ja.length>=10)addS(ja,ko);else addW(ja,ko);
+   continue;
+  }
+  if(JPC.test(l)&&!HANC.test(l)&&/[。？！?!]/.test(l)){
+   const nx=lines[k+1];if(nx&&HANC.test(nx)&&!JPC.test(nx)&&nx.length<60)addS(l,nx);
+  }
+ }
+ const uniq=a=>{const seen=new Set();return a.filter(x=>{const key=x[0];if(seen.has(key))return false;seen.add(key);return true})};
+ return{words:uniq(words),sents:uniq(sents)};
+}
+function runBook(){
+ const rows=[...document.querySelectorAll("#burows .brow")].map(r=>({n:+r.querySelector(".bn").value,t:r.querySelector(".bt").value.replace(/[\u0000-\u001f]/g,"").trim(),start:+r.querySelector(".bs").value})).filter(x=>x.n&&x.start).sort((a,b)=>a.start-b.start);
+ if(!rows.length){$("bstat").textContent="단원을 하나 이상 추가해 주세요.";return}
+ const ed=$("bedit");ed.innerHTML="";let nw=0,ns=0;
+ rows.forEach((u,i)=>{
+  const end=(rows[i+1]?rows[i+1].start-1:BPAGES.length);
+  const lines=[].concat(...BPAGES.slice(u.start-1,end));
+  const r=parsePairs(lines);nw+=r.words.length;ns+=r.sents.length;
+  const d=document.createElement("details");d.open=i===0;d.dataset.n=u.n;d.dataset.t=u.t;d.dataset.pg=`${u.start}~${end}쪽`;
+  d.innerHTML=`<summary class="note" style="cursor:pointer"><b>${u.n}과 ${esc(u.t)}</b> · 단어 ${r.words.length}개 · 문장 ${r.sents.length}개 (${u.start}~${end}쪽)</summary>
+   <div class="sm">단어 (일본어 | 뜻)</div><textarea class="bw" style="min-height:120px">${esc(r.words.map(x=>x[0]+" | "+x[1]).join("\n"))}</textarea>
+   <div class="sm" style="margin-top:6px">문장 (일본어 | 뜻)</div><textarea class="bsn" style="min-height:90px">${esc(r.sents.map(x=>x[0]+" | "+x[1]).join("\n"))}</textarea>`;
+  ed.appendChild(d);
+ });
+ $("bres").hidden=false;$("bstat").textContent=`분석 완료: 단어 ${nw}개, 문장 ${ns}개. 틀린 줄은 고치거나 지워도 돼요.`;
+ if(!$("bname").value)$("bname").value=($("bfile").files[0]?$("bfile").files[0].name.replace(/\.pdf$/i,""):"내 교재");
+}
+function bRow(u){
+ const d=document.createElement("div");d.className="row brow";d.style.margin="4px 0";
+ d.innerHTML=`<input type="text" class="bn" style="width:60px;flex:none" placeholder="번호" value="${u.n}"><input type="text" class="bt" placeholder="단원 이름" value="${esc(u.t)}"><input type="text" class="bs" style="width:90px;flex:none" placeholder="시작 쪽" value="${u.start}"><button class="gh bx">✕</button>`;
+ d.querySelector(".bx").onclick=()=>d.remove();$("burows").appendChild(d);
+}
+$("bfile").onchange=()=>{$("bgo").disabled=!$("bfile").files.length};
+$("bgo").onclick=async()=>{
+ const f=$("bfile").files[0];if(!f)return;
+ $("bgo").disabled=true;$("bres").hidden=true;$("bunits").hidden=true;
  try{
-  const j=await api("/api/chat",{method:"POST",body:JSON.stringify({messages:TUT.msgs,context:ctxText()})});
-  el.textContent=j.text;TUT.msgs.push({role:"assistant",content:j.text});
- }catch(e){el.remove();TUT.msgs.pop();$("terr").hidden=false;$("terr").style.color="";$("terr").textContent=e.message}
- finally{TUT.busy=false}
-}
-$("tcopy").onclick=async()=>{
- const q=$("tin").value.trim()||"이 내용으로 일본어 회화를 연습할 수 있게 도와줘. 핵심 표현 설명과 짧은 대화 연습을 해 줘.";
- await copyToClaude(q);
- $("terr").hidden=false;$("terr").style.color="var(--ok)";$("terr").textContent="복사했어요. 열린 Claude 창에 붙여 넣으세요.";
+  $("bstat").textContent="PDF 읽는 중…";
+  BPAGES=await extractPages(f,(i,n)=>$("bstat").textContent=`PDF 읽는 중… ${i}/${n}쪽`);
+  const txt=BPAGES.reduce((a,p)=>a+p.join("").length,0);
+  if(txt<200){$("bstat").textContent="글자를 거의 찾지 못했어요. 스캔한 이미지 PDF는 지원하지 않아요.";return}
+  BDET=detectUnits(BPAGES);
+  if(!BDET.length)BDET=[{n:1,t:"전체",start:1}];
+  $("burows").innerHTML="";BDET.forEach(bRow);$("bunits").hidden=false;
+  $("bstat").textContent=`${BPAGES.length}쪽을 읽었어요. 단원 ${BDET.length}개를 찾았어요.`;
+  runBook();
+ }catch(e){$("bstat").textContent="분석 실패: "+e.message}
+ finally{$("bgo").disabled=false}
 };
+$("badd").onclick=()=>{const n=document.querySelectorAll("#burows .brow").length+1;bRow({n,t:"",start:1})};
+$("brun").onclick=()=>{if(BPAGES)runBook()};
+function guessG(w,m){
+ if(/する$/.test(w))return 3;if(w==="来る"||w==="くる")return 3;
+ if(!/다$/.test(m)||/[^ぁ-ん一-鿿]/.test(w)||!/[るうくぐすつぬぶむ]$/.test(w))return 0;
+ if(/る$/.test(w)&&/[いきしちにひみりえけせてねへめれ]る$/.test(w)&&!/(帰る|入る|走る|切る|知る|要る|散る|参る|減る|限る|喋る)$/.test(w))return 2;
+ return 1;
+}
+function buildBook(){
+ const units=[],vocab=[],pats=[];
+ document.querySelectorAll("#bedit details").forEach((d,i)=>{
+  const u=+d.dataset.n;units.push({n:u,t:d.dataset.t||u+"과",pg:d.dataset.pg});
+  d.querySelector(".bw").value.split(/\n/).forEach(l=>{const [w,...r]=l.split("|");const ja=(w||"").trim(),ko=r.join("|").trim();if(!ja||!ko)return;
+   const base=ja.replace(/[～〜]/g,"").replace(/\(.*?\)|（.*?）/g,"").trim();
+   const g=guessG(base,ko);
+   vocab.push({w:ja,r:ja,m:ko,u,p:0,s:false,g,pos:"",pat:[base].filter(Boolean)})});
+  d.querySelector(".bsn").value.split(/\n/).forEach(l=>{const [j,...r]=l.split("|");const ja=(j||"").trim(),ko=r.join("|").trim();if(!ja||!ko)return;
+   const core=ja.replace(/[\s　。、！？!?…・「」『』]/g,"");if(core.length<5)return;
+   pats.push({u,fn:"교재 문장",ja,ko,re:core.slice(0,16).replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),note:""})});
+ });
+ units.sort((a,b)=>a.n-b.n);
+ return{name:$("bname").value.trim()||"내 교재",units,vocab,pats};
+}
+$("bsave").onclick=()=>{
+ const b=buildBook();
+ if(!b.vocab.length&&!b.pats.length){$("bstat").textContent="저장할 단어나 문장이 없어요.";return}
+ try{localStorage.setItem(BK,JSON.stringify(b));localStorage.setItem(BM,"mine")}catch(e){$("bstat").textContent="저장 공간이 부족해요.";return}
+ MYBOOK=b;useBook("mine");renderBookNow();showTab("unit");
+};
+function loadMine(){try{return JSON.parse(localStorage.getItem(BK)||"null")}catch(e){return null}}
+function useBook(mode){
+ if(mode==="mine"&&MYBOOK){
+  VOCAB=MYBOOK.vocab;PATS=MYBOOK.pats;
+  UNITS=MYBOOK.units.map((u,i)=>({n:u.n,t:u.t,ko:"",f:"",pg:u.pg||"",color:BCOL[i%BCOL.length],tip:"올린 교재에서 분석한 단원이에요."}));
+  // 단원 번호를 1..N 순서에 맞추기
+  const map=new Map(MYBOOK.units.map((u,i)=>[u.n,i+1]));
+  VOCAB=VOCAB.map(v=>({...v,u:map.get(v.u)||1}));PATS=PATS.map(p=>({...p,u:map.get(p.u)||1}));
+  DLG=null;GRAM=[];
+ }else{
+  mode="base";
+  VOCAB=BASE.v;UNITS=BASE.p.units;PATS=BASE.p.patterns;DLG=BASE.d?BASE.d.dialogs:null;GRAM=BASE.d?BASE.d.grammar:[];
+ }
+ try{localStorage.setItem(BM,mode)}catch(e){}
+ SEL=new Set(UNITS.slice(0,2).map((u,i)=>i+1));CU=1;MATCH=null;UTAB="pat";
+ renderScope();renderUnit();
+ if(LINES.length){analyzeLines();renderLyrics();renderNotes()}
+}
+function renderBookNow(){
+ const m=localStorage.getItem(BM)==="mine"&&MYBOOK?"mine":"base";
+ $("bnow").innerHTML=m==="mine"?`<b>${esc(MYBOOK.name)}</b> · 단원 ${MYBOOK.units.length}개 · 단어 ${MYBOOK.vocab.length}개 · 문장 ${MYBOOK.pats.length}개`:`<b>길벗 고등학교 일본어 회화</b> (기본 교재) · 단원 8개`;
+ $("bmine").hidden=!MYBOOK||m==="mine";$("bbase").hidden=m==="base";$("bdel").hidden=!MYBOOK;
+}
+$("bbase").onclick=()=>{useBook("base");renderBookNow()};
+$("bmine").onclick=()=>{useBook("mine");renderBookNow()};
+$("bdel").onclick=()=>{if(!confirm("저장된 내 교재를 지울까요?"))return;try{localStorage.removeItem(BK)}catch(e){}MYBOOK=null;useBook("base");renderBookNow()};
+function initBook(){
+ MYBOOK=loadMine();
+ if(MYBOOK&&localStorage.getItem(BM)==="mine")useBook("mine");
+ renderBookNow();
+}
 
 /* ---------- 시작 ---------- */
 Promise.all([fetch("vocab.json").then(r=>r.json()),fetch("patterns.json").then(r=>r.json()),fetch("dialogs.json").then(r=>r.json()).catch(()=>null)]).then(([v,p,dg])=>{
- VOCAB=v;UNITS=p.units;PATS=p.patterns;if(dg){DLG=dg.dialogs;GRAM=dg.grammar}
- renderScope();renderUnit();renderTutorCtx();
+ BASE={v,p,d:dg};VOCAB=v;UNITS=p.units;PATS=p.patterns;if(dg){DLG=dg.dialogs;GRAM=dg.grammar}
+ renderScope();renderUnit();initBook();
 }).catch(()=>{$("qerr").hidden=false;$("qerr").textContent="학습 데이터를 불러오지 못했어요."});
 </script>
 </body>
