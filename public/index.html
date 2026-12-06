@@ -71,6 +71,7 @@ mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{backgr
 .playing .ln:not(.on){opacity:.4}
 .ln.on{background:color-mix(in srgb,var(--c1,#e0408a) 14%,transparent)}
 .hideko .ko,.hideko .nt{display:none}
+#anch.on{background:#ffd966}
 #kotog[aria-pressed=false]{background:#eee;color:#9a8b80;box-shadow:0 1px 0 var(--line);transform:translateY(2px)}
 #kotog[aria-pressed=true]{background:#ffd9e6}
 .pc{display:inline-block;font-size:12px;border-radius:99px;padding:1px 9px;margin:4px 4px 0 0;background:var(--c);color:#fff;cursor:pointer}
@@ -219,6 +220,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
      <button class="gh" id="b5m">⟲ 5초</button><button class="gh" id="b5p">5초 ⟳</button>
      <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button>
     </div>
+    <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
     <div class="opts">싱크 보정 <button class="gh" id="offm">−0.5</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.5</button></div>
     <div id="yterr" class="note"></div>
     <div id="tstat" class="note"></div>
@@ -459,6 +461,7 @@ function parseLRC(text){
 function plainLines(text){return text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(s=>({t:null,text:s}))}
 
 /* ---------- 곡 검색 ---------- */
+let ANCH=[],ANCHMODE=false,PASTED=false;
 let LINES=[],STITLE="",SQUERY="",OFF=0,CUR=-1,FREE=false,ART="";
 /* (Spotify 검색은 아래 Spotify 구역에 있어요) */
 /* 일본어·발음·해석이 섞인 붙여넣기에서 일본어 줄과 해석만 골라내기 */
@@ -495,8 +498,10 @@ $("pgo").onclick=()=>{
    else{$("qerr").hidden=false;$("qerr").textContent=`줄 수가 달라서(일본어 ${lines.length}줄 / 한글 ${ko.length}줄) 자동 번역을 대신 써요. 두 칸의 줄 수를 맞추면 붙여 넣은 해석을 써요.`}
   }
  }
- SQUERY=title;
+ SQUERY=title;PASTED=true;
  startSong(title||"직접 붙여 넣은 가사",lines,kos,nts);
+ if(CURTRACK&&SPS.dur)autoTime(SPS.dur/1000);
+ else if(!lines.some(l=>l.t!=null))$("tstat").textContent="곡을 재생하면 시간을 자동으로 배정해요.";
  if(kos)$("tstat").textContent=$("tstat").textContent||"붙여 넣은 해석을 쓰고 있어요";
 };
 /* ---------- 가사 화면 ---------- */
@@ -510,9 +515,9 @@ function topUnits(){
 }
 function startSong(title,lines,kos,nts){
  STITLE=title;
- LINES=lines.map((l,i)=>({t:l.t,text:l.text,ko:kos?kos[i]:"",nt:nts?nts[i]:"",hits:[],ph:[]}));
+ LINES=lines.map((l,i)=>({t:l.t,t0:l.t,text:l.text,ko:kos?kos[i]:"",nt:nts?nts[i]:"",hits:[],ph:[]}));
  analyzeLines();
- CUR=-1;OFF=0;$("offv").textContent="0.0초";$("stage").classList.remove("playing");
+ ANCH=[];ANCHMODE=false;CUR=-1;OFF=0;$("offv").textContent="0.0초";$("stage").classList.remove("playing");
  $("songarea").hidden=false;$("stitle").textContent=title;
  NTAB="words";document.querySelectorAll("#ntabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.n===NTAB));
  renderLyrics();renderNotes();
@@ -541,6 +546,7 @@ $("lyr").addEventListener("click",e=>{
  const pc=e.target.closest(".pc");
  if(pc){setNTab("pats");highlightPat(+pc.dataset.pi);return}
  const ln=e.target.closest(".ln");
+ if(ln&&ANCHMODE&&CURTRACK&&LINES[+ln.dataset.i].t0!=null){addAnchor(+ln.dataset.i);return}
  if(ln&&CURTRACK&&LINES[+ln.dataset.i].t!=null){pSeek(Math.max(0,LINES[+ln.dataset.i].t+OFF));pPlay()}
 });
 function applyKo(){const on=$("showko").checked;$("p-song").classList.toggle("hideko",!on);$("kotog").textContent="한글 해석 "+(on?"ON":"OFF");$("kotog").setAttribute("aria-pressed",on);try{localStorage.setItem("ut_showko",on?"1":"0")}catch(e){}}
@@ -688,6 +694,37 @@ function meaningQuiz(pool,all){
 }
 
 
+
+/* 시간 표시가 없는 가사에 곡 길이로 시간을 자동 배정 + 눌러서 맞추기 */
+function autoTime(dur){
+ if(!LINES.length||!dur||LINES.some(l=>l.t!=null))return;
+ const w=LINES.map(l=>l.text.replace(/\s/g,"").length+4),tot=w.reduce((a,b)=>a+b,0);
+ const st=Math.min(15,dur*0.07),en=dur-Math.min(20,dur*0.08),span=Math.max(10,en-st);
+ let c=0;LINES.forEach((l,i)=>{l.t=Math.round((st+span*c/tot)*10)/10;l.t0=l.t;c+=w[i]});
+ ANCH=[];renderLyrics();CUR=-1;
+ $("tstat").textContent="시간을 자동으로 추정했어요. 소리와 안 맞으면 「🎯 싱크 맞추기」를 눌러 지금 들리는 줄을 눌러 주세요.";
+}
+function fitAnchors(){
+ const A=ANCH.slice(-2);
+ if(!A.length)return;
+ let a=1,b=0;
+ if(A.length===1){b=A[0].real-A[0].t0}
+ else{const dt=A[1].t0-A[0].t0;a=dt?(A[1].real-A[0].real)/dt:1;if(a<0.5||a>2)a=1;b=A[1].real-a*A[1].t0}
+ LINES.forEach(l=>{if(l.t0!=null)l.t=Math.max(0,Math.round((a*l.t0+b)*10)/10)});
+ renderLyrics();CUR=-1;
+}
+function addAnchor(i){
+ ANCHMODE=false;$("anch").classList.remove("on");
+ ANCH=ANCH.filter(x=>Math.abs(x.t0-LINES[i].t0)>1);
+ ANCH.push({t0:LINES[i].t0,real:pTime()});fitAnchors();
+ $("tstat").textContent=ANCH.length>1?"두 곳으로 맞췄어요. 더 어긋나면 다른 줄로 한 번 더 맞춰 보세요.":"맞췄어요. 뒤로 갈수록 어긋나면 노래 뒷부분에서 한 번 더 눌러 주세요.";
+}
+$("anch").onclick=()=>{
+ if(!CURTRACK){$("tstat").textContent="먼저 Spotify로 곡을 재생해 주세요.";return}
+ if(!LINES.some(l=>l.t0!=null)){$("tstat").textContent="시간 정보가 없는 가사예요. 곡을 재생하면 자동으로 시간을 배정해요.";return}
+ ANCHMODE=!ANCHMODE;$("anch").classList.toggle("on",ANCHMODE);
+ $("tstat").textContent=ANCHMODE?"지금 들리는 가사 줄을 눌러 주세요.":"";
+};
 /* ---------- 앨범 커버 색으로 분위기 바꾸기 ---------- */
 let THEME=null;
 function resetTheme(){THEME=null;const r=document.documentElement.style;["--t1","--t2"].forEach(k=>r.removeProperty(k))}
@@ -855,7 +892,7 @@ async function playUri(uri){
 
 /* 가사 찾기 (곡 이름·길이로 LRCLIB에서 가장 맞는 것) */
 async function loadLyricsFor(T){
- const my=++LTOKEN;CURTRACK=T.id;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;SQUERY=T.name+" "+T.artists[0];
+ PASTED=false;const my=++LTOKEN;CURTRACK=T.id;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;SQUERY=T.name+" "+T.artists[0];
  $("qerr").hidden=true;$("tstat").textContent="가사 찾는 중…";
  try{
   let res=[];
@@ -889,8 +926,12 @@ function applyState(T,pos,paused,viaSdk){
  ACTSDK=viaSdk;
  SPS={pos,dur:T.dur*1000,paused,ts:Date.now()};
  $("pp").textContent=paused?"▶":"⏸";$("pp").disabled=false;$("seek").disabled=false;
- if(T.id!==CURTRACK&&T.id)loadLyricsFor(T);
+ if(T.id&&T.id!==CURTRACK){
+  if(PASTED&&!CURTRACK&&LINES.length){CURTRACK=T.id;ART=T.art;applyArt(T.art);autoTime(T.dur)}
+  else{PASTED=false;loadLyricsFor(T)}
+ }
 }
+function applyArt(u){const my=LTOKEN;if(u)themeFromArt(u).then(t=>{if(my===LTOKEN)applyTheme(t)});renderLyrics()}
 let SDKP=null;
 function loadSDK(){
  if(SDKP)return SDKP;
