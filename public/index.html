@@ -955,7 +955,12 @@ function syncMood(){
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
   MV.forEach(k=>r.removeProperty(k));
-  if(TH){const pas=o=>`hsl(${o.h} ${Math.round(45+o.s*35)}% 86%)`;r.setProperty("--t1",pas(TH[0]));r.setProperty("--t2",pas(TH[1]))}
+  if(SONGON&&TH&&!$("p-song").hidden){
+   // 밝은 모드에서도 곡의 색을 입혀요
+   const h=TH[0].h,h2=TH[1].h;
+   const v={"--bg":`hsl(${h} 70% 95%)`,"--card":`hsl(${h} 60% 98%)`,"--stage":`hsl(${h} 60% 98%)`,"--soft":`hsl(${h} 70% 90%)`,"--line":`hsl(${h} 28% 26%)`,"--ink":`hsl(${h} 25% 17%)`,"--mute":`hsl(${h} 15% 40%)`,"--ac":`hsl(${h} 85% 72%)`,"--acx":`hsl(${h} 30% 15%)`,"--shd":`hsl(${h} 28% 26% / .9)`,"--t1":`hsl(${h} 75% 80%)`,"--t2":`hsl(${h2} 70% 82%)`};
+   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
+  }else if(TH){const pas=o=>`hsl(${o.h} ${Math.round(45+o.s*35)}% 86%)`;r.setProperty("--t1",pas(TH[0]));r.setProperty("--t2",pas(TH[1]))}
  }
  const mt=$("moodtog");if(mt){mt.setAttribute("aria-pressed",MOOD);mt.textContent=MOOD?"🌙 어둡게 ON":"🌙 어둡게 OFF"}
 }
