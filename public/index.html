@@ -231,6 +231,7 @@ footer{padding:10px 0 50px;font-size:12px;color:var(--mute)}
 <div id="modal" hidden>
  <div id="mc" role="dialog" aria-modal="true">
   <div id="mn"></div><div id="mw"></div><div id="mr"></div><div id="mm"></div>
+  <div id="mwhere"></div>
   <div class="row" style="justify-content:center"><button class="gh" id="mshow">뜻 보기</button><button class="gh" id="mspeak">🔊</button><button class="gh" id="mknow">외웠어요</button></div>
   <div class="row" style="justify-content:center"><button class="gh" id="mprev">◀</button><button class="gh" id="mclose">닫기</button><button class="gh" id="mnext">▶</button></div>
  </div>
@@ -365,6 +366,19 @@ function drawCard(){
  $("mm").textContent=CSHOW?v.m:"";
  $("mshow").hidden=CSHOW;
  $("mknow").textContent=KNOWN.has(kkey(v))?"✔ 외웠어요 (취소)":"외웠어요";
+ const W=$("mwhere");W.innerHTML="";
+ const oc=LINES.length?occ(CL[CI]):[];
+ if(oc.length){
+  const t=document.createElement("div");t.className="sm";t.textContent="이 곡에서 나오는 구간 (누르면 그 부분으로 이동)";W.appendChild(t);
+  oc.slice(0,6).forEach(li=>{const a=document.createElement("button");a.className="gh";a.style.margin="3px 3px 0 0";
+   const L=LINES[li];a.textContent=(L.t!=null?"▶ "+fmt(Math.max(0,L.t+OFF))+" ":"")+"「"+L.text.slice(0,16)+"」";
+   a.onclick=()=>{closeModal();jumpLine(li)};W.appendChild(a)});
+ }
+}
+function occ(i){const r=[];LINES.forEach((l,li)=>{if(l.hits.some(h=>h.i===i))r.push(li)});return r}
+function jumpLine(li){
+ scrollToLine(li);const L=LINES[li];
+ if(CURTRACK&&L&&L.t!=null){pSeek(Math.max(0,L.t+OFF));pPlay()}
 }
 function closeModal(){$("modal").hidden=true;if($("p-unit").hidden===false)renderUnit();if(LINES.length)renderNotes()}
 $("mshow").onclick=()=>{CSHOW=true;drawCard()};
@@ -505,7 +519,7 @@ function notesWords(b,ids){
  Object.keys(byU).sort().forEach(u=>{
   const h=document.createElement("div");h.className="note";h.innerHTML=`<span class="num" style="--c:${UC(+u)}">${u}</span> ${esc(UNITS[u-1].t)}`;h.style.margin="10px 0 6px";b.appendChild(h);
   const ch=document.createElement("div");ch.className="chips";
-  byU[u].forEach(i=>{const c=chipEl(i);c.onclick=()=>openCards(ids,ids.indexOf(i));ch.appendChild(c)});b.appendChild(ch);
+  byU[u].forEach(i=>{const c=chipEl(i);c.onclick=()=>openCards(ids,ids.indexOf(i));const o=occ(i);if(o.length){const g=document.createElement("span");g.className="tag";g.textContent="▶ 구간";g.title="이 표현이 나오는 부분으로 이동";g.onclick=e=>{e.stopPropagation();jumpLine(o[0])};c.appendChild(g)}ch.appendChild(c)});b.appendChild(ch);
  });
 }
 function notesPats(b,pg){
@@ -515,7 +529,7 @@ function notesPats(b,pg){
   d.innerHTML=`<div class="h"><span class="num">${P.u}</span><span class="lab">${esc(P.fn)}</span><span class="sm">${esc(UNITS[P.u-1].t)}</span></div>
    <div class="ja">${esc(P.ja)}</div><div class="sm">${esc(P.ko)}</div><div class="why">💡 ${esc(P.note)}</div>`;
   const w=document.createElement("div");w.className="where";w.append("이 곡에서: ");
-  pg.get(pi).slice(0,6).forEach(x=>{const a=document.createElement("a");a.textContent=`${x.li+1}번째 줄 「${x.frag}」`;a.onclick=()=>scrollToLine(x.li);w.appendChild(a)});
+  pg.get(pi).slice(0,6).forEach(x=>{const a=document.createElement("a");a.textContent=`${x.li+1}번째 줄 「${x.frag}」`;a.textContent=(LINES[x.li].t!=null?"▶ "+fmt(Math.max(0,LINES[x.li].t+OFF))+" ":"")+`${x.li+1}번째 줄 「${x.frag}」`;a.onclick=()=>jumpLine(x.li);w.appendChild(a)});
   d.appendChild(w);
   const sp=document.createElement("button");sp.className="gh";sp.textContent="🔊 교재 문장 듣기";sp.style.marginTop="6px";sp.onclick=()=>speak(P.ja);d.appendChild(sp);
   b.appendChild(d);
