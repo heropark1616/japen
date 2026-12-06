@@ -156,6 +156,9 @@ mark{border-radius:8px}
 .tabs2 button{border:2.5px solid var(--line);border-radius:99px;background:#fff;box-shadow:0 3px 0 var(--line);font-weight:700}
 .tabs2 button[aria-selected=true]{background:#ffd9e6}
 #mc{border:3px solid var(--line);border-radius:28px;box-shadow:0 7px 0 var(--line)}
+@property --t1{syntax:"<color>";inherits:true;initial-value:#ffd9e6}
+@property --t2{syntax:"<color>";inherits:true;initial-value:#cdeaff}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 12% 8%,var(--t1),transparent 48%),radial-gradient(circle at 90% 35%,var(--t2),transparent 50%),radial-gradient(circle at 40% 100%,var(--t1),transparent 45%);opacity:.75;transition:--t1 1.2s ease,--t2 1.2s ease}
 .deco{position:fixed;pointer-events:none;font-size:22px;opacity:.7;animation:tw 4s ease-in-out infinite}
 @keyframes tw{50%{transform:scale(1.25) rotate(12deg);opacity:1}}
 </style>
@@ -467,7 +470,7 @@ $("pgo").onclick=()=>{
   if(ko.length===lines.length)kos=ko;
   else{$("qerr").hidden=false;$("qerr").textContent=`줄 수가 달라서(일본어 ${lines.length}줄 / 한글 ${ko.length}줄) 자동 번역을 대신 써요. 두 칸의 줄 수를 맞추면 붙여 넣은 해석을 써요.`}
  }
- SQUERY=$("ptitle").value.trim();ART="";CURTRACK=null;
+ SQUERY=$("ptitle").value.trim();ART="";CURTRACK=null;resetTheme();
  startSong($("ptitle").value.trim()||"직접 붙여 넣은 가사",lines,kos);
 };
 /* ---------- 가사 화면 ---------- */
@@ -493,8 +496,8 @@ function startSong(title,lines,kos){
 }
 function renderLyrics(){
  const tu=topUnits();
- $("cover").style.setProperty("--c1",UC(tu[0]||1));$("cover").style.setProperty("--c2",UC(tu[1]||tu[0]||6));
- $("stage").style.setProperty("--c1",UC(tu[0]||1));
+ $("cover").style.setProperty("--c1",THEME?THEME[0]:UC(tu[0]||1));$("cover").style.setProperty("--c2",THEME?THEME[1]:UC(tu[1]||tu[0]||6));
+ $("stage").style.setProperty("--c1",THEME?THEME[0]:UC(tu[0]||1));$("stage").style.setProperty("--c2",THEME?THEME[1]:UC(tu[1]||tu[0]||6));
  $("cover").textContent=tu[0]?tu[0]+"과":"♪";
  $("cover").style.backgroundImage=ART?`url(${ART})`:"";$("cover").style.backgroundSize="cover";if(ART)$("cover").textContent="";
  const box=$("lyr");box.innerHTML="";
@@ -658,6 +661,40 @@ function meaningQuiz(pool,all){
  });
 }
 
+
+/* ---------- 앨범 커버 색으로 분위기 바꾸기 ---------- */
+let THEME=null;
+function resetTheme(){THEME=null;const r=document.documentElement.style;["--t1","--t2"].forEach(k=>r.removeProperty(k))}
+function themeFromArt(url){
+ return new Promise(res=>{
+  const im=new Image();im.crossOrigin="anonymous";
+  im.onerror=()=>res(null);
+  im.onload=()=>{try{
+   const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");x.drawImage(im,0,0,24,24);
+   const d=x.getImageData(0,0,24,24).data,bk={};
+   for(let i=0;i<d.length;i+=4){
+    const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,df=mx-mn;
+    if(df<0.12||l<0.12||l>0.93)continue;
+    let h=df?(mx===r?((g-b)/df)%6:mx===g?(b-r)/df+2:(r-g)/df+4)*60:0;if(h<0)h+=360;
+    const k=Math.floor(h/30),w=df*(1-Math.abs(2*l-1));
+    (bk[k]=bk[k]||{w:0,h:0,s:0});bk[k].w+=w;bk[k].h+=h*w;bk[k].s+=df/(1-Math.abs(2*l-1)+1e-6)*w;
+   }
+   const a=Object.values(bk).sort((p,q)=>q.w-p.w);
+   if(!a.length)return res(null);
+   const col=o=>({h:Math.round(o.h/o.w),s:Math.min(1,o.s/o.w)});
+   const A=col(a[0]),B=a[1]?col(a[1]):{h:(A.h+40)%360,s:A.s};
+   res([A,B]);
+  }catch(e){res(null)}};
+  im.src=url;
+ });
+}
+function applyTheme(t){
+ if(!t)return;
+ const pas=o=>`hsl(${o.h} ${Math.round(45+o.s*35)}% 86%)`,mid=o=>`hsl(${o.h} ${Math.round(55+o.s*30)}% 68%)`;
+ THEME=[mid(t[0]),mid(t[1])];
+ const r=document.documentElement.style;r.setProperty("--t1",pas(t[0]));r.setProperty("--t2",pas(t[1]));
+ [$("cover"),$("stage")].forEach(e=>{e.style.setProperty("--c1",THEME[0]);e.style.setProperty("--c2",THEME[1])});
+}
 /* ---------- Spotify (로그인 · 검색 · 재생 · 가사 싱크) ---------- */
 const SPK={cid:"ut_sp_cid",tok:"ut_sp_tok",ver:"ut_sp_ver"};
 const REDIR=location.origin+"/";
@@ -792,7 +829,7 @@ async function playUri(uri){
 
 /* 가사 찾기 (곡 이름·길이로 LRCLIB에서 가장 맞는 것) */
 async function loadLyricsFor(T){
- const my=++LTOKEN;CURTRACK=T.id;ART=T.art;LINES=[];CUR=-1;SQUERY=T.name+" "+T.artists[0];
+ const my=++LTOKEN;CURTRACK=T.id;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;SQUERY=T.name+" "+T.artists[0];
  $("qerr").hidden=true;$("tstat").textContent="가사 찾는 중…";
  try{
   let res=[];
