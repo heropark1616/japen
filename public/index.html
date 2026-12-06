@@ -213,7 +213,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div class="sc" id="sc"></div>
   <button class="gh" id="scall">전체</button>
   <span class="sm" id="scinfo"></span>
-  <label class="sm" style="margin-left:auto">🔊 목소리 <select id="voicesel" style="width:auto;padding:4px 8px"></select><button class="gh" id="voicetest" style="padding:3px 10px">들어보기</button></label>
+  <label class="sm" style="margin-left:auto">🔊 목소리 <select id="voicesel" style="width:auto;padding:4px 8px"></select><button class="gh" id="voicetest" style="padding:3px 10px">들어보기</button> <span id="voicestat" class="sm"></span></label>
  </div>
 </div>
 <nav role="tablist">
@@ -539,24 +539,70 @@ $("mnext").onclick=()=>{CI=(CI+1)%CL.length;CSHOW=false;drawCard()};
 $("mknow").onclick=()=>{const k=kkey(VOCAB[CL[CI]]);KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();drawCard()};
 /* ---------- 목소리 (부드러운 일본어 음성 고르기) ---------- */
 const VPREF=[/nanami/i,/kyoko|きょうこ/i,/o-?ren|オーレン/i,/haruka|はるか/i,/ayumi/i,/mizuki/i,/google.*日本語|google.*japanese/i,/natural|neural|online/i,/female|woman/i,/japan|日本語|ja[-_]jp/i];
-let VOICES=[],VSEL=localStorage.getItem("ut_voice")||"";
+let VOICES=[],VSEL=localStorage.getItem("ut_voice")||"vv:8";
+const VV=[{id:8,n:"春日部つむぎ (여성·차분)"},{id:2,n:"四国めたん (여성)"},{id:10,n:"雨晴はう (여성·부드러움)"},{id:3,n:"ずんだもん (귀여운 캐릭터)"},{id:11,n:"玄野武宏 (남성)"}];
 function loadVoices(){
- if(!window.speechSynthesis)return;
- VOICES=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));
+ if(window.speechSynthesis){
+  VOICES=speechSynthesis.getVoices().filter(v=>/^ja/i.test(v.lang));
+  const score=v=>{const i=VPREF.findIndex(r=>r.test(v.name));return i<0?99:i};
+  VOICES.sort((a,b)=>score(a)-score(b));
+ }
  const sel=$("voicesel");if(!sel)return;
- const score=v=>{const i=VPREF.findIndex(r=>r.test(v.name));return i<0?99:i};
- VOICES.sort((a,b)=>score(a)-score(b));
- sel.innerHTML=VOICES.length?VOICES.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /,""))}</option>`).join(""):`<option value="">일본어 음성 없음</option>`;
- if(!VOICES.some(v=>v.name===VSEL))VSEL=VOICES[0]?VOICES[0].name:"";
- sel.value=VSEL;
+ sel.innerHTML=`<optgroup label="VOICEVOX (인터넷 · 무료)">${VV.map(v=>`<option value="vv:${v.id}">${esc(v.n)}</option>`).join("")}</optgroup>`
+  +(VOICES.length?`<optgroup label="이 기기 음성">${VOICES.map(v=>`<option value="${esc(v.name)}">${esc(v.name.replace(/Microsoft |Google /,""))}</option>`).join("")}</optgroup>`:"");
+ if(!/^vv:/.test(VSEL)&&!VOICES.some(v=>v.name===VSEL))VSEL="vv:8";
+ if(/^vv:/.test(VSEL)&&!VV.some(v=>"vv:"+v.id===VSEL))VSEL="vv:8";
+ sel.value=VSEL;showCredit();
 }
+function showCredit(){const m=/^vv:(\d+)/.exec(VSEL),v=m&&VV.find(x=>x.id===+m[1]);$("voicestat").textContent=v?"VOICEVOX:"+v.n.split(" ")[0]:""}
 function mkUtt(t){
  const u=new SpeechSynthesisUtterance(t);u.lang="ja-JP";
  const v=VOICES.find(x=>x.name===VSEL)||VOICES[0];if(v)u.voice=v;
  u.rate=0.88;u.pitch=1.1;return u;
 }
-if(window.speechSynthesis){speechSynthesis.onvoiceschanged=loadVoices;setTimeout(loadVoices,100)}
-function speak(t){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();speechSynthesis.speak(mkUtt(t.replace(/[～‒]/g,"")))}catch(e){}}
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;
+setTimeout(loadVoices,100);
+const TA=new Audio();let SQ=0;const VVC=new Map();
+let TAOK=false;
+function unlockAudio(){if(TAOK)return;TAOK=true;try{TA.src="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";const p=TA.play();p&&p.catch&&p.catch(()=>{})}catch(e){}}
+document.addEventListener("pointerdown",unlockAudio,{once:true,capture:true});
+async function vvFetch(url){
+ let r=await fetch(url);
+ if(r.status===429){let j={};try{j=await r.json()}catch(e){}await new Promise(o=>setTimeout(o,Math.min(4,+j.retryAfter||2)*1000));r=await fetch(url)}
+ const j=await r.json();if(!j||!j.success||!j.mp3StreamingUrl)throw new Error("voicevox");return j.mp3StreamingUrl;
+}
+async function vvUrl(text,sp){
+ const key=sp+"|"+text;if(VVC.has(key))return VVC.get(key);
+ const q=`speaker=${sp}&text=${encodeURIComponent(text)}`;let u;
+ try{u=await vvFetch("https://api.tts.quest/v3/voicevox/synthesis?"+q)}
+ catch(e){u=await vvFetch("/api/tts?"+q)}
+ VVC.set(key,u);return u;
+}
+function playUrl(u,my){return new Promise((res,rej)=>{
+ const done=()=>{TA.onended=TA.onerror=null;res()};
+ TA.onended=done;TA.onerror=()=>{TA.onended=TA.onerror=null;rej(new Error("audio"))};
+ TA.src=u;const p=TA.play();if(p&&p.catch)p.catch(rej);
+})}
+function browserSay(arr){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();arr.forEach(t=>speechSynthesis.speak(mkUtt(t)))}catch(e){}}
+async function say(arr){
+ arr=arr.map(t=>t.replace(/[（(].*?[)）]/g,"").replace(/[～‒]/g,"").trim()).filter(Boolean);if(!arr.length)return;
+ const my=++SQ;try{TA.onended=TA.onerror=null;TA.pause()}catch(e){}try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+ const m=/^vv:(\d+)/.exec(VSEL);
+ if(!m){browserSay(arr);return}
+ const sp=+m[1],st=$("voicestat");
+ const pre=i=>i<arr.length?vvUrl(arr[i],sp).catch(()=>null):null;
+ let nextP=pre(0);
+ for(let i=0;i<arr.length;i++){
+  if(my!==SQ)return;
+  st.textContent="🔊 목소리 불러오는 중…";
+  const u=await nextP;
+  if(my!==SQ)return;
+  if(!u){showCredit();browserSay(arr.slice(i));st.textContent="인터넷 음성을 못 불러와 기기 음성으로 읽어요";return}
+  nextP=pre(i+1);showCredit();
+  try{await playUrl(u,my)}catch(e){if(my===SQ){browserSay(arr.slice(i));st.textContent="재생이 막혀 기기 음성으로 읽어요"}return}
+ }
+}
+function speak(t){say([t])}
 $("mspeak").onclick=()=>speak(VOCAB[CL[CI]].r);
 $("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
 function chipEl(i,note){
@@ -1203,7 +1249,7 @@ spInit();
 /* ---------- 교과서 회화·문법·문제 ---------- */
 let DLG=null,GRAM=[];
 const tts=t=>t.replace(/[（(].*?[)）]/g,"").replace(/[～‒]/g,"");
-function speakSeq(arr){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();arr.forEach(t=>speechSynthesis.speak(mkUtt(tts(t))))}catch(e){}}
+function speakSeq(arr){say(arr)}
 function bubble(l,i,side){
  const d=document.createElement("div");d.className="bub "+side;
  d.innerHTML=`${l.sp?`<div class="sp">${esc(l.sp)}</div>`:""}<div class="ja">${esc(l.ja)}</div><div class="ko">${esc(l.ko)}</div>`;
