@@ -340,7 +340,6 @@ body.fx:not(.mood) #bgart{opacity:.22}
 #bgvig{position:absolute;inset:0;background:radial-gradient(120% 95% at 50% 35%,transparent 45%,rgba(0,0,0,.5));opacity:0;transition:opacity 1.4s}
 body.mood #bgvig{opacity:1}
 #bggrain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
-body.fx .card,body.fx .scope,body.fx .stage{-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5)}
 
 /* 후리가나 · 한자 팝업 */
 ruby{ruby-position:over}
@@ -366,6 +365,11 @@ body.nofuri .bub .ja{line-height:1.5}
 .ctl>.mini[open]{grid-column:1/-1}
 .ctl>.mini[open]>summary{margin-bottom:8px}
 .ctl .opts{margin-top:8px}
+/* 터치 반응 보강(iOS): 더블탭 확대·지연 제거 */
+button,summary,a,select,input,.ln,.kw,.kcell,.chip,.res li,.uc,.pills button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ln,.kw,.res li,.chip,.mini>summary{cursor:pointer}
+#bgfx,#bgfx *{pointer-events:none!important}
+@media (hover:none){#bgfx i{animation-duration:60s}}
 /* 곡 분위기 어두운 모드 */
 body,.card,.stage,.chip,.res li,.kcell,input[type=text],textarea,select,nav button,.gh{transition:background-color .9s ease,border-color .9s ease,color .6s ease}
 body.mood{background-image:none}
