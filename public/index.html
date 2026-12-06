@@ -225,7 +225,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   <div id="spbox"></div>
   <div id="spsearch" hidden>
    <div class="row"><input type="text" id="q" placeholder="Spotify에서 곡 제목, 가수 검색"><button class="btn" id="qgo">검색</button></div>
+   <p class="note" id="autohint" style="margin:6px 0 0">💡 검색 없이도 돼요: Spotify 앱·웹에서 아무 곡이나 틀면 <b>가사가 자동으로 떠요</b>.</p>
    <ul class="res" id="reslist"></ul>
+   <div id="recent" hidden><p class="note" style="margin:10px 0 4px"><b>🕘 최근 공부한 곡</b> (눌러서 바로 시작)</p><ul class="res" id="recentlist"></ul></div>
   </div>
   <div id="qerr" class="err" hidden></div>
   <div class="minis">
@@ -962,7 +964,7 @@ async function spInit(){
   try{await spToken({grant_type:"authorization_code",code:u.get("code"),redirect_uri:REDIR,code_verifier:localStorage.getItem(SPK.ver)||""})}
   catch(e){spMsg(e.message)}
  }else if(u.get("error")){history.replaceState({},"",location.pathname);spMsg("Spotify 로그인이 취소됐어요.")}
- renderSpState();
+ renderSpState();renderRecent();
  if(SPTOK){
   try{SPME=await spApi("/me");renderSpState()}catch(e){spMsg(e.message)}
   startSpotify();
@@ -970,7 +972,9 @@ async function spInit(){
 }
 
 /* 검색 */
-$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doSearch()});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){clearTimeout(QT);doSearch()}});
+let QT=null;
+$("q").addEventListener("input",()=>{clearTimeout(QT);const v=$("q").value.trim();if(v.length<2){$("reslist").innerHTML="";return}QT=setTimeout(doSearch,600)});
 $("qgo").onclick=doSearch;
 async function doSearch(){
  const q=$("q").value.trim();if(!q)return;
@@ -984,13 +988,28 @@ async function doSearch(){
    const li=document.createElement("li");
    const img=t.album&&t.album.images&&t.album.images.length?t.album.images[t.album.images.length-1].url:"";
    li.innerHTML=`<span class="who">${img?`<img src="${esc(img)}" alt="">`:""}<span><b>${esc(t.name)}</b><br><span class="sm">${esc(t.artists.map(a=>a.name).join(", "))} · ${fmt(t.duration_ms/1000)}</span></span></span>`;
-   const b=document.createElement("button");b.className="btn";b.textContent="▶ 재생하고 공부";b.onclick=()=>pickTrack(t);li.appendChild(b);L.appendChild(li);
+   const b=document.createElement("button");b.className="btn";b.textContent="▶ 재생하고 공부";li.appendChild(b);li.style.cursor="pointer";li.onclick=()=>pickTrack(t);L.appendChild(li);
   });
  }catch(e){$("reslist").innerHTML="";$("qerr").hidden=false;$("qerr").textContent=e.message}
 }
 function trackInfo(t){
  const im=t.album&&t.album.images||[];
  return{id:t.id,uri:t.uri||("spotify:track:"+t.id),name:t.name,artists:(t.artists||[]).map(a=>a.name),dur:(t.duration_ms||0)/1000,art:im.length?im[0].url:""};
+}
+function recGet(){try{return JSON.parse(localStorage.getItem("ut_recent")||"[]")}catch(e){return[]}}
+function recAdd(T){
+ const a=recGet().filter(x=>x.id!==T.id);a.unshift({id:T.id,uri:T.uri,name:T.name,artists:T.artists,dur:T.dur,art:T.art});
+ try{localStorage.setItem("ut_recent",JSON.stringify(a.slice(0,8)))}catch(e){}
+ renderRecent();
+}
+function renderRecent(){
+ const a=recGet(),L=$("recentlist");$("recent").hidden=!a.length;L.innerHTML="";
+ a.forEach(T=>{
+  const li=document.createElement("li");li.style.cursor="pointer";
+  li.innerHTML=`<span class="who">${T.art?`<img src="${esc(T.art)}" alt="">`:""}<span><b>${esc(T.name)}</b><br><span class="sm">${esc((T.artists||[]).join(", "))}</span></span></span><button class="btn">▶</button>`;
+  li.onclick=async()=>{ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}loadLyricsFor(T);try{await playUri(T.uri)}catch(e){spMsg(playErr(e))}};
+  L.appendChild(li);
+ });
 }
 async function pickTrack(t){
  ytOff();
@@ -1016,7 +1035,7 @@ async function playUri(uri){
 
 /* 가사 찾기 (곡 이름·길이로 LRCLIB에서 가장 맞는 것) */
 async function loadLyricsFor(T){
- PASTED=false;const my=++LTOKEN;CURTRACK=T.id;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;SQUERY=T.name+" "+T.artists[0];
+ recAdd(T);PASTED=false;const my=++LTOKEN;CURTRACK=T.id;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;SQUERY=T.name+" "+T.artists[0];
  $("qerr").hidden=true;$("tstat").textContent="가사 찾는 중…";
  try{
   const sv=JSON.parse(localStorage.getItem("ut_pl_"+T.id)||"null");
