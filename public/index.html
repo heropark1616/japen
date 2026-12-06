@@ -46,6 +46,8 @@ textarea{min-height:80px;resize:vertical}
 .t1{background:var(--g1)}.t2{background:var(--g2)}.t3{background:var(--g3)}
 mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{background:var(--tb)}mark.g1{background:var(--g1)}mark.g2{background:var(--g2)}mark.g3{background:var(--g3)}
 .res{list-style:none;margin:10px 0 0;padding:0}
+.res img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
+.res li .who{display:flex;gap:10px;align-items:center;min-width:0}
 .res li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
 /* 곡 화면 (Spotify 느낌) */
 .player{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:14px}
@@ -53,8 +55,6 @@ mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{backgr
 .np{position:sticky;top:10px}
 @media (max-width:860px){.np{position:static}}
 .cover{aspect-ratio:1/1;border-radius:18px;background:linear-gradient(135deg,var(--c1,#e0408a),var(--c2,#6aaad6));display:flex;align-items:center;justify-content:center;color:#fff;font-size:64px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.25)}
-#ytwrap{position:relative;padding-top:56.25%;background:#000;border-radius:12px;overflow:hidden;margin-top:10px}
-#ytwrap>div,#ytwrap iframe{position:absolute;inset:0;width:100%;height:100%}
 .np h2{font-size:19px;margin:12px 0 0;line-height:1.35}
 .ctrl{display:flex;align-items:center;gap:8px;margin-top:10px}
 .ctrl input[type=range]{flex:1;accent-color:var(--ac)}
@@ -142,11 +142,13 @@ footer{padding:10px 0 50px;font-size:12px;color:var(--mute)}
 <div id="p-song" role="tabpanel">
  <section class="card">
   <h2>곡 고르기</h2>
-  <p class="note" style="margin-top:0">곡 제목이나 가수로 검색하세요. 고르면 가사가 노래와 함께 따라와요.</p>
-  <div class="row"><input type="text" id="q" placeholder="곡 제목, 가수 이름"><button class="btn" id="qgo">검색</button><button class="gh" id="bugs">벅스에서 찾기</button></div>
-  <ul class="res" id="reslist"></ul>
+  <div id="spbox"></div>
+  <div id="spsearch" hidden>
+   <div class="row"><input type="text" id="q" placeholder="Spotify에서 곡 제목, 가수 검색"><button class="btn" id="qgo">검색</button><button class="gh" id="bugs">벅스에서 찾기</button></div>
+   <ul class="res" id="reslist"></ul>
+  </div>
   <div id="qerr" class="err" hidden></div>
-  <details style="margin-top:10px"><summary class="note" style="cursor:pointer">검색에 없나요? 가사·해석 직접 붙여 넣기 (벅스 등에서 복사)</summary>
+  <details id="pastebox" style="margin-top:10px"><summary class="note" style="cursor:pointer">가사가 안 나오나요? 가사·해석 직접 붙여 넣기 (벅스 등에서 복사)</summary>
    <p class="note">일본어 가사와 한글 해석을 각각 복사해 붙여 넣으세요. 줄 수가 같으면 줄마다 짝지어 보여 주고, 해석 칸을 비우면 자동 번역을 써요.</p>
    <textarea id="paste" placeholder="일본어 가사 ([00:12.30] 같은 시간 표시가 있으면 재생과 맞춰 따라가요)"></textarea>
    <textarea id="pko" placeholder="한글 해석 (선택, 같은 줄 순서)" style="margin-top:8px"></textarea>
@@ -159,8 +161,6 @@ footer{padding:10px 0 50px;font-size:12px;color:var(--mute)}
    <aside class="np card" style="margin:0">
     <div class="cover" id="cover">♪</div>
     <h2 id="stitle"></h2>
-    <div id="ytwrap" hidden><div id="yt"></div></div>
-    <div id="spwrap" hidden style="margin-top:10px"><div id="sp"></div></div>
     <div class="ctrl">
      <button class="pp" id="pp" aria-label="재생/일시정지" disabled>▶</button>
      <input type="range" id="seek" min="0" max="1000" value="0" disabled>
@@ -168,13 +168,9 @@ footer{padding:10px 0 50px;font-size:12px;color:var(--mute)}
     </div>
     <div class="opts">
      <button class="gh" id="b5m">⟲ 5초</button><button class="gh" id="b5p">5초 ⟳</button>
-     <button class="gh" id="spd">속도 1×</button>
      <label><input type="checkbox" id="showko" checked> 한글 해석</label>
     </div>
     <div class="opts">싱크 보정 <button class="gh" id="offm">−0.5</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.5</button></div>
-    <div class="row"><input type="text" id="yturl" placeholder="YouTube 링크"><button class="gh" id="ytgo">YouTube 연결</button></div>
-    <div class="row"><input type="text" id="spurl" placeholder="Spotify 곡 링크 (open.spotify.com/track/…)"><button class="gh" id="spgo">Spotify 연결</button></div>
-    <div class="row"><button class="gh" id="ytfind">YouTube에서 찾기</button><button class="gh" id="spfind">Spotify에서 찾기</button><button class="gh" id="ytnext" hidden>다른 영상</button></div>
     <div id="yterr" class="note"></div>
     <div id="tstat" class="note"></div>
    </aside>
@@ -400,36 +396,8 @@ function parseLRC(text){
 function plainLines(text){return text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(s=>({t:null,text:s}))}
 
 /* ---------- 곡 검색 ---------- */
-let LINES=[],STITLE="",SQUERY="",OFF=0,CUR=-1,FREE=false;
-$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doSearch()});
-$("qgo").onclick=doSearch;
-$("bugs").onclick=()=>{window.open("https://music.bugs.co.kr/search/integrated?q="+encodeURIComponent($("q").value.trim()),"_blank","noopener")};
-async function doSearch(){
- const q=$("q").value.trim();if(!q)return;
- $("qerr").hidden=true;$("reslist").innerHTML="<li class='sm'>검색 중…</li>";
- try{
-  const j=await api("/api/lyrics?q="+encodeURIComponent(q));
-  const L=$("reslist");L.innerHTML="";
-  if(!j.results.length){L.innerHTML="<li class='note'>검색 결과가 없어요. 다른 표기(일본어/영어)로 검색하거나 가사를 직접 붙여 넣어 보세요.</li>";return}
-  j.results.forEach(r=>{
-   const li=document.createElement("li");
-   li.innerHTML=`<span><b>${esc(r.title)}</b> <span class="sm">${esc(r.artist)}${r.duration?` · ${Math.floor(r.duration/60)}:${String(Math.round(r.duration%60)).padStart(2,"0")}`:""}${r.hasSync?" · 싱크 있음":""}</span></span>`;
-   const b=document.createElement("button");b.className="btn";b.textContent="▶ 듣고 공부";b.onclick=()=>pickSong(r);li.appendChild(b);L.appendChild(li);
-  });
- }catch(e){$("reslist").innerHTML="";$("qerr").hidden=false;$("qerr").textContent=e.message}
-}
-async function pickSong(r){
- $("qerr").hidden=true;
- try{
-  const j=await api("/api/lyrics?id="+r.id);
-  const lines=j.synced?parseLRC(j.synced):plainLines(j.plain);
-  if(!lines.length)throw new Error("가사를 불러오지 못했어요.");
-  SQUERY=`${j.title} ${j.artist}`;
-  startSong(`${j.title} · ${j.artist}`,lines);
-  $("reslist").innerHTML="";
-  autoVideo();
- }catch(e){$("qerr").hidden=false;$("qerr").textContent=e.message}
-}
+let LINES=[],STITLE="",SQUERY="",OFF=0,CUR=-1,FREE=false,ART="";
+/* (Spotify 검색은 아래 Spotify 구역에 있어요) */
 $("pgo").onclick=()=>{
  const t=$("paste").value;if(!t.trim())return;
  const lrc=parseLRC(t);const lines=lrc.length?lrc:plainLines(t);
@@ -439,14 +407,9 @@ $("pgo").onclick=()=>{
   if(ko.length===lines.length)kos=ko;
   else{$("qerr").hidden=false;$("qerr").textContent=`줄 수가 달라서(일본어 ${lines.length}줄 / 한글 ${ko.length}줄) 자동 번역을 대신 써요. 두 칸의 줄 수를 맞추면 붙여 넣은 해석을 써요.`}
  }
- SQUERY=$("ptitle").value.trim();
+ SQUERY=$("ptitle").value.trim();ART="";CURTRACK=null;
  startSong($("ptitle").value.trim()||"직접 붙여 넣은 가사",lines,kos);
 };
-$("spfind").onclick=()=>{window.open("https://open.spotify.com/search/"+encodeURIComponent(SQUERY||$("q").value.trim()),"_blank","noopener")};
-$("ytfind").onclick=()=>{
- window.open("https://www.youtube.com/results?search_query="+encodeURIComponent((SQUERY||$("q").value.trim())+" 公式"),"_blank","noopener");
-};
-
 /* ---------- 가사 화면 ---------- */
 function analyzeLines(){
  LINES.forEach(l=>{l.hits=findVocab(l.text);l.ph=findPats(l.text)});
@@ -473,6 +436,7 @@ function renderLyrics(){
  $("cover").style.setProperty("--c1",UC(tu[0]||1));$("cover").style.setProperty("--c2",UC(tu[1]||tu[0]||6));
  $("stage").style.setProperty("--c1",UC(tu[0]||1));
  $("cover").textContent=tu[0]?tu[0]+"과":"♪";
+ $("cover").style.backgroundImage=ART?`url(${ART})`:"";$("cover").style.backgroundSize="cover";if(ART)$("cover").textContent="";
  const box=$("lyr");box.innerHTML="";
  LINES.forEach((l,i)=>{
   const d=document.createElement("div");d.className="ln"+(l.t!=null?" sync":"");d.dataset.i=i;
@@ -488,7 +452,7 @@ $("lyr").addEventListener("click",e=>{
  const pc=e.target.closest(".pc");
  if(pc){setNTab("pats");highlightPat(+pc.dataset.pi);return}
  const ln=e.target.closest(".ln");
- if(ln&&SRC&&LINES[+ln.dataset.i].t!=null){pSeek(Math.max(0,LINES[+ln.dataset.i].t+OFF));pPlay()}
+ if(ln&&CURTRACK&&LINES[+ln.dataset.i].t!=null){pSeek(Math.max(0,LINES[+ln.dataset.i].t+OFF));pPlay()}
 });
 $("showko").onchange=()=>$("p-song").classList.toggle("hideko",!$("showko").checked);
 function songIds(){
@@ -626,115 +590,240 @@ function meaningQuiz(pool,all){
  });
 }
 
-/* ---------- YouTube ---------- */
-let PLAYER=null,YTREADY=null,YTLIST=[],YTIDX=0,SEEKING=false,RATE=1;
-function ytId(u){const m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u)?u:null)}
-function loadYT(){
- if(YTREADY)return YTREADY;
- YTREADY=new Promise((res,rej)=>{
-  window.onYouTubeIframeAPIReady=()=>res();
-  const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>rej(new Error("YouTube 플레이어를 불러오지 못했어요."));
-  document.head.appendChild(s);
- });
- return YTREADY;
+/* ---------- Spotify (로그인 · 검색 · 재생 · 가사 싱크) ---------- */
+const SPK={cid:"ut_sp_cid",tok:"ut_sp_tok",ver:"ut_sp_ver"};
+const REDIR=location.origin+"/";
+const SCOPES="streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state";
+let SPCID=localStorage.getItem(SPK.cid)||"",SPENV=false,SPTOK=null,SPME=null;
+try{SPTOK=JSON.parse(localStorage.getItem(SPK.tok)||"null")}catch(e){}
+let SPP=null,DEVID=null,ACTSDK=false,CURTRACK=null,SEEKING=false,LTOKEN=0,POLL=null,SDKTRY=false;
+let SPS={pos:0,dur:0,paused:true,ts:0};
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const spMsg=t=>{$("yterr").textContent=t||""};
+
+async function spLogin(){
+ const v=b64u(crypto.getRandomValues(new Uint8Array(48)));
+ localStorage.setItem(SPK.ver,v);
+ const ch=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
+ location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:SPCID,response_type:"code",redirect_uri:REDIR,scope:SCOPES,code_challenge_method:"S256",code_challenge:ch});
 }
-async function mountVideo(id){
- await loadYT();spOff();SRC="yt";$("ytwrap").hidden=false;
- if(PLAYER&&PLAYER.loadVideoById){PLAYER.loadVideoById(id)}
- else PLAYER=new YT.Player("yt",{videoId:id,playerVars:{playsinline:1,rel:0},events:{
-  onReady:()=>{$("pp").disabled=false;$("seek").disabled=false},
-  onStateChange:e=>{if(SRC==="yt")$("pp").textContent=e.data===1?"⏸":"▶";if(e.data===1&&RATE!==1)PLAYER.setPlaybackRate(RATE)}}});
- $("pp").disabled=false;$("seek").disabled=false;
+async function spToken(body){
+ const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:SPCID,...body})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error_description||j.error||"Spotify 로그인에 실패했어요.");
+ SPTOK={access:j.access_token,refresh:j.refresh_token||(SPTOK&&SPTOK.refresh),exp:Date.now()+(j.expires_in-60)*1000};
+ localStorage.setItem(SPK.tok,JSON.stringify(SPTOK));
 }
-async function autoVideo(){
- $("yterr").textContent="";$("ytnext").hidden=true;YTLIST=[];
- try{
-  const j=await api("/api/yt?q="+encodeURIComponent(SQUERY+" 公式"));
-  YTLIST=j.videos||[];YTIDX=0;
-  if(YTLIST.length){await mountVideo(YTLIST[0].id);$("yterr").textContent="영상: "+YTLIST[0].title;$("ytnext").hidden=YTLIST.length<2;return}
-  $("yterr").textContent="영상을 찾지 못했어요. 아래에 YouTube 링크를 붙여 넣어 주세요.";
- }catch(e){
-  $("yterr").textContent=e.status===501?"노래를 재생하려면 YouTube 또는 Spotify 링크를 붙여 넣고 연결을 누르세요. (「찾기」 버튼으로 링크를 찾을 수 있어요)":"영상 자동 찾기에 실패했어요: "+e.message;
+function spLogout(){
+ SPTOK=null;SPME=null;localStorage.removeItem(SPK.tok);
+ if(SPP){try{SPP.disconnect()}catch(e){}SPP=null}DEVID=null;ACTSDK=false;CURTRACK=null;
+ clearInterval(POLL);POLL=null;SDKTRY=false;renderSpState();
+}
+async function spAccess(){
+ if(!SPTOK)throw new Error("Spotify에 로그인해 주세요.");
+ if(Date.now()>SPTOK.exp){
+  try{await spToken({grant_type:"refresh_token",refresh_token:SPTOK.refresh})}
+  catch(e){spLogout();throw new Error("Spotify 로그인이 만료됐어요. 다시 로그인해 주세요.")}
+ }
+ return SPTOK.access;
+}
+async function spApi(path,opt={}){
+ const t=await spAccess();
+ const r=await fetch("https://api.spotify.com/v1"+path,{...opt,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"}});
+ if(r.status===204||r.status===202)return null;
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!r.ok){const e=new Error((j&&j.error&&j.error.message)||("Spotify 오류 "+r.status));e.status=r.status;throw e}
+ return j;
+}
+
+/* 로그인 상태 카드 */
+function renderSpState(){
+ const box=$("spbox");$("spsearch").hidden=!SPTOK;
+ if(!SPCID){
+  box.innerHTML=`<p class="note" style="margin-top:0"><b>Spotify 연결 준비 (한 번만, 무료)</b></p>
+  <ol class="note" style="margin:0 0 8px 18px;padding:0">
+   <li><a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> 에서 <b>Create app</b></li>
+   <li><b>Redirect URI</b>에 <code id="ruri">${esc(REDIR)}</code> 를 그대로 넣고, 사용할 API는 <b>Web API</b>와 <b>Web Playback SDK</b>를 체크</li>
+   <li>만들어진 앱의 <b>Client ID</b>를 아래에 붙여 넣기 (Vercel 환경변수 <code>SPOTIFY_CLIENT_ID</code>에 넣으면 이 단계는 사라져요)</li>
+  </ol>
+  <div class="row"><input type="text" id="cidin" placeholder="Client ID"><button class="btn" id="cidsave">저장</button></div>`;
+  $("cidsave").onclick=()=>{const v=$("cidin").value.trim();if(!/^[a-f0-9]{32}$/i.test(v)){spMsg("Client ID는 32자리 영문·숫자예요.");return}SPCID=v;localStorage.setItem(SPK.cid,v);spMsg("");renderSpState()};
+  return;
+ }
+ if(!SPTOK){
+  box.innerHTML=`<p class="note" style="margin-top:0">Spotify에 로그인하면 이 사이트에서 곡을 검색하고, Spotify로 재생하면서 가사를 따라가요. 곡 재생을 시작하려면 <b>Spotify Premium</b>이 필요해요.</p>
+  <div class="row"><button class="btn" id="splogin">Spotify로 로그인</button>${SPENV?"":'<button class="gh" id="cidreset">Client ID 바꾸기</button>'}</div>`;
+  $("splogin").onclick=spLogin;
+  if($("cidreset"))$("cidreset").onclick=()=>{SPCID="";localStorage.removeItem(SPK.cid);renderSpState()};
+  return;
+ }
+ const prem=SPME&&SPME.product==="premium";
+ box.innerHTML=`<div class="row" style="justify-content:space-between"><span class="sm">✅ Spotify 연결됨${SPME?" · "+esc(SPME.display_name||SPME.id)+(prem?"":" (무료 계정)"):""}</span><button class="gh" id="splogout">로그아웃</button></div>`
+  +(SPME&&!prem?`<p class="note">무료 계정은 이 사이트에서 재생을 시작할 수 없어요. Spotify 앱에서 직접 곡을 재생하면 가사가 자동으로 따라와요.</p>`:"");
+ $("splogout").onclick=spLogout;
+}
+async function spInit(){
+ try{const j=await fetch("/api/config").then(r=>r.json());if(j.spotifyClientId){SPCID=j.spotifyClientId;SPENV=true}}catch(e){}
+ const u=new URLSearchParams(location.search);
+ if(u.get("code")&&SPCID){
+  history.replaceState({},"",location.pathname);
+  try{await spToken({grant_type:"authorization_code",code:u.get("code"),redirect_uri:REDIR,code_verifier:localStorage.getItem(SPK.ver)||""})}
+  catch(e){spMsg(e.message)}
+ }else if(u.get("error")){history.replaceState({},"",location.pathname);spMsg("Spotify 로그인이 취소됐어요.")}
+ renderSpState();
+ if(SPTOK){
+  try{SPME=await spApi("/me");renderSpState()}catch(e){spMsg(e.message)}
+  startSpotify();
  }
 }
-$("ytnext").onclick=async()=>{if(!YTLIST.length)return;YTIDX=(YTIDX+1)%YTLIST.length;await mountVideo(YTLIST[YTIDX].id);$("yterr").textContent="영상: "+YTLIST[YTIDX].title};
-$("ytgo").onclick=async()=>{
- const id=ytId($("yturl").value.trim());
- if(!id){$("yterr").textContent="YouTube 링크를 확인해 주세요.";return}
- try{await mountVideo(id);$("yterr").textContent=""}catch(e){$("yterr").textContent=e.message}
-};
-/* 플레이어 공통 (YouTube / Spotify) */
-let SRC=null,SP=null,SPAPI=null,SPREADY=null,SPS={pos:0,dur:0,paused:true,ts:0};
-function pTime(){
- if(SRC==="sp")return SPS.paused?SPS.pos/1000:(SPS.pos+(Date.now()-SPS.ts))/1000;
- if(SRC==="yt"&&PLAYER&&PLAYER.getCurrentTime){try{return PLAYER.getCurrentTime()}catch(e){}}
- return 0;
+
+/* 검색 */
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doSearch()});
+$("qgo").onclick=doSearch;
+$("bugs").onclick=()=>{window.open("https://music.bugs.co.kr/search/integrated?q="+encodeURIComponent($("q").value.trim()),"_blank","noopener")};
+async function doSearch(){
+ const q=$("q").value.trim();if(!q)return;
+ $("qerr").hidden=true;$("reslist").innerHTML="<li class='sm'>검색 중…</li>";
+ try{
+  const j=await spApi("/search?type=track&limit=10&q="+encodeURIComponent(q));
+  const L=$("reslist");L.innerHTML="";
+  const items=(j.tracks&&j.tracks.items||[]).filter(Boolean);
+  if(!items.length){L.innerHTML="<li class='note'>검색 결과가 없어요. 일본어·영어 표기를 바꿔 보세요.</li>";return}
+  items.forEach(t=>{
+   const li=document.createElement("li");
+   const img=t.album&&t.album.images&&t.album.images.length?t.album.images[t.album.images.length-1].url:"";
+   li.innerHTML=`<span class="who">${img?`<img src="${esc(img)}" alt="">`:""}<span><b>${esc(t.name)}</b><br><span class="sm">${esc(t.artists.map(a=>a.name).join(", "))} · ${fmt(t.duration_ms/1000)}</span></span></span>`;
+   const b=document.createElement("button");b.className="btn";b.textContent="▶ 재생하고 공부";b.onclick=()=>pickTrack(t);li.appendChild(b);L.appendChild(li);
+  });
+ }catch(e){$("reslist").innerHTML="";$("qerr").hidden=false;$("qerr").textContent=e.message}
 }
-function pDur(){
- if(SRC==="sp")return SPS.dur/1000;
- if(SRC==="yt"&&PLAYER&&PLAYER.getDuration){try{return PLAYER.getDuration()||0}catch(e){}}
- return 0;
+function trackInfo(t){
+ const im=t.album&&t.album.images||[];
+ return{id:t.id,uri:t.uri||("spotify:track:"+t.id),name:t.name,artists:(t.artists||[]).map(a=>a.name),dur:(t.duration_ms||0)/1000,art:im.length?im[0].url:""};
 }
-function pPlaying(){
- if(SRC==="sp")return !SPS.paused;
- return !!(PLAYER&&PLAYER.getPlayerState&&PLAYER.getPlayerState()===1);
+async function pickTrack(t){
+ $("qerr").hidden=true;spMsg("");
+ if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}
+ const T=trackInfo(t);
+ loadLyricsFor(T);
+ try{await playUri(T.uri)}catch(e){spMsg(playErr(e))}
 }
-function pSeek(sec){
- if(SRC==="sp"&&SP){SP.seek(sec);SPS.pos=sec*1000;SPS.ts=Date.now()}
- else if(SRC==="yt"&&PLAYER&&PLAYER.seekTo)PLAYER.seekTo(sec,true);
+function playErr(e){
+ if(e.status===404)return "재생할 기기를 못 찾았어요. 잠시 뒤 다시 누르거나, Spotify 앱에서 아무 곡이나 한 번 재생한 뒤 시도해 주세요.";
+ if(e.status===403)return "이 계정으로는 재생을 시작할 수 없어요(Premium이 필요해요). Spotify 앱에서 직접 재생하면 가사는 따라와요.";
+ return e.message;
 }
-function pPlay(){if(SRC==="sp"&&SP){if(SPS.paused)SP.resume()}else if(PLAYER&&PLAYER.playVideo)PLAYER.playVideo()}
-function pPause(){if(SRC==="sp"&&SP)SP.pause();else if(PLAYER&&PLAYER.pauseVideo)PLAYER.pauseVideo()}
-function spOff(){if(SP){try{SP.pause()}catch(e){}}$("spwrap").hidden=true}
-function ytOff(){if(PLAYER&&PLAYER.pauseVideo){try{PLAYER.pauseVideo()}catch(e){}}$("ytwrap").hidden=true}
-function spId(u){const m=u.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?track\/([A-Za-z0-9]+)/)||u.match(/spotify:track:([A-Za-z0-9]+)/);return m?m[1]:null}
-function loadSP(){
- if(SPREADY)return SPREADY;
- SPREADY=new Promise((res,rej)=>{
-  window.onSpotifyIframeApiReady=api=>{SPAPI=api;res()};
-  const s=document.createElement("script");s.src="https://open.spotify.com/embed/iframe-api/v1";s.async=true;
-  s.onerror=()=>{SPREADY=null;rej(new Error("Spotify 플레이어를 불러오지 못했어요."))};
+async function playUri(uri){
+ const body=JSON.stringify({uris:[uri]});
+ if(DEVID){
+  try{await spApi("/me/player/play?device_id="+DEVID,{method:"PUT",body});return}
+  catch(e){if(e.status!==404)throw e}
+ }
+ await spApi("/me/player/play",{method:"PUT",body});
+}
+
+/* 가사 찾기 (곡 이름·길이로 LRCLIB에서 가장 맞는 것) */
+async function loadLyricsFor(T){
+ const my=++LTOKEN;CURTRACK=T.id;ART=T.art;LINES=[];CUR=-1;SQUERY=T.name+" "+T.artists[0];
+ $("qerr").hidden=true;$("tstat").textContent="가사 찾는 중…";
+ try{
+  let res=[];
+  for(const q of [T.name+" "+T.artists[0],T.name]){
+   const j=await api("/api/lyrics?q="+encodeURIComponent(q));
+   res=j.results||[];if(res.length)break;
+  }
+  if(my!==LTOKEN)return;
+  const score=r=>Math.abs((r.duration||0)-T.dur)+(r.hasSync?0:1000);
+  res.sort((a,b)=>score(a)-score(b));
+  const best=res[0];
+  if(!best){noLyrics(T);return}
+  const j=await api("/api/lyrics?id="+best.id);
+  if(my!==LTOKEN)return;
+  const lines=j.synced?parseLRC(j.synced):plainLines(j.plain);
+  if(!lines.length){noLyrics(T);return}
+  startSong(`${T.name} · ${T.artists.join(", ")}`,lines);
+  $("seek").disabled=false;$("pp").disabled=false;
+  if(!j.synced)spMsg("이 곡은 시간 정보가 없는 가사라서 자동으로 따라가지는 않아요.");
+  else if(Math.abs((best.duration||0)-T.dur)>6)spMsg("가사 DB의 곡 길이가 달라서(다른 버전) 싱크가 어긋날 수 있어요. 싱크 보정으로 맞춰 보세요.");
+ }catch(e){if(my===LTOKEN){$("tstat").textContent="";$("qerr").hidden=false;$("qerr").textContent=e.message}}
+}
+function noLyrics(T){
+ $("tstat").textContent="";$("qerr").hidden=false;
+ $("qerr").textContent=`「${T.name}」 가사를 가사 DB(LRCLIB)에서 못 찾았어요. 아래 「직접 붙여 넣기」로 가사를 넣을 수 있어요. (재생은 계속돼요)`;
+ $("pastebox").open=true;$("ptitle").value=T.name;
+}
+
+/* 재생 상태 (Web Playback SDK + Spotify 재생 상태 조회) */
+function applyState(T,pos,paused,viaSdk){
+ ACTSDK=viaSdk;
+ SPS={pos,dur:T.dur*1000,paused,ts:Date.now()};
+ $("pp").textContent=paused?"▶":"⏸";$("pp").disabled=false;$("seek").disabled=false;
+ if(T.id!==CURTRACK&&T.id)loadLyricsFor(T);
+}
+let SDKP=null;
+function loadSDK(){
+ if(SDKP)return SDKP;
+ SDKP=new Promise((res,rej)=>{
+  window.onSpotifyWebPlaybackSDKReady=()=>res();
+  const s=document.createElement("script");s.src="https://sdk.scdn.co/spotify-player.js";s.async=true;
+  s.onerror=()=>{SDKP=null;rej(new Error("Spotify 플레이어를 불러오지 못했어요."))};
   document.head.appendChild(s);
  });
- return SPREADY;
+ return SDKP;
 }
-async function mountSpotify(id){
- await loadSP();ytOff();SRC="sp";$("spwrap").hidden=false;
- const uri="spotify:track:"+id;
- if(SP){SP.loadUri(uri);return}
- await new Promise(res=>{
-  SPAPI.createController($("sp"),{uri,width:"100%",height:152},ctrl=>{
-   SP=ctrl;
-   ctrl.addListener("playback_update",e=>{
-    const d=e.data||{};
-    SPS={pos:d.position||0,dur:d.duration||0,paused:!!d.isPaused,ts:Date.now()};
-    $("pp").textContent=d.isPaused?"▶":"⏸";
-   });
-   res();
-  });
- });
-}
-$("spgo").onclick=async()=>{
- const id=spId($("spurl").value.trim());
- if(!id){$("yterr").textContent="Spotify 곡 링크를 확인해 주세요. (open.spotify.com/track/… 형태)";return}
+async function startSpotify(){
+ if(!POLL)POLL=setInterval(pollState,1500);
+ if(SDKTRY)return;SDKTRY=true;
  try{
-  await mountSpotify(id);
-  $("pp").disabled=false;$("seek").disabled=false;
-  $("yterr").textContent="Spotify 플레이어의 ▶를 눌러 재생하세요. 전체 곡은 이 브라우저에서 Spotify에 로그인했을 때 재생돼요(아니면 30초 미리듣기). 속도 조절은 YouTube에서만 돼요.";
- }catch(e){$("yterr").textContent=e.message}
-};
-$("pp").onclick=()=>{if(!SRC)return;if(SRC==="sp"&&SP){SP.togglePlay();return}pPlaying()?pPause():pPlay()};
-$("b5m").onclick=()=>{if(SRC)pSeek(Math.max(0,pTime()-5))};
-$("b5p").onclick=()=>{if(SRC)pSeek(pTime()+5)};
-$("spd").onclick=()=>{
- if(SRC==="sp"){$("yterr").textContent="Spotify에서는 재생 속도를 바꿀 수 없어요.";return}
- RATE=RATE===1?0.75:RATE===0.75?0.5:1;$("spd").textContent="속도 "+(RATE===1?"1":RATE)+"×";if(PLAYER&&PLAYER.setPlaybackRate)PLAYER.setPlaybackRate(RATE);
-};
+  await loadSDK();
+  SPP=new Spotify.Player({name:"노래로 배우는 일본어",getOAuthToken:cb=>spAccess().then(cb).catch(()=>{}),volume:0.8});
+  SPP.addListener("ready",({device_id})=>{DEVID=device_id});
+  SPP.addListener("not_ready",()=>{DEVID=null});
+  SPP.addListener("player_state_changed",st=>{
+   if(!st||!st.track_window||!st.track_window.current_track)return;
+   applyState(trackInfo(st.track_window.current_track),st.position,st.paused,true);
+  });
+  SPP.addListener("initialization_error",()=>spMsg("이 브라우저에서는 Spotify 웹 플레이어를 쓸 수 없어요. Spotify 앱에서 재생하면 가사가 따라와요."));
+  SPP.addListener("authentication_error",({message})=>spMsg("Spotify 인증 오류: "+message));
+  SPP.addListener("account_error",()=>spMsg("웹 플레이어는 Premium 계정에서만 쓸 수 있어요. Spotify 앱에서 재생하면 가사가 따라와요."));
+  SPP.connect();
+ }catch(e){spMsg(e.message)}
+}
+async function pollState(){
+ if(!SPTOK||document.hidden&&!ACTSDK&&!CURTRACK)return;
+ try{
+  const j=await spApi("/me/player");
+  if(!j||!j.item||j.item.type!=="track")return;
+  if(ACTSDK&&DEVID&&j.device&&j.device.id===DEVID)return;
+  applyState(trackInfo(j.item),j.progress_ms||0,!j.is_playing,false);
+ }catch(e){if(e.status===401||e.status===403)return}
+}
+
+/* 재생 제어 */
+function pTime(){return SPS.paused?SPS.pos/1000:(SPS.pos+(Date.now()-SPS.ts))/1000}
+function pDur(){return SPS.dur/1000}
+function pSeek(sec){
+ const ms=Math.max(0,Math.round(sec*1000));
+ if(ACTSDK&&SPP)SPP.seek(ms).catch(()=>{});else spApi("/me/player/seek?position_ms="+ms,{method:"PUT"}).catch(e=>spMsg(e.message));
+ SPS.pos=ms;SPS.ts=Date.now();
+}
+function pPlay(){
+ if(!SPS.paused)return;
+ if(ACTSDK&&SPP)SPP.resume();else spApi("/me/player/play",{method:"PUT"}).catch(e=>spMsg(playErr(e)));
+ SPS.paused=false;SPS.ts=Date.now();$("pp").textContent="⏸";
+}
+function pPause(){
+ if(ACTSDK&&SPP)SPP.pause();else spApi("/me/player/pause",{method:"PUT"}).catch(e=>spMsg(e.message));
+ SPS.pos=pTime()*1000;SPS.paused=true;SPS.ts=Date.now();$("pp").textContent="▶";
+}
+$("pp").onclick=()=>{if(!CURTRACK)return;SPS.paused?pPlay():pPause()};
+$("b5m").onclick=()=>{if(CURTRACK)pSeek(Math.max(0,pTime()-5))};
+$("b5p").onclick=()=>{if(CURTRACK)pSeek(pTime()+5)};
 $("seek").addEventListener("input",()=>{SEEKING=true});
 $("seek").addEventListener("change",()=>{const d=pDur();if(d)pSeek(d*$("seek").value/1000);SEEKING=false});
 const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 setInterval(()=>{
- if(!SRC)return;
+ if(!CURTRACK)return;
  const cur=pTime(),dur=pDur();
  if(!SEEKING&&dur)$("seek").value=Math.round(cur/dur*1000);
  $("tm").textContent=fmt(cur)+(dur?" / "+fmt(dur):"");
@@ -747,6 +836,7 @@ setInterval(()=>{
  CUR=idx;$("stage").classList.toggle("playing",idx>=0);
  if(idx>=0&&kids[idx]){kids[idx].classList.add("on");const box=$("lyr");box.scrollTop=kids[idx].offsetTop-box.clientHeight/2+kids[idx].clientHeight/2}
 },200);
+spInit();
 
 /* ---------- 단원 공부 ---------- */
 let CU=1;

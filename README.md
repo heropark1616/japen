@@ -5,6 +5,7 @@
 ## 구성
 - `public/index.html` : 화면 전체 (곡 / 단원별 / AI 튜터)
 - `public/vocab.json` : 교과서 어휘 색인 503개 (단원별, 동사 1·2·3류 표시)
+- `api/config.js` : Spotify Client ID 전달
 - `api/lyrics.js` : LRCLIB 가사 검색 (저장하지 않고 요청 때마다 가져옴)
 - `api/analyze.js` : 가사 줄별 한글 해석 (Anthropic API)
 - `api/chat.js` : AI 튜터 (Anthropic API)
@@ -26,26 +27,18 @@ vercel dev
 (`.env.example`을 `.env`로 복사해서 키를 채워 두세요.)
 
 ## 주요 기능
-- **곡으로 공부**: 곡 검색 → 노래 재생(YouTube)과 함께 Spotify처럼 가사가 따라오고, 한글 해석·교과서 표현·문형이 같이 나와요.
+- **곡으로 공부**: 곡 검색 → Spotify 재생과 함께 Spotify처럼 가사가 따라오고, 한글 해석·교과서 표현·문형이 같이 나와요.
 - **공부 범위(1~8과 선택)**: 선택한 단원의 어휘·문형만 가사에서 찾아요. 아직 안 배운 단원은 제외돼요.
 - **교과서 노트**: 표현·단어 / 교과서 문형(단원 첫머리 의사소통 기본 표현) / 가사 빈칸 퀴즈 / 공부 팁·나만의 문장 만들기
 - **단원 공부**: 단원별 기본 표현, 어휘 카드, 퀴즈, 진도 표시
 
-## 재생 방법: YouTube 또는 Spotify
-- **Spotify**: 곡 링크(open.spotify.com/track/…)를 붙여 넣고 「Spotify 연결」. Spotify 임베드 플레이어의 재생 위치로 가사가 따라와요. 전체 곡은 같은 브라우저에서 Spotify에 로그인했을 때 재생되고, 아니면 미리듣기예요. 속도 조절은 YouTube에서만 돼요. (Spotify에는 곡 검색 API 제한 때문에 검색 연동은 넣지 않았어요.)
-- **YouTube**: 링크를 붙여 넣거나, 아래 `YOUTUBE_API_KEY`를 넣으면 자동으로 찾아요.
+## Spotify 연결 (무료 개발자 앱, 한 번만)
+이 사이트는 Spotify로 곡을 검색·재생하고, 재생 위치에 맞춰 가사를 따라가요.
+1. https://developer.spotify.com/dashboard 에서 **Create app**
+2. **Redirect URI**에 배포 주소를 그대로 넣어요. 예: `https://프로젝트이름.vercel.app/` (끝의 `/` 포함), 사용 API는 **Web API**와 **Web Playback SDK**를 체크
+3. 앱의 **Client ID**를 Vercel 환경변수 `SPOTIFY_CLIENT_ID`에 넣고 재배포 (또는 사이트 첫 화면에 붙여 넣기)
+4. 사이트에서 「Spotify로 로그인」
 
-## 선택 설정: 노래 영상 자동 찾기 (무료)
-`YOUTUBE_API_KEY`를 넣으면 곡을 고를 때 YouTube 영상을 자동으로 찾아 재생해요. 없으면 링크를 직접 붙여 넣으면 돼요.
-Google Cloud Console → 프로젝트 만들기 → "YouTube Data API v3" 사용 설정 → 사용자 인증 정보에서 API 키 만들기. 무료 할당량으로 하루 약 100번 검색할 수 있어요. 키에 HTTP 리퍼러/API 제한을 걸어 두세요.
-
-## 비용 없이 쓰기
-- GitHub·Vercel(Hobby)·LRCLIB·YouTube 임베드는 무료예요. 환경변수 없이 배포하면 한글 해석은 무료 번역(MyMemory)을 써요(하루 한도 있음, `MYMEMORY_EMAIL`로 확대).
-- AI 튜터 탭은 API 키가 있어야 작동해요. 키 없이는 "Claude 앱에 질문하기" 버튼으로 대신해요.
-
-## 알아 둘 것
-- API 키는 서버(`api/`)에만 있고 브라우저에는 노출되지 않아요. 키를 `public/`에 넣지 마세요.
-- 가사는 LRCLIB(커뮤니티 DB)에서 가져오며 이 사이트는 저장하지 않아요. 가사 저작권은 각 권리자에게 있으니 **개인 학습용**으로만 쓰고, 불특정 다수에게 공개하는 서비스로 키울 때는 정식 라이선스(예: Musixmatch)를 검토하세요.
-- 한글 해석은 AI 번역이라 틀릴 수 있어요.
-- 노래 재생은 YouTube 링크를 붙여 넣는 방식이에요. LRC 싱크가 영상과 어긋나면 "싱크 보정" 버튼으로 맞추세요.
-- 동사 1·2·3류 표시는 규칙 기반 간이 판별이에요.
+- 곡 재생을 시작하려면 **Spotify Premium**이 필요해요(Spotify 웹 플레이어 규정). 무료 계정이나 모바일 브라우저는 Spotify 앱에서 직접 재생하면 가사가 자동으로 따라와요.
+- 개발 모드 앱은 본인 포함 최대 5명까지 쓸 수 있어요(대시보드 User Management에 이메일 추가).
+- 가사는 곡 제목·길이로 LRCLIB에서 찾아요. Spotify 자체 가사는 가져올 수 없어요.
