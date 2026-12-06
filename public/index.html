@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700;900&display=swap">
 <title>노래로 배우는 일본어 회화</title>
 <style>
 :root{--bg:#fffaf2;--card:#fff;--ink:#2a2622;--mute:#7a736b;--line:#eadfce;--ac:#e0408a;--acx:#fff;--soft:#fff3d6;--ok:#2b8a3e;--bad:#c92a2a;--g1:#cfe8ff;--g2:#d4f3d9;--g3:#f6d5f0;--tb:#ffe3a3;--stage:#fff}
@@ -113,12 +114,54 @@ ol.steps{margin:6px 0;padding-left:20px}ol.steps li{margin:3px 0}
 #mm{font-size:19px;min-height:2em;margin:8px 0}
 #mn{font-size:13px;color:var(--mute)}
 footer{padding:10px 0 50px;font-size:12px;color:var(--mute)}
+/* ===== 말랑 파스텔 테마 (오리지널 캐릭터 '모찌') ===== */
+:root,:root{--bg:#fff8ef;--card:#fffdf9;--ink:#4a3b35;--mute:#8d7b70;--line:#4a3b35;--soft:#fff0c9;--ac:#ff8fb1;--acx:#4a3b35;--stage:#fffdf9;--tb:#ffe58f;--g1:#cdeaff;--g2:#d6f5d2;--g3:#f9d6ee;--ok:#3f9b5a;--bad:#e5575f;--rad:22px}
+@media (prefers-color-scheme:dark){:root{--bg:#fff8ef;--card:#fffdf9;--ink:#4a3b35;--mute:#8d7b70;--line:#4a3b35;--soft:#fff0c9;--ac:#ff8fb1;--acx:#4a3b35;--stage:#fffdf9;--tb:#ffe58f;--g1:#cdeaff;--g2:#d6f5d2;--g3:#f9d6ee}}
+body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans KR",system-ui,sans-serif;background-color:var(--bg);background-image:radial-gradient(#ffd9e6 2px,transparent 2.5px),radial-gradient(#d5ecff 2px,transparent 2.5px);background-size:46px 46px;background-position:0 0,23px 23px}
+.brand h1{font-size:26px;display:flex;align-items:center;gap:10px}
+.brand h1::after{content:"✿";color:var(--ac);font-size:20px}
+.mochi{width:54px;height:54px;flex:none;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-3deg)}}
+.card,.scope,.stage,.chip,.res li{border:2.5px solid var(--line)}
+.card,.scope,.stage{border-radius:var(--rad);box-shadow:0 5px 0 rgba(74,59,53,.9)}
+.card{padding:18px}
+.card h2::before{content:"● ";color:var(--ac);font-size:.7em;vertical-align:middle}
+.res li{border-width:0 0 2px;border-style:dashed;border-color:#d9c7b8;border-radius:0}
+.gh,.btn,nav button,.pp{border:2.5px solid var(--line);border-radius:99px;box-shadow:0 3px 0 var(--line);font-weight:700;transition:transform .08s,box-shadow .08s}
+.gh{background:#fff;color:var(--ink)}
+.btn{background:var(--ac);color:var(--ink)}
+.gh:active,.btn:active,nav button:active,.pp:active{transform:translateY(3px);box-shadow:0 0 0 var(--line)}
+nav button{background:#fff;padding:9px 18px}
+nav button[aria-selected=true]{background:#bfe3ff;color:var(--ink);border-color:var(--line)}
+.pp{background:#ffd966;color:var(--ink)}
+input[type=text],textarea,select{border:2.5px solid var(--line);border-radius:16px;background:#fff}
+input[type=text]:focus,textarea:focus{outline:3px solid #ffd1e0}
+.uc{border:2.5px solid var(--line);background:#fff;opacity:1;box-shadow:0 3px 0 var(--line);color:var(--ink)}
+.uc[aria-pressed=true]{background:var(--c);color:#fff;text-shadow:0 1px 0 rgba(74,59,53,.45);transform:translateY(1px)}
+.cover{border:3px solid var(--line);border-radius:26px;box-shadow:0 5px 0 var(--line)}
+.stage{background-image:linear-gradient(180deg,color-mix(in srgb,var(--c1,#ff8fb1) 16%,transparent),transparent 45%)}
+.ln.on{background:#fff;border:2.5px solid var(--line);border-radius:22px;box-shadow:0 4px 0 var(--line);padding:8px 12px}
+.ln.on::before{content:"♪";float:right;color:var(--ac);font-weight:800}
+.ln .jp{font-weight:800}
+.ln .nt{color:#d6578a}
+.chip{border-radius:16px;border-left-width:7px;background:#fff;box-shadow:0 3px 0 rgba(74,59,53,.85)}
+.chip.done{background:#e3f7dc}
+.tag{border-radius:99px;padding:0 8px;border:1.5px solid rgba(74,59,53,.5)}
+mark{border-radius:8px}
+.pc{border:2px solid var(--line);color:var(--ink);background:color-mix(in srgb,var(--c) 45%,#fff)}
+.pat{border:2.5px solid var(--line);border-radius:18px;background:#fff}
+.item{border-radius:16px}
+.tabs2 button{border:2.5px solid var(--line);border-radius:99px;background:#fff;box-shadow:0 3px 0 var(--line);font-weight:700}
+.tabs2 button[aria-selected=true]{background:#ffd9e6}
+#mc{border:3px solid var(--line);border-radius:28px;box-shadow:0 7px 0 var(--line)}
+.deco{position:fixed;pointer-events:none;font-size:22px;opacity:.7;animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(1.25) rotate(12deg);opacity:1}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="top">
- <div class="brand"><h1>🎵 노래로 배우는 일본어 회화</h1><span>고등학교 일본어 회화(길벗) 연동</span></div>
+ <div class="brand"><h1><svg class="mochi" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="17" ry="3.5" fill="#4a3b35" opacity=".15"/><path d="M32 8c-2 5-1 9 1 11" stroke="#4a3b35" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 12c5-6 12-4 12-4-1 6-6 8-12 4z" fill="#a8e6a3" stroke="#4a3b35" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 18c15 0 25 9 25 21 0 11-9 18-25 18S7 50 7 39c0-12 10-21 25-21z" fill="#fff" stroke="#4a3b35" stroke-width="2.8"/><circle cx="23" cy="38" r="2.6" fill="#4a3b35"/><circle cx="41" cy="38" r="2.6" fill="#4a3b35"/><ellipse cx="17" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><ellipse cx="47" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><path d="M28.5 43c1.5 2.6 5.5 2.6 7 0" stroke="#4a3b35" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>노래로 배우는 일본어 회화</h1><span>고등학교 일본어 회화(길벗) 연동</span></div>
  <div class="scope">
   <b>공부 범위</b>
   <div class="sc" id="sc"></div>
@@ -133,6 +176,7 @@ footer{padding:10px 0 50px;font-size:12px;color:var(--mute)}
 </nav>
 
 <main>
+<span class="deco" style="top:90px;right:4%">✿</span><span class="deco" style="top:46%;left:1.5%;animation-delay:1s">♪</span><span class="deco" style="bottom:12%;right:2.5%;animation-delay:2s">☆</span>
 <div id="codebox" class="card" hidden>
  <b>접속 코드가 필요해요</b>
  <div class="row"><input type="text" id="codein" placeholder="접속 코드"><button class="btn" id="codesave">저장</button></div>
