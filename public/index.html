@@ -191,6 +191,17 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #ytwrap{max-width:220px!important;padding-top:123px!important;margin-left:auto;margin-right:auto}
 .deco{position:fixed;pointer-events:none;font-size:22px;opacity:.7;animation:tw 4s ease-in-out infinite}
 @keyframes tw{50%{transform:scale(1.25) rotate(12deg);opacity:1}}
+
+/* 가나 연습 */
+.kseg{margin:6px 0}
+.kgrid{display:grid;gap:8px;margin-top:10px}
+.kgrid.c5{grid-template-columns:repeat(5,1fr)}.kgrid.c3{grid-template-columns:repeat(3,1fr)}
+.kcell{border:2.5px solid var(--line);border-radius:14px;background:#fff;padding:8px 2px;text-align:center;cursor:pointer;font:inherit;color:inherit}
+.kcell b{display:block;font-size:30px;line-height:1.2}
+.kcell span{display:block;font-size:12px;opacity:.75}
+.kcell.on{background:var(--ac)}
+.kcell.empty{border-style:dashed;opacity:.25;cursor:default}
+@media(max-width:480px){.kcell b{font-size:24px}}
 </style>
 </head>
 <body>
@@ -208,6 +219,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 <nav role="tablist">
  <button role="tab" aria-selected="true" data-tab="song">🎧 곡으로 공부</button>
  <button role="tab" aria-selected="false" data-tab="unit">📖 단원 공부</button>
+ <button role="tab" aria-selected="false" data-tab="kana">あ 가나 연습</button>
  <button role="tab" aria-selected="false" data-tab="book">📚 내 교과서</button>
 </nav>
 
@@ -315,12 +327,32 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  </section>
 </div>
 
+<!-- ===== 가나 연습 ===== -->
+<div id="p-kana" role="tabpanel" hidden>
+ <section class="card">
+  <h2>あ 히라가나·가타카나 표</h2>
+  <p class="note" style="margin-top:0">글자를 누르면 소리가 나요. 먼저 표로 익히고, 아래 퀴즈로 확인해 보세요.</p>
+  <div class="row kseg" id="kscript"><button class="gh" data-v="h" aria-pressed="true">히라가나 あ</button><button class="gh" data-v="k" aria-pressed="false">가타카나 ア</button></div>
+  <div class="row kseg" id="kgroup"><button class="gh" data-v="basic" aria-pressed="true">기본</button><button class="gh" data-v="dak" aria-pressed="false">탁음·반탁음</button><button class="gh" data-v="you" aria-pressed="false">요음</button></div>
+  <div id="kgrid" class="kgrid"></div>
+  <p id="kinfo" class="note" style="min-height:1.4em"></p>
+ </section>
+ <section class="card">
+  <h2>✏️ 가나 퀴즈</h2>
+  <p class="note" style="margin-top:0">위에서 고른 글자 종류와 범위로 10문제를 내요. 틀린 글자는 기억해 두었다가 「틀린 글자 복습」에서 다시 풀 수 있어요.</p>
+  <div class="row kseg" id="kmode"><button class="gh" data-v="read" aria-pressed="true">글자 → 읽기</button><button class="gh" data-v="hear" aria-pressed="false">소리 → 글자</button><button class="gh" data-v="conv" aria-pressed="false">히라 ↔ 가타</button></div>
+  <div class="row"><button class="btn" id="kstart">10문제 시작</button><button class="gh" id="kwrongbtn">틀린 글자 복습</button><span class="sm" id="kwcount"></span></div>
+  <div id="kq" class="card" style="margin-top:10px" hidden></div>
+ </section>
+</div>
+
 <!-- ===== 내 교과서 ===== -->
 <div id="p-book" role="tabpanel" hidden>
  <section class="card">
   <h2>📚 내 교과서 올리기</h2>
-  <p class="note" style="margin-top:0">교과서 PDF를 올리면 단원·단어·문장을 이 브라우저 안에서 분석해요. 파일은 서버로 보내지 않고, 분석 결과만 이 기기에 저장돼요. 글자가 들어 있는 PDF(스캔 이미지가 아닌 것)에서 가장 잘 돼요.</p>
-  <div class="row"><input type="file" id="bfile" accept="application/pdf,.pdf"><button class="btn" id="bgo" disabled>분석 시작</button></div>
+  <p class="note" style="margin-top:0">교과서 PDF나 사진을 올리면 단원·단어·문장을 이 브라우저 안에서 분석해요. 파일은 서버로 보내지 않고, 분석 결과만 이 기기에 저장돼요. 글자가 들어 있는 PDF에서 가장 정확해요.</p>
+  <div class="row"><input type="file" id="bfile" accept="application/pdf,.pdf,image/*" multiple><button class="btn" id="bgo" disabled>분석 시작</button><button class="gh" id="bcancel" hidden>중단</button></div>
+  <p class="sm" style="margin:2px 0 0">PDF 또는 사진(jpg·png, 여러 장 가능 — 파일 이름 순서대로 쪽이 돼요). 글자가 없는 스캔 PDF·사진은 글자 인식(OCR)으로 읽어요. 처음에는 인식 데이터(몇 MB)를 내려받고, 일본어·한국어를 따로 읽어서 한 장에 수십 초 걸릴 수 있어요.</p>
   <div id="bstat" class="note"></div>
   <div id="bunits" hidden>
    <h3 style="margin:14px 0 4px;font-size:15px">① 단원 나누기 <span class="sm">(시작 쪽을 고치고 「다시 분석」)</span></h3>
@@ -388,7 +420,8 @@ $("voicetest").onclick=()=>speak("はじめまして。よろしくお願いし�
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(n){
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===n));
- ["song","unit","book"].forEach(t=>$("p-"+t).hidden=t!==n);
+ ["song","unit","kana","book"].forEach(t=>$("p-"+t).hidden=t!==n);
+ if(n==="kana")renderKana();
  if(n==="book")renderBookNow();
 }
 
@@ -1367,6 +1400,88 @@ $("ufilter").onchange=renderUnit;
 $("ucards").onclick=()=>{const ids=unitIds();if(ids.length)openCards(ids,0)};
 $("uquiz").onclick=()=>{const pool=VOCAB.map((v,i)=>i).filter(i=>VOCAB[i].u===CU&&VOCAB[i].m.length<22);renderQuiz($("uquizbox"),meaningQuiz(pool,pool),`${CU}과 어휘 퀴즈`)};
 
+
+/* ---------- 히라가나·가타카나 연습 ---------- */
+const KANA={
+ basic:{cols:5,rows:[
+  "あ:a:아,い:i:이,う:u:우,え:e:에,お:o:오","か:ka:카,き:ki:키,く:ku:쿠,け:ke:케,こ:ko:코","さ:sa:사,し:shi:시,す:su:스,せ:se:세,そ:so:소",
+  "た:ta:타,ち:chi:치,つ:tsu:츠,て:te:테,と:to:토","な:na:나,に:ni:니,ぬ:nu:누,ね:ne:네,の:no:노","は:ha:하,ひ:hi:히,ふ:fu:후,へ:he:헤,ほ:ho:호",
+  "ま:ma:마,み:mi:미,む:mu:무,め:me:메,も:mo:모","や:ya:야,,ゆ:yu:유,,よ:yo:요","ら:ra:라,り:ri:리,る:ru:루,れ:re:레,ろ:ro:로","わ:wa:와,を:wo:오,,,ん:n:응"]},
+ dak:{cols:5,rows:[
+  "が:ga:가,ぎ:gi:기,ぐ:gu:구,げ:ge:게,ご:go:고","ざ:za:자,じ:ji:지,ず:zu:즈,ぜ:ze:제,ぞ:zo:조","だ:da:다,,,で:de:데,ど:do:도",
+  "ば:ba:바,び:bi:비,ぶ:bu:부,べ:be:베,ぼ:bo:보","ぱ:pa:파,ぴ:pi:피,ぷ:pu:푸,ぺ:pe:페,ぽ:po:포"]},
+ you:{cols:3,rows:[
+  "きゃ:kya:캬,きゅ:kyu:큐,きょ:kyo:쿄","しゃ:sha:샤,しゅ:shu:슈,しょ:sho:쇼","ちゃ:cha:챠,ちゅ:chu:츄,ちょ:cho:쵸","にゃ:nya:냐,にゅ:nyu:뉴,にょ:nyo:뇨",
+  "ひゃ:hya:햐,ひゅ:hyu:휴,ひょ:hyo:효","みゃ:mya:먀,みゅ:myu:뮤,みょ:myo:묘","りゃ:rya:랴,りゅ:ryu:류,りょ:ryo:료",
+  "ぎゃ:gya:갸,ぎゅ:gyu:규,ぎょ:gyo:교","じゃ:ja:자,じゅ:ju:주,じょ:jo:조","びゃ:bya:뱌,びゅ:byu:뷰,びょ:byo:뵤","ぴゃ:pya:퍄,ぴゅ:pyu:퓨,ぴょ:pyo:표"]}
+};
+const KCONF={シ:"ツ",ツ:"シ",ソ:"ン",ン:"ソ",ヌ:"ス",ス:"ヌ",ク:"ケ",ケ:"ク",ウ:"ワ",ワ:"ウ",コ:"ユ",ユ:"コ",フ:"ワ",ナ:"メ",メ:"ナ",ノ:"メ"};
+const K={script:"h",group:"basic",mode:"read"};
+function toKata(h){return[...h].map(c=>{const n=c.charCodeAt(0);return n>=0x3041&&n<=0x3096?String.fromCharCode(n+0x60):c}).join("")}
+function kChar(h,sc){return sc==="k"?toKata(h):h}
+function kItems(group){const g=KANA[group],out=[];g.rows.forEach(r=>r.split(",").forEach(c=>{if(!c){out.push(null);return}const[h,ro,ko]=c.split(":");out.push({h,ro,ko})}));return out}
+function kPool(){return kItems(K.group).filter(Boolean)}
+function renderKana(){
+ const g=KANA[K.group],box=$("kgrid");box.className="kgrid c"+g.cols;box.innerHTML="";
+ const all=kItems(K.group);
+ all.forEach(it=>{
+  const b=document.createElement("button");
+  if(!it){b.className="kcell empty";b.disabled=true;b.innerHTML="<b>&nbsp;</b><span>&nbsp;</span>"}
+  else{b.className="kcell";const ch=kChar(it.h,K.script);b.innerHTML=`<b>${ch}</b><span>${it.ko} · ${it.ro}</span>`;
+   b.onclick=()=>{box.querySelectorAll(".kcell.on").forEach(x=>x.classList.remove("on"));b.classList.add("on");speak(ch);
+    $("kinfo").textContent=`${ch}  =  ${it.ko} (${it.ro})  ·  ${K.script==="h"?"가타카나":"히라가나"}: ${kChar(it.h,K.script==="h"?"k":"h")}`}}
+  box.appendChild(b);
+ });
+ document.querySelectorAll("#kscript button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===K.script));
+ document.querySelectorAll("#kgroup button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===K.group));
+ document.querySelectorAll("#kmode button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===K.mode));
+ kWrongCount();
+}
+document.querySelectorAll("#kscript button").forEach(b=>b.onclick=()=>{K.script=b.dataset.v;renderKana()});
+document.querySelectorAll("#kgroup button").forEach(b=>b.onclick=()=>{K.group=b.dataset.v;renderKana()});
+document.querySelectorAll("#kmode button").forEach(b=>b.onclick=()=>{K.mode=b.dataset.v;renderKana()});
+function kWrongGet(){try{return JSON.parse(localStorage.getItem("ut_kwrong")||"[]")}catch(e){return[]}}
+function kWrongSet(a){try{localStorage.setItem("ut_kwrong",JSON.stringify(a))}catch(e){}kWrongCount()}
+function kWrongCount(){const n=kWrongGet().length;$("kwcount").textContent=n?`복습할 글자 ${n}개`:"";$("kwrongbtn").disabled=!n}
+function kShuffle(a){return[...a].sort(()=>Math.random()-.5)}
+function kQuestions(items,mode,sc){
+ // items: [{h,ro,ko,sc?}]  — 한 문제 = 한 글자
+ return kShuffle(items).slice(0,10).map(it=>{
+  const s=it.sc||sc,ch=kChar(it.h,s),key=s+":"+it.h;
+  if(mode==="read"){
+   const pool=[...new Set(kPool().filter(x=>x.ko!==it.ko).map(x=>x.ko))];
+   const ch4=kShuffle([...kShuffle(pool).slice(0,3),it.ko]);
+   return{key,q:ch,ko:"읽는 소리를 고르세요",choices:ch4,answer:ch4.indexOf(it.ko),why:`${ch} = ${it.ko} (${it.ro})`};
+  }
+  if(mode==="hear"){
+   const pool=[...new Set(kPool().filter(x=>x.ko!==it.ko&&x.h!=="を").map(x=>kChar(x.h,s)))];
+   const ch4=kShuffle([...kShuffle(pool).slice(0,3),ch]);
+   return{key,q:"소리를 듣고 글자를 고르세요",ko:"🔊 듣기를 누르세요",say:ch,choices:ch4,answer:ch4.indexOf(ch),why:`${ch} = ${it.ko} (${it.ro})`};
+  }
+  // conv: 히라가나 ↔ 가타카나
+  const from=s==="h"?"h":"k",to=from==="h"?"k":"h",ans=kChar(it.h,to);
+  const conf=to==="k"&&KCONF[ans]?[KCONF[ans]]:[];
+  const pool=kShuffle([...new Set(kPool().filter(x=>x.h!==it.h).map(x=>kChar(x.h,to)))]).filter(x=>!conf.includes(x));
+  const ch4=kShuffle([...conf,...pool].slice(0,3).concat(ans));
+  return{key:from+":"+it.h,q:`${kChar(it.h,from)} 의 ${to==="k"?"가타카나":"히라가나"}는?`,ko:"같은 소리의 글자를 고르세요",choices:ch4,answer:ch4.indexOf(ans),why:`${kChar(it.h,"h")} = ${kChar(it.h,"k")} (${it.ko})`};
+ });
+}
+function kRun(items,sc,title){
+ const qs=kQuestions(items,K.mode,sc);
+ renderQuiz($("kq"),qs,title,(q,ok)=>{
+  const w=kWrongGet(),i=w.indexOf(q.key);
+  if(ok){if(i>=0)w.splice(i,1)}else if(i<0)w.push(q.key);
+  kWrongSet(w);
+ });
+ $("kq").scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("kstart").onclick=()=>kRun(kPool(),K.script,`${K.script==="h"?"히라가나":"가타카나"} 퀴즈`);
+$("kwrongbtn").onclick=()=>{
+ const all=[].concat(...["basic","dak","you"].map(g=>kItems(g).filter(Boolean)));
+ const items=kWrongGet().map(k=>{const[sc,h]=k.split(":"),it=all.find(x=>x.h===h);return it?{...it,sc}:null}).filter(Boolean);
+ if(!items.length)return;kRun(items,K.script,"틀린 글자 복습");
+};
+
 /* ---------- 튜터 ---------- */
 
 /* ---------- 내 교과서 (PDF 올리기 · 브라우저 안에서 분석) ---------- */
@@ -1402,6 +1517,88 @@ async function extractPages(file,onProg){
   if(onProg&&i%5===0)onProg(i,doc.numPages);
  }
  return pages;
+}
+
+/* ---- 사진·스캔 PDF 글자 인식 (Tesseract.js, 브라우저 안에서) ---- */
+let BCANCEL=false;
+function loadTess(){
+ if(window.Tesseract)return Promise.resolve();
+ return new Promise((res,rej)=>{
+  const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+  sc.onload=()=>res();sc.onerror=()=>rej(new Error("글자 인식 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요."));
+  document.head.appendChild(sc);
+ });
+}
+function ocrLines(data){
+ const ls=(data.lines||[]).map(l=>({t:(l.text||"").replace(/\s+/g," ").trim(),h:l.bbox?l.bbox.y1-l.bbox.y0:0})).filter(l=>l.t);
+ if(!ls.length)return(data.text||"").split(/\n/).map(x=>x.replace(/\s+/g," ").trim()).filter(Boolean);
+ const hs=ls.map(l=>l.h).sort((a,b)=>a-b),med=hs[Math.floor(hs.length/2)]||0;
+ return ls.filter(l=>!(med&&l.h<med*0.55&&/^[ぁ-んァ-ヶー\s]{1,8}$/.test(l.t))).map(l=>l.t);
+}
+function ocrMerge(dj,dk){
+ const hang=/[가-힣]/;
+ const ov=(a,b)=>{const x=Math.max(0,Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0)),y=Math.max(0,Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0));const ar=Math.min((a.x1-a.x0)*(a.y1-a.y0),(b.x1-b.x0)*(b.y1-b.y0));return ar?x*y/ar:0};
+ const jc=(dj.words||[]).filter(w=>w.confidence>=45&&(w.text||"").trim()&&!hang.test(w.text)).map(w=>({t:w.text.trim(),b:w.bbox,c:w.confidence}));
+ const ko=(dk.words||[]).filter(w=>/^[가-힣]+[.,!?]?$/.test((w.text||"").trim())).map(w=>({t:w.text.trim(),b:w.bbox,c:w.confidence})).filter(k=>{
+  const n=k.t.replace(/[^가-힣]/g,"").length,O=jc.filter(j=>ov(j.b,k.b)>0.3);
+  return(n>=2&&k.c>=70)||(n===1&&k.c>=85&&O.every(j=>j.c<60));
+ });
+ const ja=jc.filter(w=>!ko.some(k=>ov(w.b,k.b)>0.3));
+ const all=ja.concat(ko);
+ if(!all.length)return ocrLines(dj);
+ const hs=all.map(w=>w.b.y1-w.b.y0).sort((a,b)=>a-b),med=hs[Math.floor(hs.length/2)]||1;
+ const keep=all.filter(w=>!((w.b.y1-w.b.y0)<med*0.55&&/^[ぁ-んァ-ヶー]+$/.test(w.t)));
+ keep.sort((a,b)=>(a.b.y0+a.b.y1)-(b.b.y0+b.b.y1));
+ const lines=[];
+ keep.forEach(w=>{const cy=(w.b.y0+w.b.y1)/2,L=lines.find(l=>Math.abs(l.cy-cy)<med*0.6);if(L){L.w.push(w);L.cy=(L.cy*(L.w.length-1)+cy)/L.w.length}else lines.push({cy,w:[w]})});
+ return lines.sort((a,b)=>a.cy-b.cy).map(l=>l.w.sort((a,b)=>a.b.x0-b.b.x0).map(w=>w.t).join(" ").replace(/\s+/g," ").trim()).filter(Boolean);
+}
+async function ocrRun(n,getCanvas,onProg){
+ await loadTess();
+ BCANCEL=false;
+ let fail;const bad=new Promise((_,rj)=>{fail=rj});
+ const mk=lang=>Tesseract.createWorker(lang,1,{logger:m=>{if(m&&/loading/i.test(m.status||""))$("bstat").textContent="글자 인식 데이터를 내려받는 중… (처음 한 번만, 몇 MB)"},errorHandler:()=>fail(new Error("글자 인식 데이터를 내려받지 못했어요. 인터넷 연결을 확인하고 다시 해 보세요."))});
+ const timer=new Promise((_,rj)=>setTimeout(()=>rj(new Error("글자 인식 준비가 너무 오래 걸려요. 인터넷 연결을 확인하고 다시 해 보세요.")),180000));
+ // 일본어·한국어를 한 번에 읽으면 한글이 한자로 잘못 읽혀서, 따로 읽은 뒤 합쳐요
+ const [wj,wk]=await Promise.race([Promise.all([mk("jpn"),mk("kor")]),bad,timer]);
+ const pages=[];
+ try{
+  for(let i=0;i<n;i++){
+   if(BCANCEL)break;
+   onProg(i+1,n);
+   const cv=await getCanvas(i);
+   const a=await wj.recognize(cv),b=await wk.recognize(cv);
+   pages.push(ocrMerge(a.data,b.data));
+  }
+ }finally{try{await wj.terminate();await wk.terminate()}catch(e){}}
+ return pages;
+}
+function imgToCanvas(file){
+ return new Promise((res,rej)=>{
+  const u=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{
+   const k=Math.min(1,2200/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement("canvas");
+   c.width=Math.max(1,Math.round(im.naturalWidth*k));c.height=Math.max(1,Math.round(im.naturalHeight*k));
+   const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);
+   try{g.filter="grayscale(1) contrast(1.2)"}catch(e){}
+   g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c);
+  };
+  im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("사진을 읽지 못했어요: "+file.name))};
+  im.src=u;
+ });
+}
+function ocrImages(files,onProg){
+ const fs=[...files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+ return ocrRun(fs.length,i=>imgToCanvas(fs[i]),onProg);
+}
+async function ocrPdf(file,onProg){
+ await loadPdfJs();
+ const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+ return ocrRun(doc.numPages,async i=>{
+  const pg=await doc.getPage(i+1),v0=pg.getViewport({scale:1}),v=pg.getViewport({scale:Math.min(3,1800/v0.width)});
+  const c=document.createElement("canvas");c.width=Math.round(v.width);c.height=Math.round(v.height);
+  await pg.render({canvasContext:c.getContext("2d"),viewport:v}).promise;return c;
+ },onProg);
 }
 function detectUnits(pages){
  const found=new Map();
@@ -1460,7 +1657,7 @@ function runBook(){
   ed.appendChild(d);
  });
  $("bres").hidden=false;$("bstat").textContent=`분석 완료: 단어 ${nw}개, 문장 ${ns}개. 틀린 줄은 고치거나 지워도 돼요.`;
- if(!$("bname").value)$("bname").value=($("bfile").files[0]?$("bfile").files[0].name.replace(/\.pdf$/i,""):"내 교재");
+ if(!$("bname").value)$("bname").value=($("bfile").files[0]?$("bfile").files[0].name.replace(/\.[a-z0-9]+$/i,""):"내 교재");
 }
 function bRow(u){
  const d=document.createElement("div");d.className="row brow";d.style.margin="4px 0";
@@ -1468,21 +1665,35 @@ function bRow(u){
  d.querySelector(".bx").onclick=()=>d.remove();$("burows").appendChild(d);
 }
 $("bfile").onchange=()=>{$("bgo").disabled=!$("bfile").files.length};
+$("bcancel").onclick=()=>{BCANCEL=true;$("bstat").textContent="중단하는 중… 지금까지 읽은 쪽으로 이어가요."};
 $("bgo").onclick=async()=>{
- const f=$("bfile").files[0];if(!f)return;
- $("bgo").disabled=true;$("bres").hidden=true;$("bunits").hidden=true;
+ const fs=[...$("bfile").files];if(!fs.length)return;
+ $("bgo").disabled=true;$("bres").hidden=true;$("bunits").hidden=true;$("bcancel").hidden=true;
+ const prog=(i,n)=>{$("bstat").textContent=`글자 인식 중… ${i}/${n}쪽`};
  try{
-  $("bstat").textContent="PDF 읽는 중…";
-  BPAGES=await extractPages(f,(i,n)=>$("bstat").textContent=`PDF 읽는 중… ${i}/${n}쪽`);
-  const txt=BPAGES.reduce((a,p)=>a+p.join("").length,0);
-  if(txt<200){$("bstat").textContent="글자를 거의 찾지 못했어요. 스캔한 이미지 PDF는 지원하지 않아요.";return}
+  const pdf=fs.find(f=>f.type==="application/pdf"||/\.pdf$/i.test(f.name));
+  if(pdf){
+   $("bstat").textContent="PDF 읽는 중…";
+   BPAGES=await extractPages(pdf,(i,n)=>$("bstat").textContent=`PDF 읽는 중… ${i}/${n}쪽`);
+   const txt=BPAGES.reduce((a,p)=>a+p.join("").length,0);
+   if(txt<200){
+    $("bstat").textContent="글자가 거의 없는 스캔 PDF예요. 글자 인식(OCR)으로 읽어요…";$("bcancel").hidden=false;
+    BPAGES=await ocrPdf(pdf,prog);
+   }
+  }else{
+   const imgs=fs.filter(f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|heic|heif|gif|bmp)$/i.test(f.name));
+   if(!imgs.length){$("bstat").textContent="PDF나 사진(jpg·png) 파일을 골라 주세요.";return}
+   $("bcancel").hidden=false;BPAGES=await ocrImages(imgs,prog);
+  }
+  const txt2=BPAGES.reduce((a,p)=>a+p.join("").length,0);
+  if(txt2<30){$("bstat").textContent="글자를 거의 찾지 못했어요. 사진을 더 밝고 똑바르게 찍어서 다시 올려 보세요.";return}
   BDET=detectUnits(BPAGES);
   if(!BDET.length)BDET=[{n:1,t:"전체",start:1}];
   $("burows").innerHTML="";BDET.forEach(bRow);$("bunits").hidden=false;
   $("bstat").textContent=`${BPAGES.length}쪽을 읽었어요. 단원 ${BDET.length}개를 찾았어요.`;
   runBook();
  }catch(e){$("bstat").textContent="분석 실패: "+e.message}
- finally{$("bgo").disabled=false}
+ finally{$("bgo").disabled=false;$("bcancel").hidden=true}
 };
 $("badd").onclick=()=>{const n=document.querySelectorAll("#burows .brow").length+1;bRow({n,t:"",start:1})};
 $("brun").onclick=()=>{if(BPAGES)runBook()};
