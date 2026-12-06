@@ -316,6 +316,31 @@ body::before{opacity:.5}
 @media (max-width:760px){.scope{padding:14px 16px}.scope #scinfo{flex-basis:100%}}
 input[type=file]{color:var(--mute);font:inherit;font-size:14px;max-width:100%}
 input[type=file]::file-selector-button{border:0;border-radius:980px;background:var(--soft);color:var(--ink);font:inherit;font-weight:600;font-size:14px;padding:8px 16px;margin-right:10px;cursor:pointer}
+
+/* 앨범 커버 배경 효과: 색 덩어리(그라데이션) + 흐린 커버 + 비네팅 + 필름 그레인 */
+@property --p1{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+@property --p2{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+@property --p3{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+@property --p4{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
+body::before{display:none}
+#bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.4s ease,--p1 1.6s ease,--p2 1.6s ease,--p3 1.6s ease,--p4 1.6s ease}
+body.fx #bgfx{opacity:1}
+#bgfx i{position:absolute;width:95vmax;height:95vmax;border-radius:50%;will-change:transform}
+#bgfx .b1{left:-38vmax;top:-42vmax;background:radial-gradient(circle,var(--p1) 0%,transparent 62%);animation:fl1 28s ease-in-out infinite alternate}
+#bgfx .b2{right:-45vmax;top:-8vmax;background:radial-gradient(circle,var(--p2) 0%,transparent 62%);animation:fl2 34s ease-in-out infinite alternate}
+#bgfx .b3{left:-30vmax;bottom:-55vmax;background:radial-gradient(circle,var(--p3) 0%,transparent 62%);animation:fl3 31s ease-in-out infinite alternate}
+#bgfx .b4{right:-35vmax;bottom:-50vmax;background:radial-gradient(circle,var(--p4) 0%,transparent 62%);animation:fl4 37s ease-in-out infinite alternate}
+@keyframes fl1{to{transform:translate(14vmax,10vmax) scale(1.18)}}
+@keyframes fl2{to{transform:translate(-16vmax,14vmax) scale(.9)}}
+@keyframes fl3{to{transform:translate(18vmax,-12vmax) scale(1.12)}}
+@keyframes fl4{to{transform:translate(-12vmax,-16vmax) scale(1.2)}}
+#bgart{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(64px) saturate(1.6);opacity:0;transform:scale(1.25);transition:opacity 1.6s ease,background-image 0s}
+body.fx #bgart{opacity:.3}
+body.fx:not(.mood) #bgart{opacity:.22}
+#bgvig{position:absolute;inset:0;background:radial-gradient(120% 95% at 50% 35%,transparent 45%,rgba(0,0,0,.5));opacity:0;transition:opacity 1.4s}
+body.mood #bgvig{opacity:1}
+#bggrain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+body.fx .card,body.fx .scope,body.fx .stage{-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5)}
 /* 곡 분위기 어두운 모드 */
 body,.card,.stage,.chip,.res li,.kcell,input[type=text],textarea,select,nav button,.gh{transition:background-color .9s ease,border-color .9s ease,color .6s ease}
 body.mood{background-image:none}
@@ -334,6 +359,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
 </style>
 </head>
 <body>
+<div id="bgfx" aria-hidden="true"><div id="bgart"></div><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><div id="bgvig"></div><div id="bggrain"></div></div>
 <div class="wrap">
 <div class="top">
  <div class="brand"><h1><svg class="mochi" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="17" ry="3.5" fill="#4a3b35" opacity=".15"/><path d="M32 8c-2 5-1 9 1 11" stroke="#4a3b35" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 12c5-6 12-4 12-4-1 6-6 8-12 4z" fill="#a8e6a3" stroke="#4a3b35" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 18c15 0 25 9 25 21 0 11-9 18-25 18S7 50 7 39c0-12 10-21 25-21z" fill="#fff" stroke="#4a3b35" stroke-width="2.8"/><circle cx="23" cy="38" r="2.6" fill="#4a3b35"/><circle cx="41" cy="38" r="2.6" fill="#4a3b35"/><ellipse cx="17" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><ellipse cx="47" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><path d="M28.5 43c1.5 2.6 5.5 2.6 7 0" stroke="#4a3b35" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>노래로 배우는 일본어 회화</h1><span>고등학교 일본어 회화(길벗) 연동</span></div>
@@ -1200,48 +1226,72 @@ $("yturl").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)$("
 /* ---------- 앨범 커버 색으로 분위기 바꾸기 ---------- */
 let THEME=null;
 let TH=null,MOOD=localStorage.getItem("ut_mood")!=="0",SONGON=false;
-const MV=["--bg","--card","--ink","--mute","--line","--soft","--ac","--acx","--stage","--shd","--tb","--g1","--g2","--g3","--t1","--t2"];
+const MV=["--bg","--card","--ink","--mute","--line","--soft","--ac","--acx","--stage","--shd","--tb","--g1","--g2","--g3","--t1","--t2","--p1","--p2","--p3","--p4"];
+function palVars(dark){
+ const P=TH||[],out={};
+ for(let i=0;i<4;i++){
+  const c=P[i]||(P.length?{h:(P[i%P.length].h+30*i)%360,s:P[i%P.length].s,l:P[i%P.length].l}:{h:255,s:.5,l:.5});
+  const sat=Math.round(Math.min(95,Math.max(dark?42:55,c.s*100)));
+  const L=dark?[36,31,42,27][i]:[80,84,76,86][i];
+  out["--p"+(i+1)]=`hsl(${Math.round(c.h)} ${sat}% ${L}%)`;
+ }
+ return out;
+}
 function syncMood(){
- const on=MOOD&&SONGON;
- document.body.classList.toggle("mood",on);
+ const on=MOOD&&SONGON,fx=on||(SONGON&&!!TH);
+ document.body.classList.toggle("mood",on);document.body.classList.toggle("fx",fx);
  const r=document.documentElement.style;
+ // 가장 선명한 색을 강조색으로
+ let H=TH?TH[0].h:255,H2=TH&&TH[1]?TH[1].h:300,AC=H;
+ if(TH){const sc=[...TH].sort((p,q)=>(q.s*(1-Math.abs(2*q.l-1)))-(p.s*(1-Math.abs(2*p.l-1))))[0];AC=sc.h}
  if(on){
-  const h=TH?TH[0].h:255,h2=TH?TH[1].h:300;
-  const v={"--bg":`hsl(${h} 38% 8%)`,"--card":`hsl(${h} 26% 13%)`,"--stage":`hsl(${h} 28% 11%)`,"--ink":"#f6efe9","--mute":`hsl(${h} 14% 70%)`,"--line":`hsla(${h},30%,70%,.18)`,"--soft":`hsl(${h} 30% 20%)`,"--ac":`hsl(${h} 80% 72%)`,"--acx":`hsl(${h} 50% 10%)`,"--shd":"rgba(0,0,0,.55)","--tb":"hsl(45 50% 30%)","--g1":"hsl(210 45% 30%)","--g2":"hsl(135 35% 26%)","--g3":"hsl(310 35% 31%)","--t1":`hsl(${h} 62% 27%)`,"--t2":`hsl(${h2} 55% 21%)`};
+  const h=H;
+  const v=Object.assign({"--bg":`hsl(${h} 40% 5%)`,"--card":`hsl(${h} 26% 12% / .72)`,"--stage":`hsl(${h} 28% 10% / .6)`,"--ink":"#f6efe9","--mute":`hsl(${h} 14% 72%)`,"--line":`hsla(${h},30%,75%,.16)`,"--soft":`hsl(${h} 30% 22% / .7)`,"--ac":`hsl(${AC} 85% 72%)`,"--acx":`hsl(${AC} 50% 10%)`,"--shd":"rgba(0,0,0,.4)","--tb":"hsl(45 50% 30%)","--g1":"hsl(210 45% 30%)","--g2":"hsl(135 35% 26%)","--g3":"hsl(310 35% 31%)"},palVars(true));
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
   MV.forEach(k=>r.removeProperty(k));
-  if(SONGON&&TH){
-   // 밝은 모드에서도 곡의 색을 입혀요
-   const h=TH[0].h,h2=TH[1].h;
-   const v={"--bg":`hsl(${h} 70% 95%)`,"--card":`hsl(${h} 60% 98%)`,"--stage":`hsl(${h} 60% 98%)`,"--soft":`hsl(${h} 70% 90%)`,"--line":`hsla(${h},25%,30%,.16)`,"--ink":`hsl(${h} 25% 17%)`,"--mute":`hsl(${h} 15% 40%)`,"--ac":`hsl(${h} 85% 72%)`,"--acx":`hsl(${h} 30% 15%)`,"--shd":`hsl(${h} 28% 26% / .9)`,"--t1":`hsl(${h} 75% 80%)`,"--t2":`hsl(${h2} 70% 82%)`};
+  if(fx){
+   const h=H;
+   const v=Object.assign({"--bg":`hsl(${h} 60% 95%)`,"--card":`hsl(${h} 60% 99% / .78)`,"--stage":`hsl(${h} 60% 99% / .7)`,"--soft":`hsl(${h} 60% 92% / .8)`,"--line":`hsla(${h},25%,30%,.14)`,"--ink":`hsl(${h} 25% 14%)`,"--mute":`hsl(${h} 15% 38%)`,"--ac":`hsl(${AC} 80% 46%)`,"--acx":"#fff","--shd":`hsl(${h} 30% 30% / .12)`},palVars(false));
    Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
-  }else if(TH){const pas=o=>`hsl(${o.h} ${Math.round(45+o.s*35)}% 86%)`;r.setProperty("--t1",pas(TH[0]));r.setProperty("--t2",pas(TH[1]))}
+  }
  }
  const mt=$("moodtog");if(mt){mt.setAttribute("aria-pressed",MOOD);mt.textContent=MOOD?"🌙 어둡게 ON":"🌙 어둡게 OFF"}
 }
-function resetTheme(){THEME=null;TH=null;syncMood()}
+function resetTheme(){THEME=null;TH=null;try{$("bgart").style.backgroundImage=""}catch(e){}syncMood()}
 function themeFromArt(url){
  return new Promise(res=>{
   const im=new Image();im.crossOrigin="anonymous";
   im.onerror=()=>res(null);
   im.onload=()=>{try{
-   const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");x.drawImage(im,0,0,24,24);
-   const d=x.getImageData(0,0,24,24).data,bk={};
+   const N=40,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");x.drawImage(im,0,0,N,N);
+   const d=x.getImageData(0,0,N,N).data,bins={};let sr=0,sg=0,sb=0,cnt=0;
    for(let i=0;i<d.length;i+=4){
+    if(d[i+3]<200)continue;
     const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,df=mx-mn;
-    if(df<0.12||l<0.12||l>0.93)continue;
+    sr+=r;sg+=g;sb+=b;cnt++;
+    const s=df?df/(1-Math.abs(2*l-1)+1e-6):0;
+    if(s<0.2||l<0.1||l>0.93)continue;
     let h=df?(mx===r?((g-b)/df)%6:mx===g?(b-r)/df+2:(r-g)/df+4)*60:0;if(h<0)h+=360;
-    const k=Math.floor(h/30),w=df*(1-Math.abs(2*l-1));
-    (bk[k]=bk[k]||{w:0,h:0,s:0});bk[k].w+=w;bk[k].h+=h*w;bk[k].s+=df/(1-Math.abs(2*l-1)+1e-6)*w;
+    const band=l<0.35?0:l<0.65?1:2,k=Math.floor(h/18)*3+band,w=(0.4+s)*(0.6+Math.min(l,1-l));
+    const o=bins[k]||(bins[k]={w:0,x:0,y:0,s:0,l:0});
+    o.w+=w;o.x+=Math.cos(h*Math.PI/180)*w;o.y+=Math.sin(h*Math.PI/180)*w;o.s+=s*w;o.l+=l*w;
    }
-   const a=Object.values(bk).sort((p,q)=>q.w-p.w);
-   if(!a.length)return res(null);
-   const col=o=>({h:Math.round(o.h/o.w),s:Math.min(1,o.s/o.w)});
-   const A=col(a[0]),B=a[1]?col(a[1]):{h:(A.h+40)%360,s:A.s};
-   res([A,B]);
+   const all=Object.values(bins).map(o=>({h:((Math.atan2(o.y,o.x)*180/Math.PI)+360)%360,s:Math.min(1,o.s/o.w),l:o.l/o.w,w:o.w})).sort((p,q)=>q.w-p.w);
+   const pal=[],hd=(a,b)=>{const t=Math.abs(a-b)%360;return Math.min(t,360-t)};
+   for(const c2 of all){
+    if(pal.every(p=>hd(p.h,c2.h)>=32||Math.abs(p.l-c2.l)>=0.28)){pal.push(c2);if(pal.length===4)break}
+   }
+   const total=all.reduce((a,o)=>a+o.w,0);
+   if(!pal.length||total<2){ // 흑백·무채색 커버: 평균 밝기에서 차분한 색을 만들어요
+    const al=cnt?((sr+sg+sb)/3/cnt):0.5;
+    return res([{h:225,s:.1,l:al},{h:30,s:.08,l:Math.max(.2,al*.8)}]);
+   }
+   while(pal.length<2)pal.push({h:(pal[0].h+40)%360,s:pal[0].s*.85,l:pal[0].l});
+   res(pal);
   }catch(e){res(null)}};
   im.src=url;
+  try{$("bgart").style.backgroundImage=`url("${url}")`}catch(e){}
  });
 }
 function applyTheme(t){
