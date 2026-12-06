@@ -160,6 +160,23 @@ mark{border-radius:8px}
 @property --t1{syntax:"<color>";inherits:true;initial-value:#ffd9e6}
 @property --t2{syntax:"<color>";inherits:true;initial-value:#cdeaff}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 12% 8%,var(--t1),transparent 48%),radial-gradient(circle at 90% 35%,var(--t2),transparent 50%),radial-gradient(circle at 40% 100%,var(--t1),transparent 45%);opacity:.75;transition:--t1 1.2s ease,--t2 1.2s ease}
+.dlg{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.bub{position:relative;max-width:88%;padding-right:30px!important;border:2.5px solid var(--line);border-radius:20px;padding:8px 14px 8px 12px;background:#fff;box-shadow:0 3px 0 var(--line)}
+.bub.L{align-self:flex-start;border-top-left-radius:6px;background:color-mix(in srgb,var(--c,#ff8fb1) 22%,#fff)}
+.bub.R{align-self:flex-end;border-top-right-radius:6px}
+.bub .sp{font-size:11px;color:var(--mute);font-weight:700}
+.bub .ja{font-size:17px;font-weight:800;line-height:1.5}
+.bub .ko{font-size:13px;color:var(--mute)}
+.hideko2 .bub .ko{display:none}
+.bub .say{position:absolute;right:8px;top:6px;cursor:pointer;font-size:13px}
+.bub.mask .ja,.bub.mask .ko{filter:blur(7px);cursor:pointer;user-select:none}
+.kk{border:2px dashed #d9c7b8;border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.kt{font-size:14px;font-weight:700}
+.say2{cursor:pointer;color:#d6578a;font-size:13px;font-weight:700;align-self:flex-start;margin-top:4px;display:inline-block}
+.vt{overflow:auto;margin-top:8px}
+.vt table{border-collapse:collapse;width:100%;font-size:14px}
+.vt th,.vt td{border:2px solid #e3d3c3;padding:5px 8px;text-align:left;white-space:nowrap}
+.vt th{background:#fff0c9}
 .deco{position:fixed;pointer-events:none;font-size:22px;opacity:.7;animation:tw 4s ease-in-out infinite}
 @keyframes tw{50%{transform:scale(1.25) rotate(12deg);opacity:1}}
 </style>
@@ -235,6 +252,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
    <div class="tabs2" id="ntabs">
     <button aria-selected="true" data-n="words">표현·단어</button>
     <button aria-selected="false" data-n="pats">교과서 문형</button>
+    <button aria-selected="false" data-n="dlg">회화 연결</button>
+    <button aria-selected="false" data-n="gram">문법</button>
     <button aria-selected="false" data-n="cloze">가사 빈칸 퀴즈</button>
     <button aria-selected="false" data-n="tips">공부 팁</button>
    </div>
@@ -249,6 +268,16 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
  <div class="pills" id="pills"></div>
  <section class="card" id="uhead"></section>
  <section class="card"><h2>의사소통 기본 표현 <span class="sm">(교재 단원 첫머리 문장)</span></h2><div id="upats"></div></section>
+ <section class="card"><h2>💬 술술 말하기 회화 <span class="sm" id="dtitle"></span></h2>
+  <div class="row" style="margin-top:4px"><button class="gh" id="dko" aria-pressed="true">해석 ON</button><select id="drole" style="width:auto"></select><button class="gh" id="dplay">🔊 전체 듣기</button></div>
+  <p class="note">역할 연습을 고르면 그 역할의 대사가 가려져요. 말해 본 뒤 눌러서 확인하세요.</p>
+  <div id="dlg" class="dlg"></div></section>
+ <section class="card"><h2>🎯 말하기 콕! 핵심 표현 <span class="sm">(장면별 짧은 대화)</span></h2><div id="kok" class="dlg"></div></section>
+ <section class="card"><h2>📐 문법 정리</h2><div id="gram"></div><div id="vtab"></div></section>
+ <section class="card"><h2>📝 교과서식 문제</h2>
+  <p class="note" style="margin-top:0">빈칸 채우기·뜻 고르기·대답 고르기·듣고 고르기·문법 문제를 섞어서 8문제가 나와요. 틀린 문제는 오답 노트에 모여요.</p>
+  <div class="row"><button class="btn" id="tq">8문제 풀기</button><button class="gh" id="twrong">오답 노트</button></div>
+  <div id="tqbox" class="quiz" hidden></div></section>
  <section class="card">
   <h2>단어·표현</h2>
   <div class="row" style="margin-top:4px">
@@ -594,6 +623,8 @@ function renderNotes(){
  const b=$("nbody");b.innerHTML="";
  if(NTAB==="words")notesWords(b,ids);
  else if(NTAB==="pats")notesPats(b,pg);
+ else if(NTAB==="dlg")notesDlg(b);
+ else if(NTAB==="gram")notesGram(b);
  else if(NTAB==="cloze")notesCloze(b);
  else notesTips(b,ids,pg);
 }
@@ -667,16 +698,18 @@ async function copyToClaude(body){
 }
 
 /* ---------- 퀴즈 공통 ---------- */
-function renderQuiz(box,qs,title){
+function renderQuiz(box,qs,title,onAns){
  box.hidden=false;box.innerHTML=title?`<h2 style="font-size:16px">${esc(title)}</h2>`:"";let score=0,done=0;
  qs.forEach((q,n)=>{
   const w=document.createElement("div");w.className="item";
   w.innerHTML=`<div class="q">${n+1}. ${esc(q.q)}</div><div class="exp">${esc(q.ko||"")}</div>`;
+  if(q.say){const sb=document.createElement("button");sb.className="gh";sb.textContent="🔊 듣기";sb.style.margin="4px 0";sb.onclick=()=>speakSeq([q.say]);w.appendChild(sb)}
   const ch=document.createElement("div");ch.className="ch";
   q.choices.forEach((c,k)=>{
    const b=document.createElement("button");b.className="gh";b.textContent=c;
    b.onclick=()=>{
     if(w.dataset.d)return;w.dataset.d=1;done++;
+    if(onAns)onAns(q,k===q.answer);
     if(k===q.answer){b.classList.add("right");score++}else{b.classList.add("wrong");ch.children[q.answer].classList.add("right")}
     const e=document.createElement("div");e.className="exp";e.textContent=q.why||"";w.appendChild(e);
     if(done===qs.length){const s=document.createElement("p");s.innerHTML=`<b>${score} / ${qs.length}</b> 맞혔어요`;box.appendChild(s)}
@@ -1010,6 +1043,158 @@ setInterval(()=>{
 },200);
 spInit();
 
+/* ---------- 교과서 회화·문법·문제 ---------- */
+let DLG=null,GRAM=[];
+const tts=t=>t.replace(/[（(].*?[)）]/g,"").replace(/[～‒]/g,"");
+function speakSeq(arr){try{if(!window.speechSynthesis)return;speechSynthesis.cancel();arr.forEach(t=>{const u=new SpeechSynthesisUtterance(tts(t));u.lang="ja-JP";speechSynthesis.speak(u)})}catch(e){}}
+function bubble(l,i,side){
+ const d=document.createElement("div");d.className="bub "+side;
+ d.innerHTML=`${l.sp?`<div class="sp">${esc(l.sp)}</div>`:""}<div class="ja">${esc(l.ja)}</div><div class="ko">${esc(l.ko)}</div>`;
+ const s=document.createElement("a");s.className="say";s.textContent="🔊";s.onclick=e=>{e.stopPropagation();speakSeq([l.ja])};d.appendChild(s);
+ return d;
+}
+let DKO=true;
+function sideOf(sps,l,i,arr){if(l.sp)return sps.indexOf(l.sp)%2===0?"L":"R";return i%2===0?"L":"R"}
+function renderDialog(){
+ const box=$("dlg");if(!box||!DLG)return;
+ const D=DLG[CU-1];box.innerHTML="";$("dtitle").textContent=D.title;
+ box.style.setProperty("--c",UNITS[CU-1].color);box.classList.toggle("hideko2",!DKO);
+ const sps=[...new Set(D.lines.map(l=>l.sp).filter(Boolean))];
+ const sel=$("drole");const cur=sel.value;sel.innerHTML=`<option value="">역할 연습 끄기</option>`+sps.map(s=>`<option>${esc(s)}</option>`).join("");
+ sel.value=sps.includes(cur)?cur:"";
+ D.lines.forEach((l,i)=>{
+  const side=sideOf(sps,l,i,D.lines);
+  const b=bubble(l,i,side);
+  if(sel.value&&l.sp===sel.value){b.classList.add("mask");b.title="눌러서 정답 보기";b.onclick=()=>b.classList.remove("mask")}
+  box.appendChild(b);
+ });
+}
+$("drole").onchange=renderDialog;
+$("dko").onclick=()=>{DKO=!DKO;$("dko").textContent="해석 "+(DKO?"ON":"OFF");$("dko").setAttribute("aria-pressed",DKO);renderDialog();renderKok()};
+$("dplay").onclick=()=>{if(DLG)speakSeq(DLG[CU-1].lines.map(l=>l.ja))};
+function renderKok(){
+ const box=$("kok");if(!box||!DLG)return;box.innerHTML="";
+ box.style.setProperty("--c",UNITS[CU-1].color);box.classList.toggle("hideko2",!DKO);
+ DLG[CU-1].kok.forEach((k,ki)=>{
+  const c=document.createElement("div");c.className="kk";
+  c.innerHTML=`<div class="kt"><span class="num" style="--c:${UC(CU)}">#${ki+1}</span> ${esc(k.t)}</div>`;
+  const sps=[...new Set(k.lines.map(l=>l.sp).filter(Boolean))];
+  k.lines.forEach((l,i)=>c.appendChild(bubble(l,0,sideOf(sps,l,i,k.lines))));
+  const p=document.createElement("a");p.className="say2";p.textContent="🔊 이 장면 듣기";p.onclick=()=>speakSeq(k.lines.map(l=>l.ja));c.appendChild(p);
+  box.appendChild(c);
+ });
+}
+/* 문법 정리 + 활용표 */
+function forms(d,g){
+ const f=conj(d,g);if(!f.length)return null;
+ if(g===1){let nai=f[4];if(d==="ある")nai="ない";return{d,masu:f[1],te:f[5],ta:f[6],nai}}
+ if(g===2)return{d,masu:f[1],te:f[4],ta:f[5],nai:f[6]};
+ return{d,masu:f[1],te:f[3],ta:f[4],nai:f[5]};
+}
+let VALL=false;
+function renderGram(){
+ const box=$("gram");if(!box)return;box.innerHTML="";
+ GRAM.filter(g=>g.u===CU).forEach(g=>{
+  const d=document.createElement("div");d.className="pat";d.style.setProperty("--c",UC(g.u));
+  d.innerHTML=`<div class="h"><span class="lab">${esc(g.t)}</span></div><div class="ja" style="font-size:16px">${esc(g.form)}</div><div class="sm">${esc(g.mean)}</div><div class="why">💡 ${esc(g.body)}</div><div class="sm" style="margin-top:4px">예) ${esc(g.ex)}</div>`;
+  const s=document.createElement("a");s.className="say2";s.textContent="🔊 예문 듣기";s.onclick=()=>speakSeq([g.ex]);d.appendChild(s);
+  box.appendChild(d);
+ });
+ const vb=$("vtab");
+ const vs=VOCAB.filter(v=>v.g&&(VALL||v.u===CU)&&/^[^～（(]+[るうくぐすつぬぶむ]$/.test(v.w));
+ const rows=vs.map(v=>({v,f:forms(v.w,v.g)})).filter(x=>x.f);
+ vb.innerHTML=`<div class="row" style="margin-top:12px"><b>동사 활용표</b><button class="gh" id="vall">${VALL?"이 단원만 보기":"선택한 모든 단원 보기"}</button></div>
+ <p class="note" style="margin-top:4px"><b>1류</b> 어미를 い단으로(ます), て·た는 어미에 따라 달라져요 · <b>2류</b> る를 떼고 붙여요 · <b>3류</b> する·来る는 불규칙이에요.</p>`;
+ if(!rows.length){vb.innerHTML+=`<p class='note'>이 단원에는 활용표로 보여 줄 동사가 없어요.</p>`}
+ else{
+  const t=document.createElement("div");t.className="vt";
+  t.innerHTML=`<table><tr><th>뜻</th><th>사전형</th><th>ます형</th><th>て형</th><th>た형</th><th>ない형</th></tr>`+rows.filter(x=>VALL?SEL.has(x.v.u):true).map(x=>`<tr><td><span class="tag t${x.v.g}">${x.v.g}류</span> ${esc(x.v.m)}</td><td>${esc(x.f.d)}</td><td>${esc(x.f.masu)}</td><td>${esc(x.f.te)}</td><td>${esc(x.f.ta)}</td><td>${esc(x.f.nai)}</td></tr>`).join("")+`</table>`;
+  vb.appendChild(t);
+ }
+ $("vall").onclick=()=>{VALL=!VALL;renderGram()};
+}
+/* 교과서식 문제 */
+const WR_KEY="ut_wrong";
+const loadWrong=()=>{try{return JSON.parse(localStorage.getItem(WR_KEY)||"[]")}catch(e){return[]}};
+const saveWrong=a=>{try{localStorage.setItem(WR_KEY,JSON.stringify(a.slice(-60)))}catch(e){}};
+const shuf=a=>[...a].sort(()=>Math.random()-.5);
+function allLines(u){const D=DLG[u-1],o=[];D.lines.forEach((l,i)=>o.push({...l,k:"d"+i,prev:D.lines[i-1]}));D.kok.forEach((k,ki)=>k.lines.forEach((l,i)=>o.push({...l,k:"k"+ki+"_"+i,prev:k.lines[i-1],next:k.lines[i+1]})));return o.filter(l=>l.ja&&!/^\(/.test(l.ja)&&l.ja.length<40)}
+function makeExam(u){
+ const mine=allLines(u),others=[].concat(...[1,2,3,4,5,6,7,8].filter(x=>x!==u).map(allLines));
+ const qs=[];
+ const pickDist=(n,not,key)=>shuf(mine.concat(others)).filter(x=>x[key]!==not&&x[key]).filter((x,i,a)=>a.findIndex(y=>y[key]===x[key])===i).slice(0,n).map(x=>x[key]);
+ const mk=(type)=>{
+  const l=shuf(mine)[0];if(!l)return null;
+  if(type==="blank"){
+   const ch=l.ja.split(/[ 　]/).filter(c=>c.replace(/[。、！？…]/g,"").length>=2);if(ch.length<2)return null;
+   const ans=ch[Math.floor(Math.random()*ch.length)];const dist=shuf(mine.flatMap(x=>x.ja.split(/[ 　]/)).filter(c=>c.length>=2&&c!==ans&&c.length<=ans.length+3)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,3);
+   if(dist.length<3)return null;const c=shuf([...dist,ans]);
+   return{q:l.ja.replace(ans,"＿＿＿"),ko:l.ko+" ← 빈칸에 알맞은 말은?",choices:c,answer:c.indexOf(ans),why:`정답: ${ans} · ${l.ja}`,u};
+  }
+  if(type==="ko2ja"){const d=pickDist(3,l.ja,"ja");if(d.length<3)return null;const c=shuf([...d,l.ja]);return{q:l.ko,ko:"알맞은 일본어 표현은?",choices:c,answer:c.indexOf(l.ja),why:`${l.ja} = ${l.ko}`,u}}
+  if(type==="ja2ko"){const d=pickDist(3,l.ko,"ko");if(d.length<3)return null;const c=shuf([...d,l.ko]);return{q:l.ja,ko:"이 표현의 뜻은?",choices:c,answer:c.indexOf(l.ko),why:`${l.ja} = ${l.ko}`,say:l.ja,u}}
+  if(type==="listen"){const d=pickDist(3,l.ko,"ko");if(d.length<3)return null;const c=shuf([...d,l.ko]);return{q:"🎧 듣고 고르세요 (🔊를 눌러요)",ko:"들은 문장의 뜻은?",choices:c,answer:c.indexOf(l.ko),why:`${l.ja} = ${l.ko}`,say:l.ja,u}}
+  if(type==="reply"){const c0=shuf(mine.filter(x=>x.prev&&x.prev.sp!==x.sp&&x.prev.ja))[0];if(!c0)return null;const d=pickDist(3,c0.ja,"ja").filter(x=>x!==c0.prev.ja);if(d.length<3)return null;const c=shuf([...d.slice(0,3),c0.ja]);return{q:c0.prev.ja,ko:`${c0.prev.ko} — 이 말에 알맞은 대답은?`,choices:c,answer:c.indexOf(c0.ja),why:`${c0.prev.ja} → ${c0.ja} (${c0.ko})`,say:c0.prev.ja,u}}
+  if(type==="gram"){const G=GRAM.filter(g=>g.u===u);if(G.length<1)return null;const g=shuf(G)[0];const d=shuf(GRAM.filter(x=>x.mean!==g.mean)).slice(0,3).map(x=>x.mean);const c=shuf([...d,g.mean]);return{q:g.t+"  ("+g.form+")",ko:"이 문형의 뜻은?",choices:c,answer:c.indexOf(g.mean),why:`${g.t} = ${g.mean} · ${g.ex}`,u}}
+  return null;
+ };
+ const types=["blank","ko2ja","ja2ko","listen","reply","gram","blank","ko2ja","ja2ko","reply","listen"];
+ let tries=0;while(qs.length<8&&tries<80){tries++;const q=mk(types[qs.length%types.length]);if(q&&!qs.some(x=>x.q===q.q))qs.push(q)}
+ return qs;
+}
+function runExam(qs,title){
+ const box=$("tqbox");
+ renderQuiz(box,qs,title,(q,ok)=>{
+  let w=loadWrong().filter(x=>x.q!==q.q);
+  if(!ok)w.push(q);saveWrong(w);updWrong();
+ });
+}
+function updWrong(){const n=loadWrong().length;$("twrong").textContent=`오답 노트 (${n})`}
+$("tq").onclick=()=>{if(!DLG)return;runExam(makeExam(CU),`${CU}과 교과서식 문제`)};
+$("twrong").onclick=()=>{const w=loadWrong();if(!w.length){$("tqbox").hidden=false;$("tqbox").innerHTML="<p class='note'>오답 노트가 비어 있어요. 문제를 풀어 보세요!</p>";return}runExam(shuf(w).slice(0,8).map(q=>({...q,choices:shuf(q.choices.map((c,i)=>({c,ok:i===q.answer}))).map(x=>x)})).map(q=>({...q,answer:q.choices.findIndex(x=>x.ok),choices:q.choices.map(x=>x.c)})),"오답 노트 다시 풀기")};
+/* 곡 노트: 회화 연결·문법 */
+const nrm=s=>s.replace(/[\s　。、！？!?…・「」『』()（）~～,，.\-ー]/g,"");
+function lcs(a,b){let best=0,bi=0;const m=a.length,n=b.length;let prev=new Array(n+1).fill(0);for(let i=1;i<=m;i++){const cur=new Array(n+1).fill(0);for(let j=1;j<=n;j++){if(a[i-1]===b[j-1]){cur[j]=prev[j-1]+1;if(cur[j]>best){best=cur[j];bi=i}}}prev=cur}return{len:best,end:bi}}
+function notesDlg(b){
+ if(!DLG){b.innerHTML="<p class='note'>회화 데이터를 불러오지 못했어요.</p>";return}
+ const lyr=LINES.map(l=>nrm(l.text)),res=[];
+ [...SEL].sort().forEach(u=>{
+  const seen=new Set();
+  allLines(u).forEach(s=>{
+   const sn=nrm(s.ja);if(sn.length<5||seen.has(sn))return;seen.add(sn);
+   let best=null;lyr.forEach((t,li)=>{const r=lcs(t,sn);if(r.len>=Math.max(7,Math.ceil(sn.length*0.6))&&(!best||r.len>best.len))best={li,len:r.len,frag:t.slice(r.end-r.len,r.end)}});
+   if(best)res.push({u,s,best});
+  });
+ });
+ if(!res.length){b.innerHTML="<p class='note'>이 곡 가사와 겹치는 교과서 회화 문장을 찾지 못했어요. 공부 범위를 넓히거나 다른 곡을 골라 보세요. (「교과서 문형」 탭에서는 비슷한 표현을 찾아 줘요)</p>";return}
+ b.innerHTML=`<p class='note' style='margin-top:0'>교과서 회화·핵심 표현의 문장과 가사가 겹치는 부분이에요. 누르면 그 구간으로 이동해요.</p>`;
+ res.sort((x,y)=>y.best.len-x.best.len).slice(0,14).forEach(r=>{
+  const L=LINES[r.best.li];
+  const d=document.createElement("div");d.className="pat";d.style.setProperty("--c",UC(r.u));
+  d.innerHTML=`<div class="h"><span class="num">${r.u}</span><span class="lab">회화 ${esc(UNITS[r.u-1].t)}</span></div><div class="ja">${esc(r.s.ja)}</div><div class="sm">${esc(r.s.ko)}</div>`;
+  const w=document.createElement("div");w.className="where";w.append("이 곡에서: ");
+  const a=document.createElement("a");a.textContent=(L.t!=null?"▶ "+fmt(Math.max(0,L.t+OFF))+" ":"")+`${r.best.li+1}번째 줄 「${r.best.frag}」`;a.onclick=()=>jumpLine(r.best.li);w.appendChild(a);d.appendChild(w);
+  b.appendChild(d);
+ });
+}
+function notesGram(b){
+ const out=[];
+ GRAM.filter(g=>SEL.has(g.u)&&g.re).forEach(g=>{
+  const rx=new RegExp(g.re),hit=[];
+  LINES.forEach((l,li)=>{const t=l.text.replace(/[\s　]/g,"");const m=rx.exec(t);if(m&&m[0].length)hit.push({li,frag:m[0]})});
+  if(hit.length)out.push({g,hit});
+ });
+ if(!out.length){b.innerHTML="<p class='note'>선택한 단원의 문법이 이 곡에서 뚜렷하게 보이지 않아요. 공부 범위를 넓혀 보세요.</p>";return}
+ b.innerHTML=`<p class='note' style='margin-top:0'>이 곡 가사에서 찾은 문법이에요. 누르면 그 구간으로 이동해요.</p>`;
+ out.forEach(({g,hit})=>{
+  const d=document.createElement("div");d.className="pat";d.style.setProperty("--c",UC(g.u));
+  d.innerHTML=`<div class="h"><span class="num">${g.u}</span><span class="lab">${esc(g.t)}</span></div><div class="ja" style="font-size:16px">${esc(g.form)}</div><div class="sm">${esc(g.mean)}</div><div class="why">💡 ${esc(g.body)}</div>`;
+  const w=document.createElement("div");w.className="where";w.append("이 곡에서: ");
+  hit.slice(0,5).forEach(x=>{const L=LINES[x.li];const a=document.createElement("a");a.textContent=(L.t!=null?"▶ "+fmt(Math.max(0,L.t+OFF))+" ":"")+`${x.li+1}번째 줄 「${L.text.slice(0,14)}」`;a.onclick=()=>jumpLine(x.li);w.appendChild(a)});
+  d.appendChild(w);b.appendChild(d);
+ });
+}
+
 /* ---------- 단원 공부 ---------- */
 let CU=1;
 function renderPills(){
@@ -1045,6 +1230,7 @@ function renderUnit(){
  const ids=unitIds(),box=$("ulist");box.innerHTML="";
  ids.forEach((i,k)=>{const c=chipEl(i);c.onclick=()=>openCards(ids,k);box.appendChild(c)});
  if(!ids.length)box.innerHTML="<p class='note'>해당하는 표현이 없어요.</p>";
+ renderDialog();renderKok();renderGram();updWrong();
 }
 $("ufilter").onchange=renderUnit;
 $("ucards").onclick=()=>{const ids=unitIds();if(ids.length)openCards(ids,0)};
@@ -1095,8 +1281,8 @@ $("tcopy").onclick=async()=>{
 };
 
 /* ---------- 시작 ---------- */
-Promise.all([fetch("vocab.json").then(r=>r.json()),fetch("patterns.json").then(r=>r.json())]).then(([v,p])=>{
- VOCAB=v;UNITS=p.units;PATS=p.patterns;
+Promise.all([fetch("vocab.json").then(r=>r.json()),fetch("patterns.json").then(r=>r.json()),fetch("dialogs.json").then(r=>r.json()).catch(()=>null)]).then(([v,p,dg])=>{
+ VOCAB=v;UNITS=p.units;PATS=p.patterns;if(dg){DLG=dg.dialogs;GRAM=dg.grammar}
  renderScope();renderUnit();renderTutorCtx();
 }).catch(()=>{$("qerr").hidden=false;$("qerr").textContent="학습 데이터를 불러오지 못했어요."});
 </script>
