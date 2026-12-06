@@ -1,0 +1,7 @@
+{
+  "name": "uta-nihongo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "교과서 표현으로 일본 노래 공부하기",
+  "engines": { "node": ">=18" }
+}

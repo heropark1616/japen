@@ -1,0 +1,33 @@
+# 노래로 배우는 일본어 회화
+
+노래를 재생하며 가사를 따라가고, 한글 해석과 교과서(길벗 고등 일본어 회화) 표현을 함께 보는 사이트예요.
+
+## 구성
+- `public/index.html` : 화면 전체 (곡 / 단원별 / AI 튜터)
+- `public/vocab.json` : 교과서 어휘 색인 503개 (단원별, 동사 1·2·3류 표시)
+- `api/lyrics.js` : LRCLIB 가사 검색 (저장하지 않고 요청 때마다 가져옴)
+- `api/analyze.js` : 가사 줄별 한글 해석 (Anthropic API)
+- `api/chat.js` : AI 튜터 (Anthropic API)
+
+## Vercel에 올리기 (무료)
+1. 이 폴더를 GitHub 저장소로 올립니다.
+2. https://vercel.com 에서 **Add New → Project** → 저장소를 고릅니다. (Framework: Other, 빌드 설정은 그대로)
+3. **Environment Variables**에 아래를 넣고 Deploy 합니다.
+   - `ANTHROPIC_API_KEY` : https://console.anthropic.com 에서 발급한 키 (필수)
+   - `ACCESS_CODE` : 아무 비밀 문구 (권장. 넣으면 이 코드를 아는 사람만 AI를 쓸 수 있어 요금 폭탄을 막아요)
+   - `ANTHROPIC_MODEL` : 비워 두면 claude-sonnet-5-5
+4. 배포가 끝나면 `https://프로젝트이름.vercel.app` 주소로 어디서든 열려요.
+
+## 내 컴퓨터에서 테스트
+```
+npm i -g vercel
+vercel dev
+```
+(`.env.example`을 `.env`로 복사해서 키를 채워 두세요.)
+
+## 알아 둘 것
+- API 키는 서버(`api/`)에만 있고 브라우저에는 노출되지 않아요. 키를 `public/`에 넣지 마세요.
+- 가사는 LRCLIB(커뮤니티 DB)에서 가져오며 이 사이트는 저장하지 않아요. 가사 저작권은 각 권리자에게 있으니 **개인 학습용**으로만 쓰고, 불특정 다수에게 공개하는 서비스로 키울 때는 정식 라이선스(예: Musixmatch)를 검토하세요.
+- 한글 해석은 AI 번역이라 틀릴 수 있어요.
+- 노래 재생은 YouTube 링크를 붙여 넣는 방식이에요. LRC 싱크가 영상과 어긋나면 "싱크 보정" 버튼으로 맞추세요.
+- 동사 1·2·3류 표시는 규칙 기반 간이 판별이에요.

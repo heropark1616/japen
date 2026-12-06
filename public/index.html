@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>노래로 배우는 일본어 회화</title>
+<style>
+:root{--bg:#fbf8f4;--card:#fff;--ink:#23201d;--mute:#6f6a64;--line:#e6dfd6;--ac:#d6336c;--acx:#fff;--tb:#ffe3a3;--g1:#cfe8ff;--g2:#d4f3d9;--g3:#f6d5f0;--ok:#2b8a3e;--bad:#c92a2a;--cur:#fff0f5}
+@media (prefers-color-scheme:dark){:root{--bg:#171513;--card:#201d1a;--ink:#f1ece6;--mute:#a39b92;--line:#363029;--ac:#ff7aa8;--acx:#23101a;--tb:#5c4710;--g1:#1d3a57;--g2:#1f4228;--g3:#4a2445;--ok:#69db7c;--bad:#ff8787;--cur:#3a2230}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,"Noto Sans KR","Hiragino Sans",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+header,nav,main,footer{max-width:1040px;margin:0 auto;padding-left:18px;padding-right:18px}
+header{padding-top:24px}
+header h1{font-size:24px;margin:0 0 4px;line-height:1.3}
+header p{margin:0;color:var(--mute);font-size:14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+nav button{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:99px;font:inherit;font-size:15px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+main{padding-top:14px;padding-bottom:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:17px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 10px}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;background:var(--bg);color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.btn{background:var(--ac);color:var(--acx);border:0;border-radius:10px;padding:9px 16px;font:inherit;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:default}
+.gh{background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.row>input[type=text]{flex:1 1 220px;width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:5px 10px;font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.chip small{display:block;color:var(--mute);font-size:12px}
+.chip.done{border-color:var(--ok)}
+.chip:hover{border-color:var(--ac)}
+.tag{display:inline-block;font-size:11px;border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle}
+.t1{background:var(--g1)}.t2{background:var(--g2)}.t3{background:var(--g3)}.tu{background:var(--tb)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.err{color:var(--bad);font-size:14px;margin-top:8px}
+.item{border-top:1px solid var(--line);padding:9px 0;font-size:15px}
+.item:first-child{border-top:0}
+mark{border-radius:5px;padding:1px 2px;color:inherit;cursor:pointer}mark.tb{background:var(--tb)}mark.g1{background:var(--g1)}mark.g2{background:var(--g2)}mark.g3{background:var(--g3)}
+[hidden]{display:none!important}
+.pulse{color:var(--mute);font-size:14px}
+/* 곡 화면 */
+.res{list-style:none;margin:10px 0 0;padding:0}
+.res li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
+.res small{color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+#ytwrap{position:relative;padding-top:56.25%;background:#000;border-radius:10px;overflow:hidden;margin-bottom:10px}
+#ytwrap>div,#ytwrap iframe{position:absolute;inset:0;width:100%;height:100%}
+#lyr{max-height:62vh;overflow:auto;padding:4px 2px;scroll-behavior:smooth}
+.ln{padding:8px 10px;border-radius:10px;border:1px solid transparent;cursor:default}
+.ln.sync{cursor:pointer}
+.ln.on{background:var(--cur);border-color:var(--ac)}
+.ln .jp{font-size:19px;line-height:1.9}
+.ln .ko{color:var(--mute);font-size:14px;min-height:1px}
+.ln .nt{font-size:12px;color:var(--ac)}
+.hideko .ko,.hideko .nt{display:none}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:13px;color:var(--mute)}
+/* 퀴즈 */
+.quiz .q{font-size:18px;margin:6px 0}
+.quiz .ch{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.quiz .ch button{flex:1 1 140px}
+.quiz .ch button.right{border-color:var(--ok);background:var(--g2)}
+.quiz .ch button.wrong{border-color:var(--bad)}
+.exp{font-size:14px;color:var(--mute);margin:4px 0 8px}
+/* 단원 */
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pills button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 12px;font:inherit;cursor:pointer}
+.pills button[aria-pressed=true]{background:var(--tb);border-color:var(--ac)}
+/* 튜터 */
+#chat{min-height:220px;max-height:55vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px}
+.msg{padding:10px 12px;border-radius:12px;max-width:92%;white-space:pre-wrap;font-size:15px}
+.msg.u{align-self:flex-end;background:var(--tb)}
+.msg.a{align-self:flex-start;background:var(--bg);border:1px solid var(--line)}
+.qp{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+/* 모달 */
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+#mc{background:var(--card);border-radius:16px;padding:22px;width:min(420px,100%);text-align:center}
+#mw{font-size:38px;line-height:1.3;margin:6px 0}
+#mr{color:var(--mute);min-height:1.6em}
+#mm{font-size:19px;min-height:2em;margin:8px 0}
+#mn{font-size:13px;color:var(--mute)}
+footer{padding-bottom:50px;font-size:12px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+<h1>노래로 배우는 일본어 회화</h1>
+<p>고등학교 일본어 회화(길벗) 어휘 색인 연동 · 노래를 재생하며 가사를 따라가고, 한글 해석과 교과서 표현을 함께 봐요</p>
+</header>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-tab="song">🎵 곡으로 공부</button>
+<button role="tab" aria-selected="false" data-tab="unit">📖 단원별 공부</button>
+<button role="tab" aria-selected="false" data-tab="tutor">🤖 AI 튜터</button>
+</nav>
+
+<main>
+<div id="codebox" class="card" hidden>
+<b>접속 코드가 필요해요</b>
+<p class="sub">이 사이트의 AI 기능은 코드를 아는 사람만 쓸 수 있어요.</p>
+<div class="row"><input type="text" id="codein" placeholder="접속 코드"><button class="btn" id="codesave">저장</button></div>
+</div>
+
+<!-- 곡 -->
+<div id="p-song" role="tabpanel">
+<section class="card">
+<h2>1. 곡 찾기</h2>
+<p class="sub">곡 제목이나 가수 이름으로 가사를 검색해요. 일본어 제목으로 검색하면 더 잘 나와요.</p>
+<div class="row" style="margin-top:0"><input type="text" id="q" placeholder="예: 곡 제목, 가수 이름"><button class="btn" id="qgo">가사 검색</button></div>
+<ul class="res" id="reslist"></ul>
+<div id="qerr" class="err" hidden></div>
+<details style="margin-top:10px"><summary class="note" style="cursor:pointer">검색에 없나요? 가사를 직접 붙여 넣기</summary>
+<textarea id="paste" placeholder="일본어 가사를 붙여 넣으세요. [00:12.30] 같은 시간 표시(LRC)가 있으면 재생과 맞춰서 따라가요."></textarea>
+<div class="row"><input type="text" id="ptitle" placeholder="곡 제목 (선택)"><button class="gh" id="pgo">이 가사로 시작</button></div>
+</details>
+</section>
+
+<section class="card">
+<h2>2. 노래 재생 (선택)</h2>
+<p class="sub">YouTube 링크를 붙여 넣으면 이 사이트 안에서 재생하면서 가사가 따라와요.</p>
+<div class="row" style="margin-top:0"><input type="text" id="yturl" placeholder="https://www.youtube.com/watch?v=…"><button class="btn" id="ytgo">연결</button><button class="gh" id="ytfind">YouTube에서 찾기</button></div>
+<div id="yterr" class="err" hidden></div>
+</section>
+
+<div id="songarea" hidden>
+<div class="grid">
+<section class="card">
+<div id="ytwrap" hidden><div id="yt"></div></div>
+<h2 id="stitle"></h2>
+<div class="ctl">
+<label><input type="checkbox" id="showko" checked> 한글 해석</label>
+<span>싱크 보정</span>
+<button class="gh" id="offm">−0.5초</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.5초</button>
+<button class="gh" id="retr">해석 다시 받기</button>
+<span id="tstat" class="pulse"></span>
+</div>
+<div id="lyr"></div>
+<div id="serr" class="err" hidden></div>
+<p class="note">가사는 검색할 때마다 외부 가사 DB(LRCLIB)에서 가져오며 이 사이트 서버에 저장하지 않아요. 한글 해석은 AI가 만든 학습용 번역이라 틀릴 수 있어요. 개인 학습용으로만 쓰세요.</p>
+</section>
+<aside>
+<section class="card">
+<h2>이 곡의 교과서 표현</h2>
+<p class="sub" id="ssum"></p>
+<div class="chips" id="schips"></div>
+<div class="row"><button class="gh" id="sq">이 곡 표현으로 퀴즈</button><button class="gh" id="sa">AI 튜터에게 물어보기</button></div>
+<p class="note">가사 속 색칠된 글자를 누르면 단어 카드가 열려요. 노랑=교과서 표현, 파랑/초록/보라=1/2/3류 동사(간이 판별)</p>
+</section>
+<section class="card quiz" id="squiz" hidden></section>
+</aside>
+</div>
+</div>
+</div>
+
+<!-- 단원 -->
+<div id="p-unit" role="tabpanel" hidden>
+<div class="pills" id="pills"></div>
+<section class="card">
+<h2 id="utitle"></h2>
+<p class="sub" id="ufunc"></p>
+<div class="row" style="margin-top:0">
+<button class="btn" id="ucards">카드로 외우기</button>
+<button class="gh" id="uquiz">5문제 퀴즈</button>
+<select id="ufilter" style="width:auto"><option value="all">전체</option><option value="verb">동사만</option><option value="todo">아직 못 외운 것</option></select>
+</div>
+<div id="uprog" class="note"></div>
+<div id="uquizbox" class="quiz" hidden></div>
+</section>
+<section class="card"><h2>단어·표현</h2><p class="sub">누르면 카드가 열려요. 초록 테두리는 외운 표현, ★는 교과서 저자가 추가한 어휘예요.</p><div class="chips" id="ulist"></div></section>
+</div>
+
+<!-- 튜터 -->
+<div id="p-tutor" role="tabpanel" hidden>
+<section class="card">
+<h2>AI 튜터</h2>
+<p class="sub" id="tctx"></p>
+<div class="qp" id="qp"></div>
+<div id="chat"></div>
+<div class="row"><input type="text" id="tin" placeholder="궁금한 걸 물어보거나 일본어로 말해 보세요"><button class="btn" id="tsend">보내기</button><button class="gh" id="tclear">새 대화</button></div>
+<div id="terr" class="err" hidden></div>
+</section>
+</div>
+</main>
+
+<div id="modal" hidden>
+<div id="mc" role="dialog" aria-modal="true">
+<div id="mn"></div><div id="mw"></div><div id="mr"></div><div id="mm"></div>
+<div class="row" style="justify-content:center"><button class="gh" id="mshow">뜻 보기</button><button class="gh" id="mspeak">🔊</button><button class="gh" id="mknow">외웠어요</button></div>
+<div class="row" style="justify-content:center"><button class="gh" id="mprev">◀</button><button class="gh" id="mclose">닫기</button><button class="gh" id="mnext">▶</button></div>
+</div>
+</div>
+
+<footer>교과서 어휘 데이터는 「고등학교 일본어 회화」 교사용 어휘 색인을 정리한 학습용 목록이에요. 가사의 저작권은 각 권리자에게 있어요.</footer>
+
+<script>
+const UNITS=[
+ {t:"はじめまして",f:"자기소개 · 가족 및 타인 소개 · 만남과 헤어짐 · 외출과 귀가",pg:"14~29쪽"},
+ {t:"アニメが 好きです",f:"취향 · 능력 · 칭찬 · 겸손",pg:"30~45쪽"},
+ {t:"これ ください",f:"말 걸기 · 존재 · 확인① · 의뢰①",pg:"46~61쪽"},
+ {t:"何か 食べませんか",f:"권유① · 제안 · 의뢰② · 선택",pg:"62~77쪽"},
+ {t:"両国駅で 会いましょう",f:"목적 · 희망 · 이유 · 권유②",pg:"78~93쪽"},
+ {t:"シュノーケリングした こと ある?",f:"경험 · 예정 · 추측 · 의견 제시",pg:"94~109쪽"},
+ {t:"どう 行ったら いいですか",f:"상황 설명 · 방법 · 안내 · 가능",pg:"110~125쪽"},
+ {t:"どうぞ お大事に",f:"상태 설명 · 확인② · 조언 · 금지",pg:"126~141쪽"}
+];
+const GN={1:"1류(5단)",2:"2류(1단)",3:"3류(불규칙)"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+let VOCAB=[];
+
+/* 저장 */
+let KNOWN=new Set();
+try{KNOWN=new Set(JSON.parse(localStorage.getItem("ut_known")||"[]"))}catch(e){}
+const kkey=v=>v.r+"|"+v.u;
+function saveKnown(){try{localStorage.setItem("ut_known",JSON.stringify([...KNOWN]))}catch(e){}}
+function getCode(){try{return localStorage.getItem("ut_code")||""}catch(e){return""}}
+
+/* API */
+async function api(path,opt){
+ const h={"content-type":"application/json"};const c=getCode();if(c)h["x-access-code"]=c;
+ const r=await fetch(path,Object.assign({headers:h},opt||{}));
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401){$("codebox").hidden=false;throw new Error("접속 코드를 입력해 주세요.")}
+ if(r.status===429)throw new Error("요청이 많아요. 잠시 후 다시 해 주세요.");
+ if(!r.ok)throw new Error(j.error||("오류 "+r.status));
+ return j;
+}
+$("codesave").onclick=()=>{try{localStorage.setItem("ut_code",$("codein").value.trim())}catch(e){}$("codebox").hidden=true};
+
+/* 탭 */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function showTab(n){
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===n));
+ ["song","unit","tutor"].forEach(t=>$("p-"+t).hidden=t!==n);
+ if(n==="tutor")renderTutorCtx();
+}
+
+/* ---------- 활용 / 매칭 ---------- */
+const GODAN={う:["い","わ"],く:["き","か"],ぐ:["ぎ","が"],す:["し","さ"],つ:["ち","た"],ぬ:["に","な"],ぶ:["び","ば"],む:["み","ま"],る:["り","ら"]};
+function conj(d,g){
+ const o=[];
+ if(g===3){
+  if(d==="来る"||d==="くる"){const p=d==="来る"?"来":"き";o.push(d,p+"ます",p+"ました",p+"て",p+"た",(d==="来る"?"来":"こ")+"ない");return o}
+  if(d.endsWith("する")){const s=d.slice(0,-2);o.push(d,s+"します",s+"しました",s+"して",s+"した",s+"しない");return o}
+  return o;
+ }
+ if(g===2){const s=d.slice(0,-1);return[d,s+"ます",s+"ました",s+"ません",s+"て",s+"た",s+"ない"]}
+ const s=d.slice(0,-1),e=d.slice(-1),m=GODAN[e];if(!m)return o;
+ let te,ta;
+ if(d.endsWith("行く")){te=s+"って";ta=s+"った"}
+ else if("うつる".includes(e)){te=s+"って";ta=s+"った"}
+ else if(e==="く"){te=s+"いて";ta=s+"いた"}
+ else if(e==="ぐ"){te=s+"いで";ta=s+"いだ"}
+ else if(e==="す"){te=s+"して";ta=s+"した"}
+ else{te=s+"んで";ta=s+"んだ"}
+ o.push(d,s+m[0]+"ます",s+m[0]+"ました",s+m[0]+"ません",s+m[1]+"ない",te,ta);
+ return o;
+}
+const isKana=s=>/^[ぁ-んー]+$/.test(s);
+let MATCH=null;
+function buildMatcher(){
+ const map=new Map();
+ VOCAB.forEach((v,i)=>v.pat.forEach(p=>{
+  if(isKana(p)&&p.length<=2)return;
+  if(v.g){conj(p,v.g).forEach(f=>{if(!map.has(f)&&f.length>=2)map.set(f,i)})}
+  else if(!map.has(p))map.set(p,i);
+ }));
+ const keys=[...map.keys()].sort((a,b)=>b.length-a.length);
+ MATCH={map,re:new RegExp(keys.map(reEsc).join("|"),"g")};
+}
+function findLocal(text){
+ if(!MATCH)buildMatcher();
+ const hits=[];let m;MATCH.re.lastIndex=0;
+ while((m=MATCH.re.exec(text)))hits.push({s:m.index,e:m.index+m[0].length,i:MATCH.map.get(m[0])});
+ return hits;
+}
+function markHTML(text,hits){
+ let h="",p=0;
+ hits.forEach(x=>{const v=VOCAB[x.i];const c=v.g?"g"+v.g:"tb";
+  h+=esc(text.slice(p,x.s))+`<mark class="${c}" data-i="${x.i}" title="${esc(v.w+" · "+v.m+" · "+v.u+"과")}">${esc(text.slice(x.s,x.e))}</mark>`;p=x.e});
+ return h+esc(text.slice(p));
+}
+
+/* ---------- 카드 모달 ---------- */
+let CL=[],CI=0,CSHOW=false;
+function openCards(list,i){CL=list;CI=i||0;CSHOW=false;$("modal").hidden=false;drawCard()}
+function drawCard(){
+ const v=VOCAB[CL[CI]];
+ $("mn").textContent=`${v.u}과 · ${v.p}쪽 · ${CI+1}/${CL.length}`+(v.g?` · ${GN[v.g]}`:"")+(v.pos?` · ${v.pos}`:"");
+ $("mw").textContent=v.w;
+ $("mr").textContent=CSHOW&&v.r!==v.w?v.r:"";
+ $("mm").textContent=CSHOW?v.m:"";
+ $("mshow").hidden=CSHOW;
+ $("mknow").textContent=KNOWN.has(kkey(v))?"✔ 외웠어요 (취소)":"외웠어요";
+}
+function closeModal(){$("modal").hidden=true;renderUnit();if(LINES.length)renderSide()}
+$("mshow").onclick=()=>{CSHOW=true;drawCard()};
+$("mclose").onclick=closeModal;
+$("mprev").onclick=()=>{CI=(CI-1+CL.length)%CL.length;CSHOW=false;drawCard()};
+$("mnext").onclick=()=>{CI=(CI+1)%CL.length;CSHOW=false;drawCard()};
+$("mknow").onclick=()=>{const k=kkey(VOCAB[CL[CI]]);KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();drawCard()};
+$("mspeak").onclick=()=>{
+ try{if(!window.speechSynthesis)return;const u=new SpeechSynthesisUtterance(VOCAB[CL[CI]].r.replace(/[～‒]/g,""));u.lang="ja-JP";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+};
+$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+function chipEl(i,note){
+ const v=VOCAB[i];const b=document.createElement("button");
+ b.className="chip"+(KNOWN.has(kkey(v))?" done":"");
+ b.innerHTML=`${v.s?"★":""}${esc(v.w)}${v.g?`<span class="tag t${v.g}">${v.g}류</span>`:""}<span class="tag tu">${v.u}과</span><small>${esc(v.m)}${note?" · "+esc(note):""}</small>`;
+ return b;
+}
+
+/* ---------- LRC ---------- */
+function parseLRC(text){
+ const out=[];
+ text.split(/\r?\n/).forEach(raw=>{
+  const stamps=[...raw.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)];
+  const body=raw.replace(/\[[^\]]*\]/g,"").trim();
+  if(!stamps.length||!body)return;
+  stamps.forEach(s=>out.push({t:parseInt(s[1],10)*60+parseFloat(s[2]),text:body}));
+ });
+ return out.sort((a,b)=>a.t-b.t);
+}
+function plainLines(text){return text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean).map(s=>({t:null,text:s}))}
+
+/* ---------- 곡 검색 ---------- */
+let LINES=[],STITLE="",OFF=0,CUR=-1;
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doSearch()});
+$("qgo").onclick=doSearch;
+async function doSearch(){
+ const q=$("q").value.trim();if(!q)return;
+ $("qerr").hidden=true;$("reslist").innerHTML="<li class='pulse'>검색 중…</li>";
+ try{
+  const j=await api("/api/lyrics?q="+encodeURIComponent(q));
+  const L=$("reslist");L.innerHTML="";
+  if(!j.results.length){L.innerHTML="<li class='note'>검색 결과가 없어요. 다른 표기(일본어/영어)로 검색하거나 가사를 직접 붙여 넣어 보세요.</li>";return}
+  j.results.forEach(r=>{
+   const li=document.createElement("li");
+   li.innerHTML=`<span><b>${esc(r.title)}</b> <small>${esc(r.artist)}${r.duration?` · ${Math.floor(r.duration/60)}:${String(Math.round(r.duration%60)).padStart(2,"0")}`:""}${r.hasSync?" · 싱크 있음":""}</small></span>`;
+   const b=document.createElement("button");b.className="gh";b.textContent="이 곡으로 공부";b.onclick=()=>pickSong(r);li.appendChild(b);L.appendChild(li);
+  });
+ }catch(e){$("reslist").innerHTML="";$("qerr").hidden=false;$("qerr").textContent=e.message}
+}
+async function pickSong(r){
+ $("qerr").hidden=true;
+ try{
+  const j=await api("/api/lyrics?id="+r.id);
+  const lines=j.synced?parseLRC(j.synced):plainLines(j.plain);
+  if(!lines.length){throw new Error("가사를 불러오지 못했어요.")}
+  startSong(`${j.title} · ${j.artist}`,lines);
+  $("reslist").innerHTML="";
+  $("ytfind").dataset.q=`${j.title} ${j.artist}`;
+ }catch(e){$("qerr").hidden=false;$("qerr").textContent=e.message}
+}
+$("pgo").onclick=()=>{
+ const t=$("paste").value;if(!t.trim())return;
+ const lrc=parseLRC(t);
+ startSong($("ptitle").value.trim()||"직접 붙여 넣은 가사",lrc.length?lrc:plainLines(t));
+};
+$("ytfind").onclick=()=>{
+ const q=$("ytfind").dataset.q||$("q").value.trim();
+ window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q+" 公式"),"_blank","noopener");
+};
+
+/* ---------- 가사 화면 ---------- */
+function startSong(title,lines){
+ STITLE=title;LINES=lines.map(l=>({t:l.t,text:l.text,ko:"",nt:"",hits:findLocal(l.text)}));
+ CUR=-1;OFF=0;$("offv").textContent="0.0초";
+ $("songarea").hidden=false;$("stitle").textContent=title;$("squiz").hidden=true;
+ renderLyrics();renderSide();translateAll();
+ $("songarea").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderLyrics(){
+ const box=$("lyr");box.innerHTML="";
+ LINES.forEach((l,i)=>{
+  const d=document.createElement("div");d.className="ln"+(l.t!=null?" sync":"");d.dataset.i=i;
+  d.innerHTML=`<div class="jp">${markHTML(l.text,l.hits)}</div><div class="ko">${esc(l.ko)}</div><div class="nt">${esc(l.nt)}</div>`;
+  box.appendChild(d);
+ });
+ $("p-song").classList.toggle("hideko",!$("showko").checked);
+}
+$("lyr").addEventListener("click",e=>{
+ const m=e.target.closest("mark");
+ if(m){const ids=songIds();openCards(ids,Math.max(0,ids.indexOf(+m.dataset.i)));return}
+ const ln=e.target.closest(".ln");
+ if(ln&&PLAYER&&LINES[+ln.dataset.i].t!=null){PLAYER.seekTo(Math.max(0,LINES[+ln.dataset.i].t+OFF),true);PLAYER.playVideo()}
+});
+$("showko").onchange=()=>$("p-song").classList.toggle("hideko",!$("showko").checked);
+function songIds(){
+ const c=new Map();LINES.forEach(l=>l.hits.forEach(h=>c.set(h.i,(c.get(h.i)||0)+1)));
+ return [...c.keys()].sort((a,b)=>VOCAB[a].u-VOCAB[b].u||a-b);
+}
+function renderSide(){
+ const c=new Map();LINES.forEach(l=>l.hits.forEach(h=>c.set(h.i,(c.get(h.i)||0)+1)));
+ const ids=songIds();
+ const verbs=ids.filter(i=>VOCAB[i].g).length;
+ $("ssum").textContent=ids.length?`교과서 표현 ${ids.length}개 (동사 ${verbs}개) · ${[...new Set(ids.map(i=>VOCAB[i].u))].join("·")}과에 걸쳐 있어요`:"이 곡에서 교과서 어휘와 겹치는 표현을 찾지 못했어요.";
+ const box=$("schips");box.innerHTML="";
+ ids.forEach((i,k)=>{const b=chipEl(i,c.get(i)+"회");b.onclick=()=>openCards(ids,k);box.appendChild(b)});
+}
+async function translateAll(){
+ $("serr").hidden=true;
+ const n=LINES.length,B=40;let done=0;
+ $("tstat").textContent="한글 해석 만드는 중…";
+ for(let s=0;s<n;s+=B){
+  const idx=[];for(let i=s;i<Math.min(n,s+B);i++)idx.push(i);
+  try{
+   const j=await api("/api/analyze",{method:"POST",body:JSON.stringify({title:STITLE,lines:idx.map(i=>LINES[i].text)})});
+   (j.t||[]).forEach(x=>{const li=idx[x.i];if(li==null)return;LINES[li].ko=x.ko||"";LINES[li].nt=x.n||"";
+    const el=$("lyr").children[li];if(el){el.querySelector(".ko").textContent=LINES[li].ko;el.querySelector(".nt").textContent=LINES[li].nt}});
+   done+=idx.length;$("tstat").textContent=`해석 ${done}/${n}줄`;
+  }catch(e){$("serr").hidden=false;$("serr").textContent="한글 해석 실패: "+e.message;$("tstat").textContent="";return}
+ }
+ $("tstat").textContent="";
+}
+$("retr").onclick=translateAll;
+$("offm").onclick=()=>setOff(-0.5);$("offp").onclick=()=>setOff(0.5);
+function setOff(d){OFF=Math.round((OFF+d)*10)/10;$("offv").textContent=(OFF>0?"+":"")+OFF.toFixed(1)+"초"}
+
+/* ---------- YouTube ---------- */
+let PLAYER=null,YTREADY=null;
+function ytId(u){
+ const m=u.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/);
+ return m?m[1]:(/^[\w-]{11}$/.test(u)?u:null);
+}
+function loadYT(){
+ if(YTREADY)return YTREADY;
+ YTREADY=new Promise((res,rej)=>{
+  window.onYouTubeIframeAPIReady=()=>res();
+  const s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=()=>rej(new Error("YouTube 플레이어를 불러오지 못했어요."));
+  document.head.appendChild(s);
+ });
+ return YTREADY;
+}
+$("ytgo").onclick=async()=>{
+ $("yterr").hidden=true;
+ const id=ytId($("yturl").value.trim());
+ if(!id){$("yterr").hidden=false;$("yterr").textContent="YouTube 링크를 확인해 주세요.";return}
+ try{
+  await loadYT();
+  $("songarea").hidden=false;$("ytwrap").hidden=false;
+  if(PLAYER&&PLAYER.loadVideoById){PLAYER.loadVideoById(id)}
+  else PLAYER=new YT.Player("yt",{videoId:id,playerVars:{playsinline:1,rel:0}});
+ }catch(e){$("yterr").hidden=false;$("yterr").textContent=e.message}
+};
+setInterval(()=>{
+ if(!PLAYER||!PLAYER.getPlayerState||PLAYER.getPlayerState()!==1||!LINES.length)return;
+ const t=PLAYER.getCurrentTime()-OFF;let idx=-1;
+ for(let i=0;i<LINES.length;i++){if(LINES[i].t!=null&&LINES[i].t<=t)idx=i;else if(LINES[i].t!=null)break}
+ if(idx===CUR)return;
+ const kids=$("lyr").children;
+ if(CUR>=0&&kids[CUR])kids[CUR].classList.remove("on");
+ CUR=idx;
+ if(idx>=0&&kids[idx]){kids[idx].classList.add("on");const box=$("lyr");box.scrollTop=kids[idx].offsetTop-box.offsetTop-box.clientHeight/3}
+},200);
+
+/* ---------- 퀴즈 ---------- */
+function renderQuiz(box,qs,title){
+ box.hidden=false;box.innerHTML=`<h2>${esc(title)}</h2>`;let score=0,done=0;
+ qs.forEach((q,n)=>{
+  const w=document.createElement("div");w.className="item";
+  w.innerHTML=`<div class="q">${n+1}. ${esc(q.q)}</div><div class="exp">${esc(q.ko||"")}</div>`;
+  const ch=document.createElement("div");ch.className="ch";
+  q.choices.forEach((c,k)=>{
+   const b=document.createElement("button");b.className="gh";b.textContent=c;
+   b.onclick=()=>{
+    if(w.dataset.d)return;w.dataset.d=1;done++;
+    if(k===q.answer){b.classList.add("right");score++}else{b.classList.add("wrong");ch.children[q.answer].classList.add("right")}
+    const e=document.createElement("div");e.className="exp";e.textContent=q.why||"";w.appendChild(e);
+    if(done===qs.length){const s=document.createElement("p");s.innerHTML=`<b>${score} / ${qs.length}</b> 맞혔어요`;box.appendChild(s)}
+   };ch.appendChild(b)});
+  w.appendChild(ch);box.appendChild(w);
+ });
+}
+function meaningQuiz(pool,all){
+ const pick=[...pool].sort(()=>Math.random()-.5).slice(0,5);
+ return pick.map(i=>{
+  const wrong=[...all.filter(j=>j!==i&&VOCAB[j].m!==VOCAB[i].m)].sort(()=>Math.random()-.5).slice(0,3).map(j=>VOCAB[j].m);
+  const ch=[...wrong,VOCAB[i].m].sort(()=>Math.random()-.5);
+  return{q:VOCAB[i].w+(VOCAB[i].r!==VOCAB[i].w?`  (${VOCAB[i].r})`:""),ko:"뜻을 고르세요",choices:ch,answer:ch.indexOf(VOCAB[i].m),why:`${VOCAB[i].w} = ${VOCAB[i].m}`};
+ });
+}
+$("sq").onclick=()=>{
+ const ids=songIds().filter(i=>VOCAB[i].m.length<24);
+ if(!ids.length){$("squiz").hidden=false;$("squiz").innerHTML="<p class='note'>퀴즈로 만들 표현이 없어요.</p>";return}
+ const all=VOCAB.map((v,i)=>i).filter(i=>VOCAB[i].m.length<24);
+ renderQuiz($("squiz"),meaningQuiz(ids,all),"이 곡 표현 퀴즈");
+};
+$("sa").onclick=()=>{TUT.ctx="song";showTab("tutor");$("tin").value="이 곡에 나온 교과서 표현 중 가장 중요한 3개를 골라서, 비슷한 예문을 만들어 설명해 줘."};
+
+/* ---------- 단원별 ---------- */
+let CU=1;
+function renderPills(){
+ const p=$("pills");p.innerHTML="";
+ UNITS.forEach((u,i)=>{const b=document.createElement("button");
+  const tot=VOCAB.filter(v=>v.u===i+1),dn=tot.filter(v=>KNOWN.has(kkey(v))).length;
+  b.textContent=`${i+1}과 ${dn}/${tot.length}`;b.setAttribute("aria-pressed",CU===i+1);
+  b.onclick=()=>{CU=i+1;$("uquizbox").hidden=true;renderUnit()};p.appendChild(b)});
+}
+function unitIds(){
+ const f=$("ufilter").value;
+ return VOCAB.map((v,i)=>i).filter(i=>{const v=VOCAB[i];if(v.u!==CU)return false;
+  if(f==="verb")return !!v.g;if(f==="todo")return !KNOWN.has(kkey(v));return true});
+}
+function renderUnit(){
+ if(!VOCAB.length)return;
+ renderPills();
+ const u=UNITS[CU-1];
+ $("utitle").textContent=`${CU}과 ${u.t}`;
+ $("ufunc").textContent=`${u.f} · 교재 ${u.pg}`;
+ const all=VOCAB.filter(v=>v.u===CU),dn=all.filter(v=>KNOWN.has(kkey(v))).length;
+ $("uprog").textContent=`어휘 ${all.length}개 중 ${dn}개 외웠어요.`;
+ const ids=unitIds(),box=$("ulist");box.innerHTML="";
+ ids.forEach((i,k)=>{const c=chipEl(i);c.onclick=()=>openCards(ids,k);box.appendChild(c)});
+ if(!ids.length)box.innerHTML="<p class='note'>해당하는 표현이 없어요.</p>";
+}
+$("ufilter").onchange=renderUnit;
+$("ucards").onclick=()=>{const ids=unitIds();if(ids.length)openCards(ids,0)};
+$("uquiz").onclick=()=>{
+ const pool=VOCAB.map((v,i)=>i).filter(i=>VOCAB[i].u===CU&&VOCAB[i].m.length<22);
+ renderQuiz($("uquizbox"),meaningQuiz(pool,pool),`${CU}과 어휘 퀴즈`);
+};
+
+/* ---------- 튜터 ---------- */
+const TUT={msgs:[],ctx:"unit",busy:false};
+function ctxText(){
+ if(TUT.ctx==="song"&&LINES.length){
+  const ex=songIds().slice(0,15).map(i=>VOCAB[i].w).join(", ");
+  return`학생이 공부 중인 곡: ${STITLE}. 이 곡에서 찾은 교과서 표현: ${ex||"(없음)"}.`;
+ }
+ const u=UNITS[CU-1];
+ const ex=VOCAB.filter(v=>v.u===CU).slice(0,40).map(v=>v.w+"="+v.m.slice(0,12)).join(", ");
+ return`학생이 공부 중인 단원: ${CU}과「${u.t}」(${u.f}). 이 단원 어휘 일부: ${ex}.`;
+}
+function renderTutorCtx(){
+ const song=TUT.ctx==="song"&&LINES.length;
+ $("tctx").textContent=song?`지금 기준: 곡「${STITLE}」`:`지금 기준: ${CU}과「${UNITS[CU-1].t}」 (단원별 공부에서 단원을 바꾸면 따라가요)`;
+ const qp=$("qp");qp.innerHTML="";
+ (song?["이 곡 표현으로 짧은 대화문 만들어 줘","이 곡에서 헷갈리는 문법 설명해 줘","이 곡 표현으로 일본어 역할극 해 보자"]
+  :[`${CU}과 핵심 문형을 쉽게 설명해 줘`,`${CU}과 표현으로 일본어 역할극 해 보자`,"틀리기 쉬운 포인트 퀴즈 내 줘"]).forEach(t=>{
+  const b=document.createElement("button");b.className="gh";b.textContent=t;b.onclick=()=>{$("tin").value=t;sendTutor()};qp.appendChild(b)});
+ $("terr").hidden=true;
+}
+function addMsg(role,text){const d=document.createElement("div");d.className="msg "+(role==="user"?"u":"a");d.textContent=text;$("chat").appendChild(d);$("chat").scrollTop=1e9;return d}
+$("tsend").onclick=sendTutor;
+$("tin").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)sendTutor()});
+$("tclear").onclick=()=>{TUT.msgs=[];$("chat").innerHTML=""};
+async function sendTutor(){
+ const t=$("tin").value.trim();if(!t||TUT.busy)return;
+ $("terr").hidden=true;TUT.busy=true;$("tin").value="";
+ TUT.msgs.push({role:"user",content:t});addMsg("user",t);
+ const el=addMsg("assistant","…");
+ try{
+  const j=await api("/api/chat",{method:"POST",body:JSON.stringify({messages:TUT.msgs,context:ctxText()})});
+  el.textContent=j.text;TUT.msgs.push({role:"assistant",content:j.text});
+ }catch(e){el.remove();TUT.msgs.pop();$("terr").hidden=false;$("terr").textContent=e.message}
+ finally{TUT.busy=false}
+}
+
+/* ---------- 시작 ---------- */
+fetch("vocab.json").then(r=>r.json()).then(v=>{VOCAB=v;renderUnit();renderTutorCtx()}).catch(()=>{$("qerr").hidden=false;$("qerr").textContent="어휘 데이터를 불러오지 못했어요."});
+</script>
+</body>
+</html>
