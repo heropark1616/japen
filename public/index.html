@@ -779,7 +779,7 @@ body.fx #bgart{opacity:.34}body.mood #bgart{opacity:.22}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1802,9 +1802,9 @@ function palVars(dark){
  /* 앨범 대표색 하나만 써서 같은 색 계열로 은은하게 (여러 색을 섞지 않음) */
  let base=P[0]||{h:255,s:.5,l:.5};
  if(P.length>1&&(base.s||0)<.18){const v=[...P].sort((x,y)=>(y.s||0)-(x.s||0))[0];if(v&&(v.s||0)>.25)base=v}
- const h=base.h,s0=base.s==null?.5:base.s,dh=[0,6,-6,3];
+ const dn=Math.min(1,(P.dk||0)/.55),h=base.h,s0=(base.s==null?.5:base.s)*(1-.82*dn),dh=[0,6,-6,3];
  for(let i=0;i<4;i++){
-  if(dark){const sat=Math.round(Math.min(52,Math.max(26,s0*100*.75)));const L=[24,19,22,15][i];out["--p"+(i+1)]=`hsl(${Math.round(h+dh[i])} ${sat}% ${L}%)`}
+  if(dark){const sat=Math.round(Math.min(52,Math.max(dn>.5?6:26,s0*100*.75)));const L=[24,19,22,15][i]*(1-.5*dn);out["--p"+(i+1)]=`hsl(${Math.round(h+dh[i])} ${sat}% ${L}%)`}
   else{const sat=Math.round(Math.min(80,Math.max(40,s0*100*.9)));const L=[82,87,79,89][i];out["--p"+(i+1)]=`hsl(${Math.round(h+dh[i])} ${sat}% ${L}%)`}
  }
  return out;
@@ -1818,8 +1818,8 @@ function syncMood(){
  let H=TH?TH[0].h:255,H2=TH&&TH[1]?TH[1].h:300,AC=H;
  if(TH){const sc=[...TH].sort((p,q)=>(q.s*(1-Math.abs(2*q.l-1)))-(p.s*(1-Math.abs(2*p.l-1))))[0];AC=sc.h}
  if(on){
-  const h=H;
-  const v=Object.assign({"--bg":`hsl(${h} 16% 6%)`,"--card":`hsl(${h} 12% 14% / .78)`,"--stage":`hsl(${h} 12% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} 8% 80%)`,"--line":`hsla(${h},12%,85%,.2)`,"--soft":`hsl(${h} 12% 24% / .75)`,"--ac":`hsl(${AC} 78% 72%)`,"--acx":`hsl(${AC} 45% 10%)`,"--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
+  const h=H,cs=Math.round(12*(1-.75*Math.min(1,((TH&&TH.dk)||0)/.55)));
+  const v=Object.assign({"--bg":`hsl(${h} ${cs+4}% 6%)`,"--card":`hsl(${h} ${cs}% 14% / .78)`,"--stage":`hsl(${h} ${cs}% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} ${Math.round(cs*.7)}% 80%)`,"--line":`hsla(${h},${cs}%,85%,.2)`,"--soft":`hsl(${h} ${cs}% 24% / .75)`,"--ac":`hsl(${AC} 78% 72%)`,"--acx":`hsl(${AC} 45% 10%)`,"--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
   MV.forEach(k=>r.removeProperty(k));
@@ -1839,11 +1839,11 @@ function themeFromArt(url){
   im.onerror=()=>res(null);
   im.onload=()=>{try{
    const N=40,c=document.createElement("canvas");c.width=c.height=N;const x=c.getContext("2d");x.drawImage(im,0,0,N,N);
-   const d=x.getImageData(0,0,N,N).data,bins={};let sr=0,sg=0,sb=0,cnt=0;
+   const d=x.getImageData(0,0,N,N).data,bins={};let sr=0,sg=0,sb=0,cnt=0,dkc=0;
    for(let i=0;i<d.length;i+=4){
     if(d[i+3]<200)continue;
     const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,df=mx-mn;
-    sr+=r;sg+=g;sb+=b;cnt++;
+    sr+=r;sg+=g;sb+=b;cnt++;if(l<.16||(mx-mn)<.08&&l<.3)dkc++;
     const s=df?df/(1-Math.abs(2*l-1)+1e-6):0;
     if(s<0.2||l<0.1||l>0.93)continue;
     let h=df?(mx===r?((g-b)/df)%6:mx===g?(b-r)/df+2:(r-g)/df+4)*60:0;if(h<0)h+=360;
@@ -1856,13 +1856,13 @@ function themeFromArt(url){
    for(const c2 of all){
     if(pal.every(p=>hd(p.h,c2.h)>=32||Math.abs(p.l-c2.l)>=0.28)){pal.push(c2);if(pal.length===4)break}
    }
-   const total=all.reduce((a,o)=>a+o.w,0);
+   const total=all.reduce((a,o)=>a+o.w,0),dkf=cnt?dkc/cnt:0;
    if(!pal.length||total<2){ // 흑백·무채색 커버: 평균 밝기에서 차분한 색을 만들어요
     const al=cnt?((sr+sg+sb)/3/cnt):0.5;
     return res([{h:225,s:.1,l:al},{h:30,s:.08,l:Math.max(.2,al*.8)}]);
    }
    while(pal.length<2)pal.push({h:(pal[0].h+40)%360,s:pal[0].s*.85,l:pal[0].l});
-   res(pal);
+   pal.dk=dkf;res(pal);
   }catch(e){res(null)}};
   im.src=url;
   try{$("bgart").style.backgroundImage=`url("${url}")`}catch(e){}
