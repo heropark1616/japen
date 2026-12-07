@@ -506,6 +506,13 @@ body.mood .gh{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(
 body.mood .btn,body.mood .gh[aria-pressed=true]{background:var(--ac);color:var(--acx)}
 body.mood .sm,body.mood .note{color:color-mix(in srgb,var(--ink) 66%,transparent)}
 body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.seekrow{margin-top:14px}
+.seekrow .sm{min-width:34px;font-variant-numeric:tabular-nums}
+.seekrow .sm:last-child{text-align:right}
+.tport{display:flex;align-items:center;justify-content:center;gap:30px;margin:6px 0 4px}
+.tport .pp{width:60px!important;height:60px!important;font-size:22px;box-shadow:0 6px 18px rgba(0,0,0,.22)!important}
+.ib{background:none!important;border:0!important;box-shadow:none!important;color:var(--ink);padding:8px;border-radius:50%;cursor:pointer;display:grid;place-items:center;transition:transform .1s,opacity .2s}
+.ib:hover{opacity:.7}.ib:active{transform:scale(.88)}
 </style>
 </head>
 <body>
@@ -579,13 +586,17 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
     <div class="cover" id="cover">♪</div>
     <div id="ytwrap" hidden><div id="yt"></div></div>
     <h2 id="stitle"></h2>
-    <div class="ctrl">
-     <button class="pp" id="pp" aria-label="재생/일시정지" disabled>▶</button>
+    <div class="ctrl seekrow">
+     <span class="sm" id="tm0">0:00</span>
      <input type="range" id="seek" min="0" max="1000" value="0" disabled>
-     <span class="sm" id="tm">0:00</span>
+     <span class="sm" id="tm1">0:00</span>
+    </div>
+    <div class="tport">
+     <button class="ib" id="b5m" aria-label="5초 뒤로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 1-7.1 5.1"/><path d="M12 1.5 8.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button>
+     <button class="pp" id="pp" aria-label="재생/일시정지" disabled>▶</button>
+     <button class="ib" id="b5p" aria-label="5초 앞으로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 0 7.1 5.1"/><path d="M12 1.5 15.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button>
     </div>
     <div class="ctl">
-     <button class="gh" id="b5m">⟲ 5초 뒤로</button><button class="gh" id="b5p">5초 앞으로 ⟳</button>
      <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button><button class="gh" id="furitog" aria-pressed="true">후리가나 ON</button><button class="gh" id="kjtog" aria-label="한자 표시 전환">한자 ON</button>
      <button class="gh" id="relyr">🔁 다른 가사 고르기</button><details class="mini"><summary>⚙️ 싱크 설정</summary>
      <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
@@ -715,7 +726,7 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2086,7 +2097,7 @@ setInterval(()=>{
  if(!CURTRACK)return;
  const cur=pTime(),dur=pDur();
  if(!SEEKING&&dur)$("seek").value=Math.round(cur/dur*1000);
- $("tm").textContent=fmt(cur)+(dur?" / "+fmt(dur):"");
+ $("tm0").textContent=fmt(cur);$("tm1").textContent=dur?fmt(dur):"";
  if(!LINES.length||!LINES.some(l=>l.t!=null))return;
  const t=cur-OFF;let idx=-1;
  for(let i=0;i<LINES.length;i++){if(LINES[i].t!=null&&LINES[i].t<=t)idx=i;else if(LINES[i].t!=null)break}
