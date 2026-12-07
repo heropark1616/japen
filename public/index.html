@@ -523,6 +523,7 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
 .sub .sb2[open]>summary{margin-bottom:8px}
 .sub .sb2 .opts{margin-top:6px;font-size:13px;color:var(--mute)}
 #nopl{gap:6px;margin-top:8px;flex-wrap:wrap}
+.pc ruby{ruby-position:over}.pc rt{font-size:10px;font-weight:500;color:var(--mute)}.ptk{line-height:2.2}
 </style>
 </head>
 <body>
@@ -635,7 +636,6 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
     <button aria-selected="false" data-n="dlg">회화 연결</button>
     <button aria-selected="false" data-n="gram">문법</button>
     <button aria-selected="false" data-n="pos">🔤 조사·품사</button>
-    <button aria-selected="false" data-n="shadow">🎤 한 줄씩 따라 하기</button>
    </div>
    <div id="nbody"></div>
   </section>
@@ -739,7 +739,7 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4800</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1548,6 +1548,10 @@ function notesPos(b){
  b.innerHTML="<p class='note'>문장 분석 중…</p>";
  loadKuro().then(()=>drawPos(b)).catch(e=>{b.innerHTML=`<p class="note">${esc(e.message||"분석 도구를 불러오지 못했어요.")}</p>`});
 }
+function pcRuby(t){const sf=t.surface_form,rd=t.reading;
+ if(!rd||rd==="*"||!/[\u4e00-\u9fff]/.test(sf))return esc(sf);
+ const h=rd.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+ return `<ruby>${esc(sf)}<rt>${esc(h)}</rt></ruby>`}
 function drawPos(b){
  const rows=[];LINES.forEach((l,li)=>{if(!String(l.text).trim())return;if(!l.tk)l.tk=KURO.tokenize(l.text);rows.push({li,tk:l.tk})});
  const cnt={};rows.forEach(r=>r.tk.forEach(t=>{if(t.pos==="助詞"){cnt[t.surface_form]=(cnt[t.surface_form]||0)+1}}));
@@ -1558,7 +1562,7 @@ function drawPos(b){
  ${top.length?`<div class="sm" style="margin-bottom:4px">이 곡에 자주 나온 조사</div><div id="ptop">${top.map(([w,c])=>`<button class="gh ptp" data-w="${esc(w)}">${esc(w)} <span class="sm">×${c}</span></button>`).join("")}</div>`:""}
  <div id="pdet" class="item" style="margin:10px 0;position:sticky;top:6px;z-index:2"><span class="sm">아래 글자 칸이나 조사 버튼을 눌러 보세요.</span></div>
  <button class="btn" id="pquiz">🎯 조사 맞히기 퀴즈</button><div class="quiz" id="pqbox" hidden></div></div>
- <div id="plines">${rows.map(r=>`<div class="item pln"><div class="ptk">${r.tk.map((t,ti)=>{const c=posCls(t);return`<button class="pc" data-li="${r.li}" data-ti="${ti}" data-k="${c.k}" style="--c:${PCOL[c.k]}">${esc(t.surface_form)}<small>${esc(c.lab)}</small></button>`}).join("")}</div>${LINES[r.li].ko?`<div class="sm">${esc(LINES[r.li].ko)}</div>`:""}</div>`).join("")}</div>`;
+ <div id="plines">${rows.map(r=>`<div class="item pln"><div class="ptk">${r.tk.map((t,ti)=>{const c=posCls(t);return`<button class="pc" data-li="${r.li}" data-ti="${ti}" data-k="${c.k}" style="--c:${PCOL[c.k]}">${pcRuby(t)}<small>${esc(c.lab)}</small></button>`}).join("")}</div>${LINES[r.li].ko?`<div class="sm">${esc(LINES[r.li].ko)}</div>`:""}</div>`).join("")}</div>`;
  const det=$("pdet");
  b.querySelectorAll(".pc").forEach(x=>x.onclick=()=>{const t=LINES[+x.dataset.li].tk[+x.dataset.ti];det.innerHTML=posExplain(t);b.querySelectorAll(".pc.on").forEach(y=>y.classList.remove("on"));x.classList.add("on")});
  b.querySelectorAll(".ptp").forEach(x=>x.onclick=()=>{const w=x.dataset.w;for(const r of rows){const t=r.tk.find(t=>t.pos==="助詞"&&t.surface_form===w);if(t){det.innerHTML=posExplain(t);break}}});
