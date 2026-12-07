@@ -524,6 +524,12 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
 .sub .sb2 .opts{margin-top:6px;font-size:13px;color:var(--mute)}
 #nopl{gap:6px;margin-top:8px;flex-wrap:wrap}
 .pc ruby{ruby-position:over}.pc rt{font-size:10px;font-weight:500;color:var(--mute)}.ptk{line-height:2.2}
+.quiz .ch button.sel{background:color-mix(in srgb,var(--ac) 20%,var(--card))!important;box-shadow:inset 0 0 0 2px var(--ac)!important}
+.exinfo{position:sticky;top:6px;z-index:3;background:var(--card);border-radius:14px;padding:8px 12px;margin-bottom:8px;box-shadow:0 2px 10px var(--shd)}
+.item.bad{animation:shk .5s cubic-bezier(.36,.07,.19,.97),flashr 1s ease-out;border-radius:16px}
+@keyframes shk{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
+@keyframes flashr{0%{box-shadow:0 0 0 3px #ff3b30,0 0 22px rgba(255,59,48,.65);background:color-mix(in srgb,#ff3b30 22%,var(--card))}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.item.bad{animation:flashr 1s}}
 </style>
 </head>
 <body>
@@ -739,7 +745,7 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1388,11 +1394,11 @@ function notesQuest(b,ids,pg){
  b.innerHTML=`<div class="item"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:40px">${lvl[0]}</div><div style="flex:1"><b>이 곡 이해도: ${lvl[1]}</b><div class="sm">아는 단어 ${kn} / ${ids.length} · 최고 기록 ${best?best+"점":"아직 없음"}</div><div style="height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#34c759"></div></div></div></div></div>
  ${(()=>{const tu=topUnits();return tu.length?`<div class="item"><b>이 곡 한눈에</b><div class="exp">교과서 표현이 가장 많은 단원은 <b>${tu[0]}과 「${esc(UNITS[tu[0]-1].t)}」</b>. 어휘 ${ids.length}개(동사 ${ids.filter(i=>VOCAB[i].g).length}개), 문형 ${pg.size}개가 들어 있어요.</div><div class="exp">💡 ${esc(UNITS[tu[0]-1].tip)}</div></div>`:""})()}
  <p class="note">가사 속 문장으로 퀘스트를 풀어요. 맞히면 점수가 쌓이고, 만점이면 🏅 배지!</p>`;
- const btn=document.createElement("button");btn.className="btn";btn.textContent="🎮 퀘스트 시작";const box=document.createElement("div");box.className="quiz";
+ const btn=document.createElement("button");btn.className="btn";btn.textContent="🎮 퀘스트 시작 (바로 채점)";const btn2=document.createElement("button");btn2.className="btn";btn2.style.marginLeft="8px";btn2.textContent="📝 시험 모드 (마지막에 채점)";const box=document.createElement("div");box.className="quiz";
  const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(VOCAB[h.i]&&SEL.has(VOCAB[h.i].u))cand.push({li,h})}));
  const pgl=[...pg.keys()];
- const mk=()=>{
-  const qs=[],used=new Set(),usedW=new Set(),usedP=new Set();
+ const mk=(exam)=>{
+  const NQ=exam?10:7;const qs=[],used=new Set(),usedW=new Set(),usedP=new Set();
   const noisy=t=>t.replace(/\s/g,"").length<5||/(\S{1,4})(\s*\1){2,}/.test(t)||/[（(][ぁ-んァ-ンー・ぃぇっ\s!！]*[）)]/.test(t);
   const shuf=a=>[...a].sort(()=>Math.random()-.5);
   const goodC=cand.filter(c=>!noisy(LINES[c.li].text));
@@ -1413,16 +1419,24 @@ function notesQuest(b,ids,pg){
    const k=/[一-龥]/.test(ans);const pool=VOCAB.filter(x=>x.w0!==ans&&x.w0.length>=2&&!x.w0.includes("～")&&!L.text.includes(x.w0)&&/[一-龥]/.test(x.w0)===k&&!!x.g===!!v.g).map(x=>x.w0);
    const wr=[...new Set(shuf(pool))].slice(0,3);if(wr.length<3)return false;const ch=shuf([...wr,ans]);
    qs.push({q:L.text.slice(0,c.h.s)+"＿＿＿"+L.text.slice(c.h.e),ko:`✏️ 빈칸에 들어갈 말은? (${v.m})`,choices:ch,answer:ch.indexOf(ans),say:L.text,why:`정답: ${ans} (${v.m}) · ${v.u}과`});return true};
-  const plan=[mkWord,mkWord,mkPat,mkCloze,mkWord,mkPat,mkCloze];
+  const mkLine=()=>{const opts=pgl.filter(pi=>!usedP.has(pi)&&pg.get(pi).some(g=>!used.has(g.li)&&!noisy(LINES[g.li].text)&&LINES[g.li].text.length<=34));if(!opts.length)return false;
+   const pi=opts[Math.floor(Math.random()*opts.length)],P=PATS[pi],g=pg.get(pi).find(g=>!used.has(g.li)&&!noisy(LINES[g.li].text)&&LINES[g.li].text.length<=34);
+   const hit=new Set();pg.forEach(a=>a.forEach(x=>hit.add(x.li)));
+   const wr=[...new Set(shuf(LINES.map((l,i)=>i).filter(i=>!hit.has(i)&&!noisy(LINES[i].text)&&LINES[i].text.length<=34&&LINES[i].text!==LINES[g.li].text).map(i=>LINES[i].text)))].slice(0,3);if(wr.length<3)return false;
+   const ans=LINES[g.li].text,ch=shuf([...wr,ans]);usedP.add(pi);used.add(g.li);
+   qs.push({q:`📖 교과서 문형 「${clean(P.fn)}」(${P.ja})이(가) 쓰인 가사는?`,ko:"",choices:ch,answer:ch.indexOf(ans),why:`정답 가사: ${ans} — ${P.ja}: ${P.note}`});return true};
+  const plan=exam?[mkWord,mkPat,mkCloze,mkLine,mkWord,mkCloze,mkPat,mkLine,mkWord,mkCloze]:[mkWord,mkWord,mkPat,mkCloze,mkWord,mkPat,mkCloze];
   plan.forEach(f=>f());
-  for(let k=0;k<12&&qs.length<7;k++)[mkWord,mkCloze,mkPat][k%3]();
+  for(let k=0;k<20&&qs.length<NQ;k++)[mkWord,mkCloze,mkPat,mkLine][k%4]();
   if(!qs.length){box.innerHTML="<p class='note'>퀘스트를 만들 재료가 부족해요. 공부 범위를 넓혀 보세요.</p>";return}
   let sc=0,dn=0;const t=qs.length;
-  renderQuiz(box,qs.sort(()=>Math.random()-.5),"",(q,ok)=>{dn++;if(ok)sc++;dailyAdd(!!ok);
-   if(dn===t){const pts=Math.round(sc/t*100),nb=pts>(+(localStorage.getItem(key)||0));if(nb)try{localStorage.setItem(key,pts)}catch(e){}
-    const m=document.createElement("div");m.className="item";m.innerHTML=`<div style="text-align:center;font-size:20px;padding:6px">${pts===100?"🏅 완벽해요! 배지 획득":pts>=60?"👏 잘했어요":"💪 한 번 더 도전!"}<div class="sm">${pts}점${nb?" · 새 최고 기록!":""}</div></div>`;setTimeout(()=>box.appendChild(m),0)}});
+  const fin=()=>{const pts=Math.round(sc/t*100),nb=pts>(+(localStorage.getItem(key)||0));if(nb)try{localStorage.setItem(key,pts)}catch(e){}
+    const m=document.createElement("div");m.className="item";m.innerHTML=`<div style="text-align:center;font-size:20px;padding:6px">${pts===100?"🏅 완벽해요! 배지 획득":pts>=60?"👏 잘했어요":"💪 한 번 더 도전!"}<div class="sm">${sc} / ${t}문제 · ${pts}점${nb?" · 새 최고 기록!":""}</div></div>`;return m};
+  qs.sort(()=>Math.random()-.5);
+  if(exam)renderExam(box,qs,(oks)=>{oks.forEach(o=>{if(o)sc++;dailyAdd(!!o)});return fin()});
+  else renderQuiz(box,qs,"",(q,ok)=>{dn++;if(ok)sc++;dailyAdd(!!ok);if(dn===t)setTimeout(()=>box.appendChild(fin()),0)});
  };
- btn.onclick=mk;b.appendChild(btn);b.appendChild(box);
+ btn.onclick=()=>mk(false);btn2.onclick=()=>mk(true);b.appendChild(btn);b.appendChild(btn2);b.appendChild(box);
 }
 function notesCloze(b){
  const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(h.x.length>=2&&SEL.has(VOCAB[h.i].u))cand.push({li,h})}));
@@ -1583,6 +1597,38 @@ function posQuiz(rows){
  renderQuiz(box,qs,"",(q,ok)=>dailyAdd(!!ok));
 }
 /* ---------- 퀴즈 공통 ---------- */
+function badFx(el){el.classList.remove("bad");void el.offsetWidth;el.classList.add("bad");try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
+function renderExam(box,qs,onDone){
+ box.hidden=false;box.innerHTML="";const N=qs.length,ans=new Array(N).fill(-1);
+ const info=document.createElement("div");info.className="exinfo";box.appendChild(info);
+ const upd=()=>{info.innerHTML=`📝 시험 모드 · 푼 문제 <b>${ans.filter(x=>x>=0).length} / ${N}</b> <span class="sm">· 채점은 제출한 뒤에 해요</span>`};upd();
+ const ws=[];
+ qs.forEach((q,n)=>{
+  const w=document.createElement("div");w.className="item";ws.push(w);
+  w.innerHTML=`<div class="q">${n+1}. ${esc(q.q)}</div><div class="exp">${esc(q.ko||"")}</div>`;
+  if(q.say){const sb=document.createElement("button");sb.className="gh";sb.textContent="🔊 듣기";sb.style.margin="4px 0";sb.onclick=()=>speakSeq([q.say]);w.appendChild(sb)}
+  const ch=document.createElement("div");ch.className="ch";
+  q.choices.forEach((c,k)=>{const bt=document.createElement("button");bt.className="gh";bt.textContent=c;
+   bt.onclick=()=>{if(w.dataset.d)return;ans[n]=k;[...ch.children].forEach((x,j)=>x.classList.toggle("sel",j===k));upd()};ch.appendChild(bt)});
+  w.appendChild(ch);box.appendChild(w)});
+ const sub=document.createElement("button");sub.className="btn";sub.textContent="✅ 제출하고 채점하기";sub.style.marginTop="10px";box.appendChild(sub);
+ const warn=document.createElement("div");warn.className="note";warn.hidden=true;box.appendChild(warn);
+ let ready=false;
+ sub.onclick=()=>{
+  const left=ans.filter(x=>x<0).length;
+  if(left&&!ready){ready=true;warn.hidden=false;warn.textContent=`아직 ${left}문제를 안 풀었어요. 안 푼 문제는 틀린 걸로 채점돼요. 그래도 제출하려면 한 번 더 눌러요.`;return}
+  sub.disabled=true;sub.hidden=true;warn.hidden=true;info.hidden=true;
+  const oks=[];let anyBad=false;
+  qs.forEach((q,n)=>{const w=ws[n];w.dataset.d=1;const ch=w.querySelector(".ch");const ok=ans[n]===q.answer;oks.push(ok);
+   [...ch.children].forEach(x=>x.classList.remove("sel"));
+   ch.children[q.answer].classList.add("right");
+   if(!ok){anyBad=true;if(ans[n]>=0)ch.children[ans[n]].classList.add("wrong");else{const nt=document.createElement("div");nt.className="sm";nt.textContent="(안 푼 문제)";w.insertBefore(nt,ch)}}
+   const e=document.createElement("div");e.className="exp";e.textContent=(ok?"⭕ ":"❌ ")+(q.why||"");w.appendChild(e);
+   if(!ok)setTimeout(()=>badFx(w),120+n*90)});
+  if(anyBad)try{navigator.vibrate&&navigator.vibrate([90,50,90,50,160])}catch(e){}
+  const m=onDone(oks);if(m){box.insertBefore(m,box.firstChild);m.scrollIntoView({behavior:"smooth",block:"center"})}
+ };
+}
 function renderQuiz(box,qs,title,onAns){
  box.hidden=false;box.innerHTML=title?`<h2 style="font-size:16px">${esc(title)}</h2>`:"";let score=0,done=0;
  qs.forEach((q,n)=>{
@@ -1595,7 +1641,7 @@ function renderQuiz(box,qs,title,onAns){
    b.onclick=()=>{
     if(w.dataset.d)return;w.dataset.d=1;done++;
     if(onAns)onAns(q,k===q.answer);
-    if(k===q.answer){b.classList.add("right");score++}else{b.classList.add("wrong");ch.children[q.answer].classList.add("right")}
+    if(k===q.answer){b.classList.add("right");score++}else{b.classList.add("wrong");ch.children[q.answer].classList.add("right");badFx(w)}
     const e=document.createElement("div");e.className="exp";e.textContent=q.why||"";w.appendChild(e);
     if(done===qs.length){const s=document.createElement("p");s.innerHTML=`<b>${score} / ${qs.length}</b> 맞혔어요`;box.appendChild(s)}
    };ch.appendChild(b)});
