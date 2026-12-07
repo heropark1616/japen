@@ -565,6 +565,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
    <h2>📘 이 곡의 교과서 노트</h2>
    <p class="note" id="ssum" style="margin-top:0"></p>
    <div class="tabs2" id="ntabs">
+    <button aria-selected="false" data-n="quest">🎮 곡 퀘스트</button>
     <button aria-selected="true" data-n="words">표현·단어</button>
     <button aria-selected="false" data-n="pats">교과서 문형</button>
     <button aria-selected="false" data-n="dlg">회화 연결</button>
@@ -673,7 +674,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2400</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2430</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1196,6 +1197,7 @@ function renderNotes(){
  $("ssum").textContent=`선택한 단원(${[...SEL].sort().join("·")}과) 기준으로 어휘 ${ids.length}개, 교과서 문형 ${pg.size}개를 찾았어요.`;
  const b=$("nbody");b.innerHTML="";
  if(NTAB==="words")notesWords(b,ids);
+ else if(NTAB==="quest")notesQuest(b,ids,pg);
  else if(NTAB==="pats")notesPats(b,pg);
  else if(NTAB==="dlg")notesDlg(b);
  else if(NTAB==="gram")notesGram(b);
@@ -1227,6 +1229,35 @@ function notesPats(b,pg){
 }
 function highlightPat(pi){setTimeout(()=>{const e=$("pat"+pi);if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.style.outline="3px solid "+UC(PATS[pi].u);setTimeout(()=>e.style.outline="",1600)}},50)}
 function scrollToLine(li){const el=$("lyr").children[li];if(!el)return;$("lyr").scrollTop=el.offsetTop-$("lyr").clientHeight/2+el.clientHeight/2;$("stage").scrollIntoView({block:"center",behavior:"smooth"})}
+function notesQuest(b,ids,pg){
+ const kn=ids.filter(i=>KNOWN.has(i)).length,pct=ids.length?Math.round(kn/ids.length*100):0;
+ const key="ut_sq_"+(STITLE||"x"),best=+(localStorage.getItem(key)||0);
+ const lvl=pct>=80?["🏆","마스터"]:pct>=50?["🥇","고수"]:pct>=20?["🥈","중급"]:["🌱","새싹"];
+ b.innerHTML=`<div class="item"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:40px">${lvl[0]}</div><div style="flex:1"><b>이 곡 이해도: ${lvl[1]}</b><div class="sm">아는 단어 ${kn} / ${ids.length} · 최고 기록 ${best?best+"점":"아직 없음"}</div><div style="height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#34c759"></div></div></div></div></div>
+ <p class="note">가사 속 문장으로 퀘스트를 풀어요. 맞히면 점수가 쌓이고, 만점이면 🏅 배지!</p>`;
+ const btn=document.createElement("button");btn.className="btn";btn.textContent="🎮 퀘스트 시작 (7문제)";const box=document.createElement("div");box.className="quiz";
+ const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(VOCAB[h.i]&&h.x.length>=1)cand.push({li,h})}));
+ const pgl=[...pg.keys()];
+ const mk=()=>{
+  const qs=[],used=new Set();
+  const pickC=()=>{const a=[...cand].sort(()=>Math.random()-.5).find(c=>!used.has(c.li));if(a)used.add(a.li);return a};
+  for(let n=0;n<3;n++){const c=pickC();if(!c)break;const v=VOCAB[c.h.i],L=LINES[c.li];
+   const wr=[...new Set(VOCAB.filter(x=>x.m!==v.m).sort(()=>Math.random()-.5).slice(0,3).map(x=>x.m))];const ch=[...wr,v.m].sort(()=>Math.random()-.5);
+   qs.push({q:L.text,ko:`🔎 「${c.h.x}」의 뜻은?`,choices:ch,answer:ch.indexOf(v.m),say:L.text,why:`${v.w}${v.r!==v.w?" ("+v.r+")":""} = ${v.m} · ${v.u}과`})}
+  for(let n=0;n<2&&pgl.length>=1;n++){const pi=pgl[Math.floor(Math.random()*pgl.length)],P=PATS[pi],g=pg.get(pi)[0];
+   const fns=[...new Set(PATS.map(x=>x.fn).filter(f=>f!==P.fn))].sort(()=>Math.random()-.5).slice(0,3);if(fns.length<3)continue;const ch=[...fns,P.fn].sort(()=>Math.random()-.5);
+   qs.push({q:LINES[g.li].text,ko:`📐 「${g.frag}」에 쓰인 교과서 문형은?`,choices:ch,answer:ch.indexOf(P.fn),say:LINES[g.li].text,why:`${P.ja} — ${P.note}`})}
+  for(let n=0;n<2;n++){const c=pickC();if(!c)break;const L=LINES[c.li],ans=c.h.x;
+   const pool=VOCAB.filter(v=>v.w!==ans&&v.w.length>=2&&!v.w.includes("～")&&(/[一-龥]/.test(v.w)===/[一-龥]/.test(ans))).map(v=>v.w);const wr=[...new Set(pool)].sort(()=>Math.random()-.5).slice(0,3);if(wr.length<3)continue;const ch=[...wr,ans].sort(()=>Math.random()-.5);
+   qs.push({q:L.text.slice(0,c.h.s)+"＿＿＿"+L.text.slice(c.h.e),ko:L.ko||"✏️ 빈칸에 들어갈 말은?",choices:ch,answer:ch.indexOf(ans),why:`정답: ${ans} (${VOCAB[c.h.i].m})`})}
+  if(!qs.length){box.innerHTML="<p class='note'>퀘스트를 만들 재료가 부족해요. 공부 범위를 넓혀 보세요.</p>";return}
+  let sc=0,dn=0;const t=qs.length;
+  renderQuiz(box,qs.sort(()=>Math.random()-.5),"",(q,ok)=>{dn++;if(ok)sc++;dailyAdd(!!ok);
+   if(dn===t){const pts=Math.round(sc/t*100),nb=pts>(+(localStorage.getItem(key)||0));if(nb)try{localStorage.setItem(key,pts)}catch(e){}
+    const m=document.createElement("div");m.className="item";m.innerHTML=`<div style="text-align:center;font-size:20px;padding:6px">${pts===100?"🏅 완벽해요! 배지 획득":pts>=60?"👏 잘했어요":"💪 한 번 더 도전!"}<div class="sm">${pts}점${nb?" · 새 최고 기록!":""}</div></div>`;setTimeout(()=>box.appendChild(m),0)}});
+ };
+ btn.onclick=mk;b.appendChild(btn);b.appendChild(box);
+}
 function notesCloze(b){
  const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(h.x.length>=2)cand.push({li,h})}));
  if(!cand.length){b.innerHTML="<p class='note'>빈칸으로 만들 표현이 없어요. 공부 범위를 넓혀 보세요.</p>";return}
