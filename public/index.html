@@ -627,10 +627,10 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-1500</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-1520</span></footer>
 </div>
 
-<div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button></div></div>
+<div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button><a class="gh" id="kpnv" target="_blank" rel="noopener" style="text-decoration:none">📖 네이버 일본어사전</a></div></div>
 <div id="modal" hidden>
  <div id="mc" role="dialog" aria-modal="true">
   <div id="mn"></div><div id="mw"></div><div id="mr"></div><div id="mm"></div>
@@ -2116,6 +2116,7 @@ document.addEventListener("click",async e=>{
  e.stopPropagation();e.preventDefault();
  document.querySelectorAll(".kw.on").forEach(x=>x.classList.remove("on"));k.classList.add("on");
  const surf=k.dataset.s,base=k.dataset.b,read=k.dataset.r;KWSURF=read||surf;
+ $("kpnv").href="https://ja.dict.naver.com/#/search?query="+encodeURIComponent(base||surf);
  $("kpop").hidden=false;$("kpw").textContent=surf;$("kpr").textContent=read+(base&&base!==surf?`  ·  원형 ${base}`:"");$("kpm").textContent="뜻 찾는 중…";$("kps").textContent="";
  const info=await kwInfo(surf,base,read);
  if(KWSURF!==(read||surf))return;
