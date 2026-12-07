@@ -676,7 +676,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3030</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3040</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -951,7 +951,7 @@ function drawCard(){
  $("mc").style.setProperty("--c",UC(v.u));
  $("mn").textContent=(rv?"🔁 복습 ":"")+`${v.u}과 ${v.p?"· "+v.p+"쪽 ":""}· ${CI+1}/${CL.length}`+(v.g?` · ${GN[v.g]}`:"")+(v.pos?` · ${v.pos}`:"");
  $("mw").textContent=v.w;
- $("mr").textContent=(CSHOW&&v.r!==v.w?v.r:"")+(!KJON&&v.w0!==v.r?`(${v.w0})`:"")+(hanjaOf(v.w0)&&CSHOW?`  · 한자음 ${hanjaOf(v.w0)}${kanjiGloss(v.w0)?" ("+kanjiGloss(v.w0)+")":""}`:"");
+ $("mr").textContent=(CSHOW&&v.r!==v.w?v.r:"")+(!KJON&&v.w0!==v.r?`(${v.w0})`:"");
  $("mm").textContent=CSHOW?v.m:"";
  $("mshow").hidden=CSHOW;
  $("mknow").textContent=KNOWN.has(kkey(v))?"✔ 외웠어요 (취소)":"외웠어요";
@@ -2264,7 +2264,7 @@ document.addEventListener("click",async e=>{
  if(KWSURF!==(read||surf))return;
  if(info.read&&!read)$("kpr").textContent=info.read;
  $("kpm").textContent=info.ko||info.en||"뜻을 찾지 못했어요";
- const hw=base&&/[一-龥]/.test(base)?base:surf,hj=hanjaOf(hw),kg=kanjiGloss(hw);if(hj)$("kpm").textContent+=`\n[한자음 ${hj}]`+(kg?`  ${kg}`:"");
+
  $("kps").textContent=info.jm?`사전(JMdict-ko) · ${info.how}${info.low?" · 신뢰도 낮음 표시":""}`:info.src?(info.src+(info.src.startsWith("사전")?(info.ko?` · ${info.how||"기계번역"}이라 어색할 수 있어요`:" · 한국어로 옮기지 못해 영어 뜻을 보여 줘요"):"")+(info.en&&info.ko&&info.src.startsWith("사전")?` — 영어: ${info.en}`:"")):"";
 },true);
 
@@ -2863,7 +2863,7 @@ let LABORT=null,LARM=false;
 const lq=h=>`<div class="quiz lsq">${h}</div>`;
 function fb(ok,msg,say){return new Promise(res=>{const f=$("lfoot");f.className=ok?"ok":"bad";f.innerHTML=`<div class="fbt">${ok?"✔ 정답이에요!":"✖ 아쉬워요"}</div><div class="fbm">${esc(msg||"")}</div><button class="btn" id="lgo" style="width:100%">계속</button>`;if(say)speakSeq([say]);$("lgo").onclick=()=>res();LABORT=()=>res()})}
 function stepIntro(st){return new Promise(res=>{const v=st.v,e=st.ex;$("lfoot").className="";$("lfoot").innerHTML=`<button class="btn" id="lgo" style="width:100%">계속</button>`;
- $("lbody").innerHTML=lq(`<div class="lask">새 단어${v.ws?" · 학습지":""}</div><div class="lbig">${esc(v.r)}</div>${v.w0!==v.r?`<div class="sm" style="text-align:center">${KJON?"":"("}${esc(v.w0)}${KJON?"":")"}${hanjaOf(v.w0)?` · 한자음 ${esc(hanjaOf(v.w0))}`:""}</div>`:""}<div class="lmean">${esc(v.m)}</div><div style="text-align:center"><button class="gh" id="lsay">🔊 듣기</button></div>${e?`<div class="lex"><div class="sm">예문</div><div class="jp" style="font-size:18px;margin:2px 0">${esc(e.l.ja)}</div><div class="sm">${esc(e.l.ko)}</div><button class="gh" id="lsay2" style="margin-top:6px">🔊 예문 듣기</button></div>`:""}`);
+ $("lbody").innerHTML=lq(`<div class="lask">새 단어${v.ws?" · 학습지":""}</div><div class="lbig">${esc(v.r)}</div>${v.w0!==v.r?`<div class="sm" style="text-align:center">${KJON?"":"("}${esc(v.w0)}${KJON?"":")"}</div>`:""}<div class="lmean">${esc(v.m)}</div><div style="text-align:center"><button class="gh" id="lsay">🔊 듣기</button></div>${e?`<div class="lex"><div class="sm">예문</div><div class="jp" style="font-size:18px;margin:2px 0">${esc(e.l.ja)}</div><div class="sm">${esc(e.l.ko)}</div><button class="gh" id="lsay2" style="margin-top:6px">🔊 예문 듣기</button></div>`:""}`);
  $("lsay").onclick=()=>speakSeq([v.r]);if(e)$("lsay2").onclick=()=>speakSeq([e.l.ja]);speakSeq([v.r]);$("lgo").onclick=()=>res(true);LABORT=()=>res(null)})}
 function stepInfo(st){return new Promise(res=>{$("lfoot").className="";$("lfoot").innerHTML=`<button class="btn" id="lgo" style="width:100%">알겠어요</button>`;
  $("lbody").innerHTML=lq(`<div class="lask">${esc(st.title)}</div><div class="linfo">${st.html}</div>`);$("lgo").onclick=()=>res(true);LABORT=()=>res(null)})}
