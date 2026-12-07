@@ -1111,7 +1111,7 @@ body.navhide #minihandle{opacity:.6}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9790</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9810</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1659,7 +1659,17 @@ function songIds(){
  return [...c].sort((a,b)=>VOCAB[a].u-VOCAB[b].u||a-b);
 }
 let TRQUOTA=false;
+async function gtx(t){const r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=ko&dt=t&q="+encodeURIComponent(t.slice(0,400)));if(!r.ok)throw new Error("gtx "+r.status);const j=await r.json();return((j&&j[0])||[]).map(x=>x&&x[0]||"").join("").trim()}
+let GTXBAD=0;
+async function trGoogle(texts){
+ if(GTXBAD>=3)throw new Error("nogtx");
+ const out=new Array(texts.length).fill("");let fail=0;
+ for(let s=0;s<texts.length;s+=6)await Promise.all(texts.slice(s,s+6).map(async(t,k)=>{try{out[s+k]=await gtx(t)}catch(e){fail++}}));
+ if(out.every(x=>!x)){GTXBAD++;throw new Error("fail")}
+ GTXBAD=0;return{engine:"google",t:out.map((ko,i)=>({i,ko,n:""}))};
+}
 async function trBrowser(texts,email){
+ try{return await trGoogle(texts)}catch(e){}
  const out=new Array(texts.length).fill("");let quota=false;
  for(let s=0;s<texts.length;s+=5){
   await Promise.all(texts.slice(s,s+5).map(async(t,k)=>{
@@ -1724,7 +1734,20 @@ function bmWord(w){
  if(/래요$/.test(w))return w.slice(0,-1);
  if(/[네군지데]요$/.test(w)||/[아어여해와워봐줘셔써내가나사자타파마바라]요$/.test(w))return w.slice(0,-1);
  return w}
-function banmal(t){return String(t||"").replace(/[가-힣]+/g,bmWord)}
+const DANGSIN={"당신":"너","당신의":"네","당신은":"넌","당신이":"네가","당신을":"널","당신에게":"너한테","당신도":"너도","당신과":"너랑","당신께":"너한테","당신처럼":"너처럼","당신께서":"네가","당신에게는":"너한테는"};
+function bmWord2(w){
+ if(DANGSIN[w])return DANGSIN[w];
+ let m;
+ if((m=/^(.*)하(십시오|시오|소서|시옵소서)$/.exec(w)))return m[1]+"해";
+ if((m=/^(.+?)(십시오|시오)$/.exec(w))){const st=m[1];if(st==="주")return"줘";if(st==="마")return"마";const d=bmDec(st.slice(-1));if(d&&d[2]===0){const r=bmOpen(st.slice(-1)+"")||null}return st+bmAA(st)}
+ if((m=/^(.+)(하오|하소)$/.exec(w)))return m[1]+"해";
+ if((m=/^(.+)[소오]$/.exec(w))&&/(있|없|좋|같|싫|많|아니)[소오]$/.test(w))return w.slice(0,-1)+"어";
+ if(/(았|었|였|했|겠)다$/.test(w)&&w.length>=3)return w.slice(0,-1)+"어";
+ if((m=/^(.+)는다$/.exec(w)))return m[1]+"어";
+ if((m=/^(.*)([가-힣])다$/.exec(w))){const d=bmDec(m[2]);if(d&&d[2]===4){const b=bmCom(d[0],d[1],0);const r=bmOpen(b);return m[1]+(r||b)}}
+ if(/^(.+)(고요|니요|라요|터요)$/.test(w)&&!/(중요|필요|수요|소요|주요)$/.test(w))return w.slice(0,-1);
+ return bmWord(w)}
+function banmal(t){return String(t||"").replace(/[가-힣]+/g,bmWord2)}
 /* 번역에 일본어가 그대로 남은 줄은 다른 엔진으로 다시 번역 */
 const needKo=t=>/[\u3040-\u30ff\u4e00-\u9fff]/.test(t||"");
 const jpLeft=t=>/[\u3040-\u30ff\u4e00-\u9fff]/.test(t||"");

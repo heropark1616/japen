@@ -23,7 +23,28 @@ async function deeplTranslate(lines) {
   return out;
 }
 
+async function gtxTranslate(lines) {
+  const out = new Array(lines.length).fill("");
+  for (let s = 0; s < lines.length; s += 6) {
+    await Promise.all(
+      lines.slice(s, s + 6).map(async (text, k) => {
+        try {
+          const r = await fetch(
+            `https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=ko&dt=t&q=${encodeURIComponent(text.slice(0, 400))}`
+          );
+          if (!r.ok) return;
+          const j = await r.json();
+          out[s + k] = ((j && j[0]) || []).map((x) => (x && x[0]) || "").join("").trim();
+        } catch (e) { /* 이 줄은 건너뜀 */ }
+      })
+    );
+  }
+  return out;
+}
+
 async function freeTranslate(lines) {
+  const g = await gtxTranslate(lines);
+  if (g.some((x) => x)) return { out: g, quota: false };
   const email = process.env.MYMEMORY_EMAIL ? `&de=${encodeURIComponent(process.env.MYMEMORY_EMAIL)}` : "";
   const out = new Array(lines.length).fill("");
   let quota = false;
