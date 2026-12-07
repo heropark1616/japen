@@ -3,6 +3,7 @@ module.exports = (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   res.json({
     spotifyClientId: process.env.SPOTIFY_CLIENT_ID || "",
+    hasDeepL: !!process.env.DEEPL_API_KEY,
     hasAI: !!process.env.ANTHROPIC_API_KEY,
     myMemoryEmail: process.env.MYMEMORY_EMAIL || "",
   });

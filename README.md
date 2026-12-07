@@ -13,6 +13,7 @@
 1. 이 폴더를 GitHub 저장소로 올립니다.
 2. https://vercel.com 에서 **Add New → Project** → 저장소를 고릅니다. (Framework: Other, 빌드 설정은 그대로)
 3. **Environment Variables**에 아래를 넣고 Deploy 합니다.
+   - `DEEPL_API_KEY` : (선택) DeepL 무료 키(`:fx`로 끝나요). 있으면 한글 해석을 DeepL로 먼저 번역해요. 키는 코드에 넣지 말고 환경변수로만 넣으세요.
    - `ANTHROPIC_API_KEY` : https://console.anthropic.com 에서 발급한 키 (필수)
    - `ACCESS_CODE` : 아무 비밀 문구 (권장. 넣으면 이 코드를 아는 사람만 AI를 쓸 수 있어 요금 폭탄을 막아요)
    - `ANTHROPIC_MODEL` : 비워 두면 claude-sonnet-5-5

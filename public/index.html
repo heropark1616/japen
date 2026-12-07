@@ -478,6 +478,10 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
 #mch .ch button.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 22%,var(--card));color:var(--ink)}
 #mch .ch button[disabled]{opacity:1}
 #mfb.ok #mfbt{color:var(--ok)}#mfb.bad #mfbt{color:var(--bad)}
+/* 기본 배경: 애플 느낌의 은은한 그라데이션 (앨범 색 배경이 없을 때) */
+body:not(.fx){background-color:var(--bg)!important;background-image:radial-gradient(70vmax 55vmax at 6% -4%,rgba(110,165,255,.30),transparent 62%),radial-gradient(60vmax 50vmax at 104% 14%,rgba(255,165,210,.28),transparent 62%),radial-gradient(70vmax 55vmax at 78% 108%,rgba(150,225,205,.28),transparent 62%),radial-gradient(55vmax 45vmax at -6% 96%,rgba(255,205,150,.24),transparent 62%)!important;background-attachment:fixed!important;background-size:auto!important}
+body:not(.fx) .card{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(22px);backdrop-filter:saturate(1.5) blur(22px)}
+@media (prefers-color-scheme:dark){body:not(.fx){background-image:radial-gradient(70vmax 55vmax at 6% -4%,rgba(60,110,230,.34),transparent 62%),radial-gradient(60vmax 50vmax at 104% 14%,rgba(190,80,150,.28),transparent 62%),radial-gradient(70vmax 55vmax at 78% 108%,rgba(40,140,130,.28),transparent 62%),radial-gradient(55vmax 45vmax at -6% 96%,rgba(190,120,50,.22),transparent 62%)!important}}
 </style>
 </head>
 <body>
@@ -686,7 +690,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1210,6 +1214,7 @@ async function trChrome(texts){
 }
 async function trBatch(idx){
  const cfg=await CFG,texts=idx.map(i=>LINES[i].text);
+ if(cfg.hasDeepL){try{const j=await api("/api/analyze",{method:"POST",body:JSON.stringify({title:STITLE,lines:texts})});if(j&&j.engine==="deepl")return j}catch(e){}}
  try{return await trChrome(texts)}catch(e){}
  if(!cfg.hasAI&&!TRQUOTA){try{return await trBrowser(texts,cfg.myMemoryEmail)}catch(e){if(e.message==="quota")TRQUOTA=true}}
  return api("/api/analyze",{method:"POST",body:JSON.stringify({title:STITLE,lines:texts})});
@@ -1258,7 +1263,7 @@ async function translateAll(){
    const j=await trBatch(idx);
    (j.t||[]).forEach(x=>{const li=idx[x.i];if(li==null)return;LINES[li].ko=banmal(x.ko||"");LINES[li].nt=x.n||"";
     const el=$("lyr").children[li];if(el){el.querySelector(".ko").textContent=LINES[li].ko;el.querySelector(".nt").textContent=LINES[li].nt}});
-   done+=idx.length;FREE=j.engine==="free";$("tstat").textContent=`해석 ${done}/${n}줄`;
+   done+=idx.length;FREE=j.engine==="free";if(j.engine==="deepl")FREE=false;$("tstat").textContent=`해석 ${done}/${n}줄`;
   }catch(e){$("serr").hidden=false;$("serr").textContent="한글 해석 실패: "+e.message;$("tstat").textContent="";return}
  }
  try{localStorage.setItem(ck,JSON.stringify(LINES.map(l=>[l.ko,l.nt])))}catch(e){}
@@ -1722,7 +1727,7 @@ function showLyricList(items){
   li.onclick=()=>pickLyric(t);L.appendChild(li)});
 }
 async function pickLyric(t){
- const keepId=(ytMode&&CURTRACK&&String(CURTRACK).startsWith("yt_"))?CURTRACK:null,keepArt=keepId?ART:"";
+ const keepId=CURTRACK||null,keepArt=keepId?ART:"";if(keepId)try{localStorage.removeItem("ut_tr_"+keepId);localStorage.removeItem("ut_pl_"+keepId)}catch(e){}
  pickCollapse(true);if(!keepId)ytOff();$("qerr").hidden=true;$("tstat").textContent="가사 불러오는 중…";
  try{
   const j=await api("/api/lyrics?id="+t.id);
@@ -1730,7 +1735,7 @@ async function pickLyric(t){
   if(!lines.length)throw new Error("가사가 비어 있어요.");
   CURTRACK=keepId;ART=keepArt;if(!keepId)resetTheme();SQUERY=t.title+" "+t.artist;PASTED=!keepId;LTOKEN++;
   startSong(`${t.title} · ${t.artist}`,lines);if(!keepId)recAdd({id:"lrc"+t.id,lyric:t.id,name:t.title,artists:[t.artist]});
-  if(keepId){$("seek").disabled=false;$("pp").disabled=false;if(!j.synced)try{autoTime(YTP.getDuration()||0)}catch(e){};$("tstat").textContent="가사를 바꿨어요. 싱크가 어긋나면 싱크 보정으로 맞춰 보세요.";return}
+  if(keepId){$("seek").disabled=false;$("pp").disabled=false;if(!j.synced)try{autoTime(ytMode?(YTP.getDuration()||0):(SPS.dur/1000||0))}catch(e){};$("tstat").textContent="가사를 바꿨어요. 싱크가 어긋나면 싱크 보정으로 맞춰 보세요.";return}
   $("tstat").textContent=j.synced?"가사를 불러왔어요. 재생하려면 YouTube 링크를 붙여 주세요.":"시간 정보가 없는 가사예요. YouTube 링크를 붙이면 재생 시간에 맞춰 자동으로 배정해요.";
  }catch(e){pickCollapse(false);$("tstat").textContent="";$("qerr").hidden=false;$("qerr").textContent=e.message}
 }

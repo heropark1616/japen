@@ -3,6 +3,26 @@
 // - 없으면: 무료 번역(MyMemory)으로 대체 (품질이 낮고 메모 없음)
 const { guard, claude, extractJSON } = require("./_util");
 
+// DeepL (DEEPL_API_KEY가 있을 때만). 키는 Vercel 환경변수에만 두고 코드에는 넣지 않아요.
+async function deeplTranslate(lines) {
+  const key = process.env.DEEPL_API_KEY;
+  const host = key.endsWith(":fx") ? "api-free.deepl.com" : "api.deepl.com";
+  const out = new Array(lines.length).fill("");
+  for (let s = 0; s < lines.length; s += 40) {
+    const chunk = lines.slice(s, s + 40);
+    const r = await fetch(`https://${host}/v2/translate`, {
+      method: "POST",
+      headers: { Authorization: `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ text: chunk, source_lang: "JA", target_lang: "KO" }),
+    });
+    if (r.status === 456) throw new Error("DeepL 이번 달 무료 한도를 다 썼어요.");
+    if (!r.ok) throw new Error("DeepL 오류 " + r.status);
+    const j = await r.json();
+    (j.translations || []).forEach((t, k) => { out[s + k] = t.text || ""; });
+  }
+  return out;
+}
+
 async function freeTranslate(lines) {
   const email = process.env.MYMEMORY_EMAIL ? `&de=${encodeURIComponent(process.env.MYMEMORY_EMAIL)}` : "";
   const out = new Array(lines.length).fill("");
@@ -36,6 +56,12 @@ module.exports = async (req, res) => {
     if (!lines.length) return res.status(400).json({ error: "no_lines" });
     const title = String(body.title || "").slice(0, 100);
 
+    if (!process.env.ANTHROPIC_API_KEY && process.env.DEEPL_API_KEY) {
+      try {
+        const out = await deeplTranslate(lines);
+        return res.json({ engine: "deepl", t: out.map((ko, i) => ({ i, ko, n: "" })) });
+      } catch (e) { /* 실패하면 아래 무료 번역으로 */ }
+    }
     if (!process.env.ANTHROPIC_API_KEY) {
       const { out, quota } = await freeTranslate(lines);
       if (quota && out.every((x) => !x))
