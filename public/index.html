@@ -793,7 +793,7 @@ body:not(.mood) #lyr .ln .ko{color:color-mix(in srgb,var(--ink) 62%,transparent)
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1816,9 +1816,13 @@ const MV=["--bg","--card","--ink","--mute","--line","--soft","--ac","--acx","--s
 function palVars(dark){
  const P=TH||[],out={};
  /* 애플 뮤직처럼: 앨범의 두 색을 부드럽게 번지는 그라데이션으로 */
- const vivid=[...P].sort((x,y)=>(y.s||0)*(1-Math.abs(2*(y.l||.5)-1))-(x.s||0)*(1-Math.abs(2*(x.l||.5)-1)));
+ const hdist=(x,y)=>{const t=Math.abs(x-y)%360;return Math.min(t,360-t)};
+ const mw=Math.max(...P.map(c=>c.w||1),1);
+ const big=P.filter(c=>(c.w||mw)>=mw*.22);
+ const vivid=[...(big.length?big:P)].sort((x,y)=>(y.s||0)*(1-Math.abs(2*(y.l||.5)-1))-(x.s||0)*(1-Math.abs(2*(x.l||.5)-1)));
  const A=vivid[0]||{h:255,s:.5,l:.5};
- let B=P.find(c=>c!==A&&Math.min(Math.abs(c.h-A.h),360-Math.abs(c.h-A.h))>=18&&(c.s||0)>.2)||{h:((A.h>15&&A.h<100?A.h-34:A.h+32)+360)%360,s:A.s};
+ /* 앨범에 실제로 있는 비슷한 계열 색만 짝으로 쓰고, 없으면 같은 계열로 살짝만 이동 */
+ let B=big.find(c=>c!==A&&hdist(c.h,A.h)>=14&&hdist(c.h,A.h)<=70&&(c.s||0)>.2)||{h:(A.h+(A.h>15&&A.h<100?-24:24)+360)%360,s:A.s};
  const dn=Math.min(1,(P.dk||0)/.55);
  const hs=[A.h,B.h,(A.h+B.h)/2,A.h-14],ss=[A.s,B.s,(A.s+B.s)/2,A.s];
  for(let i=0;i<4;i++){
