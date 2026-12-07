@@ -676,7 +676,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3030</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -703,8 +703,7 @@ const JMC=new Map();
 function jmHash(k){let x=5381;for(const ch of k)x=((x*33)+ch.codePointAt(0))>>>0;return x%64}
 async function jmGet(k){if(!k)return null;const b=jmHash(k);if(!JMC.has(b))JMC.set(b,fetch(`jm/${b}.json`).then(r=>r.ok?r.json():{}).catch(()=>({})));const sh=await JMC.get(b);return sh[k]||null}
 async function jmFind(base,surf){for(const k of [base,surf]){const e=await jmGet(k);if(e&&e.length){
-  const num=["①","②","③"],fmt=x=>x[2].map((m,i)=>(x[2].length>1?num[i]+" ":"")+m).join("  ");
-  const top=e.slice(0,2);const ko=top.map(x=>`${top.length>1?`${x[0]}${x[1]?"("+x[1].split("・")[0]+")":""}: `:""}${fmt(x)}`).join("\n");
+  const ko=e[0][2].slice(0,2).map(m=>m.split("; ").slice(0,2).join(", ")).join(" / ");
   return{src:"사전(JMdict-ko)",ko,read:e[0][0],how:"AI가 번역한 사전이라 틀릴 수 있어요",low:e[0][3],jm:true}}}return null}
 let KJK=null;fetch("kanji-ko.json").then(r=>r.json()).then(j=>{KJK=j}).catch(()=>{});
 function kanjiGloss(w){if(!KJK||!w)return"";return[...w].filter(c=>KJK[c]).map(c=>`${c} ${KJK[c][0]}`).join(" · ")}
