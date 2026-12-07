@@ -4,17 +4,24 @@
 const { guard, claude, extractJSON } = require("./_util");
 
 // DeepL (DEEPL_API_KEY가 있을 때만). 키는 Vercel 환경변수에만 두고 코드에는 넣지 않아요.
-async function deeplTranslate(lines) {
+async function deeplTranslate(lines, title) {
   const key = process.env.DEEPL_API_KEY;
   const host = key.endsWith(":fx") ? "api-free.deepl.com" : "api.deepl.com";
   const out = new Array(lines.length).fill("");
   for (let s = 0; s < lines.length; s += 40) {
     const chunk = lines.slice(s, s + 40);
-    const r = await fetch(`https://${host}/v2/translate`, {
-      method: "POST",
-      headers: { Authorization: `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ text: chunk, source_lang: "JA", target_lang: "KO" }),
+    const send = (extra) =>
+      fetch(`https://${host}/v2/translate`, {
+        method: "POST",
+        headers: { Authorization: `DeepL-Auth-Key ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify(Object.assign({ text: chunk, source_lang: "JA", target_lang: "KO" }, extra)),
+      });
+    // 노래 가사 조각이라 앞뒤 문맥을 같이 줘야 뜻이 덜 틀려요 (문맥 자체는 번역되지 않아요)
+    let r = await send({
+      model_type: "quality_optimized",
+      context: ("歌詞" + (title ? "「" + title + "」" : "") + ": " + lines.join(" / ")).slice(0, 900),
     });
+    if (r.status === 400) r = await send({});
     if (r.status === 456) throw new Error("DeepL 이번 달 무료 한도를 다 썼어요.");
     if (!r.ok) throw new Error("DeepL 오류 " + r.status);
     const j = await r.json();
@@ -79,7 +86,7 @@ module.exports = async (req, res) => {
 
     if (!process.env.ANTHROPIC_API_KEY && process.env.DEEPL_API_KEY) {
       try {
-        const out = await deeplTranslate(lines);
+        const out = await deeplTranslate(lines, title);
         return res.json({ engine: "deepl", t: out.map((ko, i) => ({ i, ko, n: "" })) });
       } catch (e) { /* 실패하면 아래 무료 번역으로 */ }
     }
