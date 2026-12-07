@@ -429,7 +429,7 @@ body.fx #bgfx{opacity:1}
 @keyframes fl4{to{transform:translate(-12vmax,-16vmax) scale(1.2)}}
 #bgart{position:absolute;inset:-12%;background-size:cover;background-position:center;filter:blur(64px) saturate(1.6);opacity:0;transform:scale(1.25);transition:opacity 1.6s ease,background-image 0s}
 body.fx #bgart{opacity:.3}
-body.fx:not(.mood) #bgart{opacity:.22}
+body.fx:not(.mood) #bgart{opacity:.34}
 #bgvig{position:absolute;inset:0;background:radial-gradient(120% 95% at 50% 35%,transparent 45%,rgba(0,0,0,.5));opacity:0;transition:opacity 1.4s}
 body.mood #bgvig{opacity:1}
 #bggrain{position:absolute;inset:0;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
@@ -799,7 +799,7 @@ body:not(.mood) #lyr .ln .ko{color:color-mix(in srgb,var(--ink) 62%,transparent)
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1852,7 +1852,7 @@ function palVars(dark){
  const hs=[A.h,B.h,(A.h+B.h)/2,A.h-14],ss=[A.s,B.s,(A.s+B.s)/2,A.s];
  for(let i=0;i<4;i++){
   if(dark){const sat=Math.round(Math.min(78,Math.max(48,(ss[i]||.5)*100*.95)));const L=[34,25,29,18][i]*(1-.2*dn);out["--p"+(i+1)]=`hsl(${Math.round(hs[i])} ${sat}% ${L}%)`}
-  else{const sat=Math.round(Math.min(88,Math.max(52,(ss[i]||.5)*100)));const L=[80,84,78,88][i];out["--p"+(i+1)]=`hsl(${Math.round(hs[i])} ${sat}% ${L}%)`}
+  else{const sat=Math.round(Math.min(95,Math.max(62,(ss[i]||.5)*100*1.1)));const L=[72,78,68,84][i];out["--p"+(i+1)]=`hsl(${Math.round(hs[i])} ${sat}% ${L}%)`}
  }
  return out;
 }
@@ -1872,7 +1872,7 @@ function syncMood(){
   MV.forEach(k=>r.removeProperty(k));
   if(fx){
    const h=H;
-   const v=Object.assign({},LIGHT,{"--bg":`hsl(${h} 60% 95%)`,"--card":`hsl(${h} 60% 99% / .78)`,"--stage":`hsl(${h} 60% 99% / .7)`,"--soft":`hsl(${h} 60% 92% / .8)`,"--line":`hsla(${h},25%,30%,.14)`,"--ink":"#1d1d1f","--mute":"#6e6e73","--ac":`hsl(${AC} 80% 46%)`,"--acx":"#fff","--shd":`hsl(${h} 30% 30% / .12)`},palVars(false));
+   const v=Object.assign({},LIGHT,{"--bg":`hsl(${h} 70% 96%)`,"--card":`hsl(${h} 60% 99% / .78)`,"--stage":`hsl(${h} 60% 99% / .7)`,"--soft":`hsl(${h} 60% 92% / .8)`,"--line":`hsla(${h},25%,30%,.14)`,"--ink":"#1d1d1f","--mute":"#6e6e73","--ac":`hsl(${AC} 80% 46%)`,"--acx":"#fff","--shd":`hsl(${h} 30% 30% / .12)`},palVars(false));
    Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
   }else if(localStorage.getItem("ut_mood")==="0"){Object.keys(LIGHT).forEach(k=>r.setProperty(k,LIGHT[k]))}
  }
