@@ -129,6 +129,7 @@ textarea{min-height:80px;resize:vertical}
 .t1{background:var(--g1)}.t2{background:var(--g2)}.t3{background:var(--g3)}
 .cjs{margin-top:4px;display:flex;flex-direction:column;gap:2px;font-size:13px}.cj{opacity:.9}mark.oth{background:none;border-bottom:2px dotted var(--mute)}
 .kjs{font-size:.78em;opacity:.7;margin-left:3px}
+.hrow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}.hrow .hw{flex:1;min-width:0}.hk{min-width:38px}.hk.on{background:#34c759;color:#fff}.bar{height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#34c759}.vf{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:15px}.vf i{font-style:normal;font-size:11px;opacity:.6;margin-right:4px}.field{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:inherit;font-size:16px;box-sizing:border-box}
 mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{background:var(--tb)}mark.g1{background:var(--g1)}mark.g2{background:var(--g2)}mark.g3{background:var(--g3)}
 .res{list-style:none;margin:10px 0 0;padding:0}
 .res img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
@@ -496,7 +497,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <button role="tab" aria-selected="false" data-tab="exam"><span class="ni">📝</span><span class="nl">시험</span></button>
 </nav>
 <div id="learnseg" class="seg" role="tablist" hidden>
- <button data-seg="path">경로</button><button data-seg="unit">단원</button><button data-seg="kana">가나</button>
+ <button data-seg="path">경로</button><button data-seg="unit">단원</button><button data-seg="vocab">단어</button><button data-seg="verb">동사</button><button data-seg="kana">가나</button>
 </div>
 
 <main>
@@ -662,6 +663,8 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  </section>
 </div>
 </main>
+<div id="p-vocab" role="tabpanel" hidden><section class="card"><div id="vhub"></div></section></div>
+<div id="p-verb" role="tabpanel" hidden><section class="card"><div id="bhub"></div></section></div>
 <div id="p-path" role="tabpanel" hidden>
  <section class="card"><h2>🗺️ 학습 경로</h2><p class="note" style="margin-top:0">레슨을 하나씩 깨 나가요. 단어는 히라가나(읽는 법)를 중심으로 익히고, 한자는 작게 곁들여 보여 줘요.</p><div id="pathbox"></div></section>
 </div>
@@ -673,7 +676,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2830</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2900</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -727,16 +730,18 @@ $("voicesel").onchange=()=>{VSEL=$("voicesel").value;try{localStorage.setItem("u
 $("voicetest").onclick=()=>speak("はじめまして。よろしくお願いします。");
 /* ---------- 탭 ---------- */
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-let LSEG="path";try{const x=localStorage.getItem("ut_lseg");if(["path","unit","kana"].includes(x))LSEG=x}catch(e){}
+let LSEG="path";try{const x=localStorage.getItem("ut_lseg");if(["path","unit","vocab","verb","kana"].includes(x))LSEG=x}catch(e){}
 function showTab(n){
  if(n==="learn")n=LSEG;
- if(n==="book")n=LSEG;const learn=["path","unit","kana","book"].includes(n);
+ if(n==="book")n=LSEG;const learn=["path","unit","vocab","verb","kana","book"].includes(n);
  if(learn){LSEG=n;try{localStorage.setItem("ut_lseg",n)}catch(e){}}
  const grp=learn?"learn":n;
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===grp));
  document.querySelectorAll("#learnseg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.seg===n));
  $("learnseg").hidden=!learn;$("scopebox").hidden=false;
- ["path","song","unit","kana","book","exam"].forEach(t=>$("p-"+t).hidden=t!==n);
+ ["path","song","unit","vocab","verb","kana","book","exam"].forEach(t=>$("p-"+t).hidden=t!==n);
+ if(n==="vocab"&&window.renderVocabHub)renderVocabHub();
+ if(n==="verb"&&window.renderVerbHub)renderVerbHub();
  if(n==="exam"&&window.renderExamHome)renderExamHome();
  if(n==="kana")renderKana();
  if(n==="path"&&window.renderPath)renderPath();
@@ -2722,7 +2727,7 @@ function examResult(qs,ans,sec,unitsLabel){
 let FZ=0;try{FZ=Math.max(-1,Math.min(2,+localStorage.getItem("ut_fz")||0))}catch(e){}
 function applyFz(){["-1","1","2"].forEach(n=>document.body.classList.toggle("fz"+n,+n===FZ));try{localStorage.setItem("ut_fz",FZ)}catch(e){}$("fzm").disabled=FZ<=-1;$("fzp").disabled=FZ>=2}
 function applyKJ(){const b=$("kjtog");b.textContent=KJON?"한자 ON":"한자 OFF";b.setAttribute("aria-pressed",KJON);try{localStorage.setItem("ut_kj",KJON?"1":"0")}catch(e){}}
-$("kjtog").onclick=()=>{KJON=!KJON;applyKJ();try{renderUnit();renderRecent();renderDialog();renderNotes();renderPath();if(!$("modal").hidden)drawCard()}catch(e){}};applyKJ();
+$("kjtog").onclick=()=>{KJON=!KJON;applyKJ();try{renderUnit();renderRecent();renderDialog();renderNotes();renderPath();renderVocabHub();renderVerbHub();if(!$("modal").hidden)drawCard()}catch(e){}};applyKJ();
 $("fzm").onclick=()=>{FZ--;applyFz()};$("fzp").onclick=()=>{FZ++;applyFz()};applyFz();
 
 const SAMPLES=["夜に駆ける YOASOBI","Lemon 米津玄師","ドライフラワー 優里","アイドル YOASOBI"];
@@ -3019,6 +3024,53 @@ function numSteps(L){
  if(C.tsu){shuf(NM_TSU).slice(0,4).forEach(([w,r,m])=>{const d=shuf(NM_TSU.filter(x=>x[1]!==r)).slice(0,3).map(x=>x[1]),ch=shuf([...d,r]);S.push({t:"mc",ask:`「${w}」(${m})의 읽기는?`,q:w,choices:ch,answer:ch.indexOf(r),why:`${w} = ${r}`,sayOk:r})})}
  const mp=shuf(items.filter(x=>x[1]!==null)).slice(0,5).map(([cnt,n],i)=>[nmWrite(n,cnt,i),nmRead(n,cnt)]);if(new Set(mp.map(x=>x[1])).size>=4)S.push({t:"match",pairs:mp});
  return S}
+
+
+/* ---------- 단어 · 동사 모아서 외우기 (단원과 별도) ---------- */
+let VHF="all",VHQ="",VBG=0;
+function hubWords(){
+ const wm=wmGet();let L=allWords().filter(v=>SEL.has(v.u));
+ if(VHF==="new")L=L.filter(v=>!KNOWN.has(kkey(v)));
+ else if(VHF==="weak")L=L.filter(v=>wm[kkey(v)]!==undefined&&wm[kkey(v)]<=2);
+ else if(VHF==="ws")L=L.filter(v=>v.ws);
+ if(VHQ){const q=VHQ.trim();L=L.filter(v=>(v.w0||v.w).includes(q)||v.r.includes(q)||v.m.includes(q))}
+ return L}
+function hubRow(v,onTog){const k=kkey(v),on=KNOWN.has(k);const d=document.createElement("div");d.className="hrow";
+ d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><b>${esc(v.w)}</b>${(v.w0||v.w)!==v.r&&!KJON?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}${v.w!==v.r?`<span class="sm"> ${esc(v.r)}</span>`:""}<div class="sm">${esc(v.m)} · ${v.u}과${v.ws?" · 학습지":""}</div></div><button class="gh hs" aria-label="듣기">🔊</button>`;
+ d.querySelector(".hk").onclick=()=>{KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();onTog()};
+ d.querySelector(".hs").onclick=()=>speak(v.r);return d}
+function renderVocabHub(){
+ const box=$("vhub");if(!box||!VOCAB.length)return;
+ const base=allWords().filter(v=>SEL.has(v.u)),kn=base.filter(v=>KNOWN.has(kkey(v))).length,L=hubWords(),pct=base.length?Math.round(kn/base.length*100):0;
+ const fl=[["all","전체"],["new","아직 안 외움"],["weak","약한 단어"],["ws","학습지"]];
+ box.innerHTML=`<h2>📚 단어 모아서 외우기</h2><p class="note" style="margin-top:0">단원 상관없이 선택한 범위(${[...SEL].sort().join("·")}과)의 모든 단어를 한꺼번에 외워요.</p>
+ <div class="item"><b>외운 단어 ${kn} / ${base.length}</b> <span class="sm">(${pct}%)</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+ <div class="seg" id="vhf">${fl.map(([k,t])=>`<button data-f="${k}" aria-selected="${VHF===k}">${t}</button>`).join("")}</div>
+ <div class="row" style="margin:10px 0"><button class="btn" id="vhcard">📇 카드로 넘겨 보기</button><button class="btn" id="vhles">✏️ 10개 집중 레슨</button></div>
+ <input id="vhq" class="field" placeholder="🔍 단어·뜻 검색" value="${esc(VHQ)}" style="width:100%;margin-bottom:8px"><div class="sm" style="margin-bottom:6px">${L.length}개 · ○를 누르면 외운 걸로 표시돼요</div><div id="vhl"></div>`;
+ box.querySelectorAll("#vhf button").forEach(b=>b.onclick=()=>{VHF=b.dataset.f;renderVocabHub()});
+ $("vhq").oninput=e=>{VHQ=e.target.value;fillV()};
+ const fillV=()=>{const l=hubWords(),w=$("vhl");w.innerHTML="";l.slice(0,200).forEach(v=>w.appendChild(hubRow(v,renderVocabHub)));if(l.length>200){const m=document.createElement("div");m.className="sm";m.textContent=`…외 ${l.length-200}개 (검색이나 필터로 좁혀 보세요)`;w.appendChild(m)}if(!l.length)w.innerHTML="<p class='note'>해당하는 단어가 없어요.</p>"};fillV();
+ $("vhcard").onclick=()=>{const l=hubWords().filter(v=>!v.ws).map(v=>VOCAB.indexOf(v)).filter(i=>i>=0);if(l.length)openCards(shuf(l),0);else alert("카드로 볼 수 있는 단어가 없어요. 레슨으로 해 보세요.")};
+ $("vhles").onclick=()=>{const l=shuf(hubWords().filter(v=>!KNOWN.has(kkey(v)))).slice(0,10);const ws=l.length>=4?l:shuf(hubWords()).slice(0,10);if(ws.length>=4)runLesson({id:"hub-w",kind:"k",title:"단어 집중",words:ws});else alert("단어가 너무 적어요. 범위나 필터를 바꿔 보세요.")}}
+function renderVerbHub(){
+ const box=$("bhub");if(!box||!VOCAB.length)return;
+ const all=VOCAB.filter(v=>v.g&&vconj(v)&&SEL.has(v.u)),L=all.filter(v=>!VBG||v.g===VBG),kn=all.filter(v=>KNOWN.has(kkey(v))).length;
+ box.innerHTML=`<h2>🔤 동사 모아서 외우기</h2><p class="note" style="margin-top:0">동사만 따로 모아, 뜻과 활용(ます·ない·て형)을 같이 외워요.</p>
+ <div class="item"><b>외운 동사 ${kn} / ${all.length}</b><div class="bar"><i style="width:${all.length?Math.round(kn/all.length*100):0}%"></i></div></div>
+ <div class="seg" id="bhg">${[[0,"전체"],[1,"1류"],[2,"2류"],[3,"3류"]].map(([g,t])=>`<button data-g="${g}" aria-selected="${VBG===g}">${t}</button>`).join("")}</div>
+ <div class="row" style="margin:10px 0"><button class="btn" id="bhcard">📇 카드로 외우기</button><button class="btn" id="bhles">✏️ 활용 집중 레슨</button><button class="gh" id="bhrule">📐 활용 규칙표</button></div>
+ <div id="bhl"></div>`;
+ box.querySelectorAll("#bhg button").forEach(b=>b.onclick=()=>{VBG=+b.dataset.g;renderVerbHub()});
+ const w=$("bhl");
+ L.forEach(v=>{const c=vconj(v),k=kkey(v),on=KNOWN.has(k),d=document.createElement("div");d.className="item";
+  d.innerHTML=`<div style="display:flex;align-items:center;gap:8px"><button class="gh hk ${on?"on":""}">${on?"✔":"○"}</button><div style="flex:1"><b style="font-size:18px">${esc(v.w)}</b>${v.w!==v.r?`<span class="sm"> ${esc(v.r)}</span>`:""} <span class="tag t${v.g}">${v.g}류</span><div class="sm">${esc(v.m)} · ${v.u}과</div></div><button class="gh hs">🔊</button></div>
+  <div class="vf"><span><i>ます</i>${esc(c.masu)}</span><span><i>ない</i>${esc(c.nai)}</span><span><i>て</i>${esc(c.te)}</span><span><i>たい</i>${esc(c.tai||"–")}</span></div>`;
+  d.querySelector(".hk").onclick=()=>{KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();renderVerbHub()};d.querySelector(".hs").onclick=()=>speak(v.r);w.appendChild(d)});
+ if(!L.length)w.innerHTML="<p class='note'>해당하는 동사가 없어요. 공부 범위를 넓혀 보세요.</p>";
+ $("bhcard").onclick=()=>{const l=L.map(v=>VOCAB.indexOf(v));if(l.length)openCards(shuf(l),0)};
+ $("bhles").onclick=()=>runLesson({id:"v-free",kind:"v",title:"동사 집중",forms:["masu","tai","nai","te"]});
+ $("bhrule").onclick=()=>runLesson({id:"v-rule",kind:"v",title:"규칙 익히기 (표 보기)",forms:["rule"]})}
 
 /* --- 경로 화면 --- */
 function secHTML(P,title,color,L){
