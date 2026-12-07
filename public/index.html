@@ -627,7 +627,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-0450</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-1440</span></footer>
 </div>
 
 <div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button></div></div>
@@ -1326,7 +1326,7 @@ function syncMood(){
   MV.forEach(k=>r.removeProperty(k));
   if(fx){
    const h=H;
-   const v=Object.assign({"--bg":`hsl(${h} 60% 95%)`,"--card":`hsl(${h} 60% 99% / .78)`,"--stage":`hsl(${h} 60% 99% / .7)`,"--soft":`hsl(${h} 60% 92% / .8)`,"--line":`hsla(${h},25%,30%,.14)`,"--ink":`hsl(${h} 25% 14%)`,"--mute":`hsl(${h} 15% 38%)`,"--ac":`hsl(${AC} 80% 46%)`,"--acx":"#fff","--shd":`hsl(${h} 30% 30% / .12)`},palVars(false));
+   const v=Object.assign({"--bg":`hsl(${h} 60% 95%)`,"--card":`hsl(${h} 60% 99% / .78)`,"--stage":`hsl(${h} 60% 99% / .7)`,"--soft":`hsl(${h} 60% 92% / .8)`,"--line":`hsla(${h},25%,30%,.14)`,"--ink":"#1d1d1f","--mute":"#6e6e73","--ac":`hsl(${AC} 80% 46%)`,"--acx":"#fff","--shd":`hsl(${h} 30% 30% / .12)`},palVars(false));
    Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
   }
  }
