@@ -139,7 +139,7 @@ mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{backgr
 /* 곡 화면 (Spotify 느낌) */
 .player{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:14px}
 @media (max-width:860px){.player{grid-template-columns:minmax(0,1fr)}}
-.np{position:sticky;top:10px}
+.np{position:static}
 @media (max-width:860px){.np{position:static}}
 .cover{aspect-ratio:1/1;border-radius:18px;background:linear-gradient(135deg,var(--c1,#e0408a),var(--c2,#6aaad6));display:flex;align-items:center;justify-content:center;color:#fff;font-size:64px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.25)}
 .np h2{margin:12px 0 0}
@@ -559,6 +559,7 @@ body.nofuri #lyr .ln .jp{padding-top:0!important}
 .szc button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:4px 8px;border-radius:99px;cursor:pointer}
 .szc button:active{background:var(--soft)}
 .szc span{font-size:12px;min-width:40px;text-align:center}
+.np{position:static!important;align-self:start}
 </style>
 </head>
 <body>
@@ -774,7 +775,7 @@ body.nofuri #lyr .ln .jp{padding-top:0!important}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
