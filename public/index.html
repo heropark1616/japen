@@ -772,15 +772,18 @@ mark.ws{background:var(--g2)}mark.ws.oth{background:none;border-bottom:2px dotte
 #curvoc button{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:6px 12px;border-radius:14px;border:0;background:rgba(120,120,128,.16);color:var(--ink);text-align:left}
 #curvoc button b{font-size:15px;font-weight:800}
 #curvoc button small{font-size:11px;opacity:.7}
-#mini{position:fixed;z-index:7;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:18px;background:color-mix(in srgb,var(--card) 70%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px);box-shadow:0 8px 28px -10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.4);cursor:pointer;animation:msheet .5s var(--spring) both}
-#mini[hidden]{display:none}
-#mcov{width:42px;height:42px;border-radius:10px;background:var(--ac) center/cover;flex:none}
-#mtx{flex:1;min-width:0;display:flex;flex-direction:column}
-#mtt{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mtl{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mpp{width:40px;height:40px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:16px;flex:none}
-@media (min-width:861px){#mini{left:50%;right:auto;width:460px;margin-left:-230px;bottom:18px}}
-body.hasmini main,body.hasmini footer{padding-bottom:70px}
+#mini{position:fixed;z-index:7;left:0;right:0;margin:0 auto;width:min(380px,calc(100% - 24px));bottom:calc(74px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;padding:5px 6px 5px 5px;border-radius:99px;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:saturate(1.8) blur(24px);backdrop-filter:saturate(1.8) blur(24px);box-shadow:0 10px 30px -10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4),0 0 0 .5px var(--line);cursor:pointer;transform:translateY(160%) scale(.82);opacity:0;pointer-events:none;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .25s ease}
+#mini.show{transform:none;opacity:1;pointer-events:auto}
+#minihandle{display:none;position:fixed;z-index:6;left:50%;margin-left:-22px;width:44px;height:5px;border-radius:9px;background:var(--mute);opacity:.45;bottom:calc(66px + env(safe-area-inset-bottom));cursor:pointer}
+body.hasmini #minihandle{display:block}
+#minihandle::after{content:"";position:absolute;left:-12px;right:-12px;top:-14px;bottom:-14px}
+#mcov{width:38px;height:38px;border-radius:50%;background:var(--ac) center/cover;flex:none}
+#mtx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+#mtt{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mtl{font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mpp{width:36px;height:36px;border-radius:50%;border:0;background:var(--ac);color:#fff;font-size:14px;flex:none}
+@media (min-width:861px){#mini{bottom:16px}#minihandle{bottom:6px}}
+
 
 /* ===== 모바일 재생 화면: 컴팩트(애플 뮤직식) ===== */
 @media (max-width:600px){
@@ -820,6 +823,11 @@ body.hasmini main,body.hasmini footer{padding-bottom:70px}
  .np:not(.more) .ctl,.np:not(.more) .sub,.np:not(.more) #nopl,.np:not(.more) #furistat,.np:not(.more) #tstat{display:none!important}
 }
 @media (max-width:600px){.player{gap:10px!important;row-gap:10px!important}#p-song>.card:first-child{padding:8px 14px!important}}
+.num,.pc,.chip,.pat,.dlg{--c:var(--ac)!important}
+#utoc,.toc{background:color-mix(in srgb,var(--card) 90%,transparent)!important;-webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);padding:8px!important;border-radius:16px;z-index:5;box-shadow:0 6px 20px -12px rgba(0,0,0,.4)}
+.toc button,.tabs2 button{border-radius:99px!important}
+#utoc,.toc{background:color-mix(in srgb,var(--card) 96%,transparent)!important}
+@media (max-width:600px){#utoc,.toc{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;scrollbar-width:none;padding:6px 8px!important}#utoc::-webkit-scrollbar,.toc::-webkit-scrollbar{display:none}#utoc button,.toc button{flex:none;white-space:nowrap}}
 </style>
 </head>
 <body>
@@ -842,7 +850,8 @@ body.hasmini main,body.hasmini footer{padding-bottom:70px}
   </details>
  </div>
 </div>
-<div id="mini" hidden><div id="mcov"></div><div id="mtx"><b id="mtt"></b><span id="mtl"></span></div><button id="mpp" aria-label="재생/일시정지">▶</button></div>
+<div id="minihandle" aria-hidden="true"></div>
+<div id="mini"><div id="mcov"></div><div id="mtx"><b id="mtt"></b><span id="mtl"></span></div><button id="mpp" aria-label="재생/일시정지">▶</button></div>
 <nav role="tablist">
  <button role="tab" aria-selected="true" data-tab="song"><span class="ni"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M9 4.2 19 2v13.2a3.3 3.3 0 1 1-2-3V6.3l-6 1.3V17a3.3 3.3 0 1 1-2-3z"/></svg></span><span class="nl">음악</span></button>
  <button role="tab" aria-selected="false" data-tab="learn"><span class="ni"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6.5a1.5 1.5 0 0 0 0 3H19v1.5H6.5A3 3 0 0 1 4 20.5zM8 6v2h8V6z"/></svg></span><span class="nl">학습</span></button>
@@ -1039,7 +1048,7 @@ body.hasmini main,body.hasmini footer{padding-bottom:70px}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9300</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2125,7 +2134,10 @@ function palVars(dark){
  const dn=Math.min(1,(P.dk||0)/.55);
  const hs=[A.h,B.h,(A.h+B.h)/2,A.h-14],ss=[A.s,B.s,(A.s+B.s)/2,A.s];
  for(let i=0;i<4;i++){
-  if(dark){const sat=Math.round(Math.min(78,Math.max(48,(ss[i]||.5)*100*.95)));const L=[34,25,29,18][i]*(1-.2*dn);out["--p"+(i+1)]=`hsl(${Math.round(hs[i])} ${sat}% ${L}%)`}
+  if(dark){let hh=hs[i],sat=Math.round(Math.min(80,Math.max(52,(ss[i]||.5)*100*.95)));let L=[34,25,29,18][i]*(1-.2*dn);
+   /* 노랑·올리브 계열은 어두우면 탁한 똥색이 되므로 호박빛으로 옮기고 밝기·채도를 올림 */
+   if(hh>=45&&hh<=110){hh=36+(hh-45)*.08;L+=[12,9,10,4][i];sat=Math.max(sat,70)}else if(hh>=18&&hh<45){L+=[8,6,7,2][i];sat=Math.max(sat,64)}
+   out["--p"+(i+1)]=`hsl(${Math.round(hh)} ${sat}% ${L}%)`}
   else{const sat=Math.round(Math.min(95,Math.max(62,(ss[i]||.5)*100*1.1)));const L=[72,78,68,84][i];out["--p"+(i+1)]=`hsl(${Math.round(hs[i])} ${sat}% ${L}%)`}
  }
  return out;
@@ -2139,7 +2151,7 @@ function syncMood(){
  let H=TH?TH[0].h:255,H2=TH&&TH[1]?TH[1].h:300,AC=H;
  if(TH){const sc=[...TH].sort((p,q)=>(q.s*(1-Math.abs(2*q.l-1)))-(p.s*(1-Math.abs(2*p.l-1))))[0];AC=sc.h}
  if(on){
-  const h=H,cs=Math.round(12*(1-.35*Math.min(1,((TH&&TH.dk)||0)/.55)));
+  const warm=H>=18&&H<=110,h=(H>=45&&H<=110)?36+(H-45)*.08:H,cs=Math.round((warm?5:12)*(1-.35*Math.min(1,((TH&&TH.dk)||0)/.55)));
   const v=Object.assign({"--bg":`hsl(${h} ${cs+4}% 6%)`,"--card":`hsl(${h} ${cs}% 14% / .78)`,"--stage":`hsl(${h} ${cs}% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} ${Math.round(cs*.7)}% 80%)`,"--line":`hsla(${h},${cs}%,85%,.2)`,"--soft":`hsl(${h} ${cs}% 24% / .75)`,"--ac":`hsl(${AC} 78% 72%)`,"--acx":`hsl(${AC} 45% 10%)`,"--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
@@ -2984,17 +2996,23 @@ function curVoc(){
  box.hidden=false;box.innerHTML="";
  ch.slice(0,8).forEach(c=>{const b=document.createElement("button");b.innerHTML=`<b>${esc(c.t)}</b><small>${esc(String(c.m||"").slice(0,18))}</small>`;b.onclick=e=>{e.stopPropagation();c.f()};box.appendChild(b)});
 }
+let MINI_T=0;
+function miniShow(on,hold){const m=$("mini");if(!m)return;clearTimeout(MINI_T);m.classList.toggle("show",!!on&&document.body.classList.contains("hasmini"));if(on&&hold)MINI_T=setTimeout(()=>m.classList.remove("show"),hold)}
 function miniUpd(){
  const m=$("mini");if(!m)return;
- const show=!!CURTRACK&&$("p-song").hidden;m.hidden=!show;document.body.classList.toggle("hasmini",show);
- if(!show)return;
+ const avail=!!CURTRACK&&$("p-song").hidden;document.body.classList.toggle("hasmini",avail);
+ if(!avail){m.classList.remove("show");return}
  const l=LINES[CUR];$("mtt").textContent=($("stitle").textContent||"재생 중");$("mtl").textContent=l&&CUR>=0?l.text:"";
  $("mpp").textContent=SPS.paused?"▶":"⏸";
  $("mcov").style.backgroundImage=ART?`url(${ART})`:"";
 }
 $("mpp").onclick=e=>{e.stopPropagation();if(!CURTRACK)return;SPS.paused?pPlay():pPause();miniUpd()};
-$("mini").onclick=()=>showTab("song");
-{const _st=showTab;showTab=function(n){_st.apply(this,arguments);miniUpd()}}
+$("mini").onclick=()=>{showTab("song");miniShow(false)};
+$("minihandle").onclick=()=>miniShow(true,5000);
+document.addEventListener("mousemove",e=>{const m=$("mini");if(!m||!document.body.classList.contains("hasmini"))return;
+ if(e.clientY>innerHeight-70){miniShow(true)}else if(m.classList.contains("show")&&!m.matches(":hover")&&e.clientY<innerHeight-130){clearTimeout(MINI_T);MINI_T=setTimeout(()=>m.classList.remove("show"),500)}},{passive:true});
+document.addEventListener("touchstart",e=>{const m=$("mini");if(m&&m.classList.contains("show")&&!e.target.closest("#mini")&&!e.target.closest("#minihandle"))m.classList.remove("show")},{passive:true});
+{const _st=showTab;showTab=function(n){_st.apply(this,arguments);miniUpd();if(document.body.classList.contains("hasmini")&&matchMedia("(hover:none)").matches)miniShow(true,3500)}}
 setInterval(miniUpd,500);
 let SHORTM=null;
 function buildShort(){
