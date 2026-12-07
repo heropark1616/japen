@@ -572,8 +572,6 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
     <button aria-selected="false" data-n="dlg">회화 연결</button>
     <button aria-selected="false" data-n="gram">문법</button>
     <button aria-selected="false" data-n="shadow">🎤 한 줄씩 따라 하기</button>
-    <button aria-selected="false" data-n="cloze">가사 빈칸 퀴즈</button>
-    <button aria-selected="false" data-n="tips">공부 팁</button>
    </div>
    <div id="nbody"></div>
   </section>
@@ -675,7 +673,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2500</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2530</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1206,9 +1204,8 @@ function renderNotes(){
  else if(NTAB==="pats")notesPats(b,pg);
  else if(NTAB==="dlg")notesDlg(b);
  else if(NTAB==="gram")notesGram(b);
- else if(NTAB==="cloze")notesCloze(b);
  else if(NTAB==="shadow")notesShadow(b);
- else notesTips(b,ids,pg);
+ else notesWords(b,ids);
 }
 function notesWords(b,ids){
  if(!ids.length){b.innerHTML="<p class='note'>선택한 단원의 어휘와 겹치는 표현이 없어요. 위에서 공부 범위를 넓혀 보세요.</p>";return}
@@ -1239,6 +1236,7 @@ function notesQuest(b,ids,pg){
  const key="ut_sq_"+(STITLE||"x"),best=+(localStorage.getItem(key)||0);
  const lvl=pct>=80?["🏆","마스터"]:pct>=50?["🥇","고수"]:pct>=20?["🥈","중급"]:["🌱","새싹"];
  b.innerHTML=`<div class="item"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:40px">${lvl[0]}</div><div style="flex:1"><b>이 곡 이해도: ${lvl[1]}</b><div class="sm">아는 단어 ${kn} / ${ids.length} · 최고 기록 ${best?best+"점":"아직 없음"}</div><div style="height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#34c759"></div></div></div></div></div>
+ ${(()=>{const tu=topUnits();return tu.length?`<div class="item"><b>이 곡 한눈에</b><div class="exp">교과서 표현이 가장 많은 단원은 <b>${tu[0]}과 「${esc(UNITS[tu[0]-1].t)}」</b>. 어휘 ${ids.length}개(동사 ${ids.filter(i=>VOCAB[i].g).length}개), 문형 ${pg.size}개가 들어 있어요.</div><div class="exp">💡 ${esc(UNITS[tu[0]-1].tip)}</div></div>`:""})()}
  <p class="note">가사 속 문장으로 퀘스트를 풀어요. 맞히면 점수가 쌓이고, 만점이면 🏅 배지!</p>`;
  const btn=document.createElement("button");btn.className="btn";btn.textContent="🎮 퀘스트 시작 (7문제)";const box=document.createElement("div");box.className="quiz";
  const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(VOCAB[h.i]&&SEL.has(VOCAB[h.i].u))cand.push({li,h})}));
