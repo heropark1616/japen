@@ -482,6 +482,13 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
 body:not(.fx){background-color:var(--bg)!important;background-image:radial-gradient(70vmax 55vmax at 6% -4%,rgba(110,165,255,.30),transparent 62%),radial-gradient(60vmax 50vmax at 104% 14%,rgba(255,165,210,.28),transparent 62%),radial-gradient(70vmax 55vmax at 78% 108%,rgba(150,225,205,.28),transparent 62%),radial-gradient(55vmax 45vmax at -6% 96%,rgba(255,205,150,.24),transparent 62%)!important;background-attachment:fixed!important;background-size:auto!important}
 body:not(.fx) .card{background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(22px);backdrop-filter:saturate(1.5) blur(22px)}
 @media (prefers-color-scheme:dark){body:not(.fx){background-image:radial-gradient(70vmax 55vmax at 6% -4%,rgba(60,110,230,.34),transparent 62%),radial-gradient(60vmax 50vmax at 104% 14%,rgba(190,80,150,.28),transparent 62%),radial-gradient(70vmax 55vmax at 78% 108%,rgba(40,140,130,.28),transparent 62%),radial-gradient(55vmax 45vmax at -6% 96%,rgba(190,120,50,.22),transparent 62%)!important}}
+/* 경로: PC에서는 여러 열로 펼쳐서 세로로 끝없이 길어지지 않게 */
+@media (min-width:861px){
+ .ptrack{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 14px}
+ .pn-row{margin-left:0!important;padding:10px 12px;border-radius:18px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+ .pn{width:52px;height:52px;font-size:22px}
+ .phead{margin:22px 0 10px}
+}
 </style>
 </head>
 <body>
@@ -690,7 +697,7 @@ body:not(.fx) .card{background:color-mix(in srgb,var(--card) 80%,transparent);-w
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4300</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2961,7 +2968,7 @@ function buildSteps(L){
   shuf(ws).slice(0,2).forEach((v,i)=>S.push(stType(v,i?"roma":"mean")));
   const m2=stMatch(shuf(ws));if(m2)S.push(m2);
  }else if(L.kind==="t"){
-  S.push(INFO_ROMA());L.words.forEach((v,i)=>S.push(stType(v,["roma","mean","hear"][i%3])));
+  L.words.forEach((v,i)=>S.push(stType(v,["roma","mean","hear"][i%3])));
  }else if(L.kind==="k"){
   const ws=L.words;ws.forEach(v=>S.push(stMeaning(v)));ws.slice(0,3).forEach((v,i)=>S.push(stType(v,i?"mean":"roma")));ws.slice(0,6).forEach(v=>S.push(stListen(v)));ws.slice(0,6).forEach(v=>S.push(stReading(v)));ws.forEach(v=>{const k=stKana(v);if(k&&S.filter(x=>x.t==="build").length<4)S.push(k)});
  }else if(L.kind==="s"){
@@ -3022,8 +3029,10 @@ async function runLesson(L){
  $("lx").onclick=()=>{if(LARM){aborted=true;LABORT&&LABORT();return}LARM=true;$("lx").textContent="정말 나갈까요?";setTimeout(()=>{LARM=false;$("lx").textContent="✕"},2500)};
  while(queue.length&&!aborted){
   const st=queue.shift();window.CURST=st;
+  if(st.t==="type"&&!TMCH){await stepTmode();if(aborted)break}
   const ok=st.t==="intro"?await stepIntro(st):st.t==="info"?await stepInfo(st):st.t==="type"?await stepType(st):st.t==="mc"?await stepMC(st):st.t==="build"?await stepBuild(st):await stepMatch(st);
   if(aborted)break;
+  if(ok==="retmode"){await stepTmode();if(aborted)break;queue.unshift(st);continue}
   if(st.t!=="intro"&&st.t!=="info"){if(st.k)wmAdd(st.k,ok?1:-1);dailyAdd(!!ok);if(ok){if(!st.retry){first++;xp+=10}}else if(!st.retry){queue.push({...st,retry:true});total++}}
   prog++;upd();
  }
@@ -3078,7 +3087,7 @@ function verbLessons(){return[{id:"v-rule",kind:"v",title:"규칙 익히기 (표
 function verbSteps(L){
  const P=shuf(verbPool()),S=[];
  if(L.id==="v-rule"){["g","masu","nai","te"].forEach(k=>S.push(INFO[k]()));for(let i=0;i<8;i++)S.push(stRule());return S}
- if(L.id==="v-type"){S.push(INFO_ROMA());P.slice(0,4).forEach(v=>["masu","nai","te"].forEach((f,i)=>{if(i<2||Math.random()<.5){const q=stTypeConj(v,f);if(q)S.push(q)}}));return S}
+ if(L.id==="v-type"){P.slice(0,4).forEach(v=>["masu","nai","te"].forEach((f,i)=>{if(i<2||Math.random()<.5){const q=stTypeConj(v,f);if(q)S.push(q)}}));return S}
  if(L.id==="v-g"){S.push(INFO.g());P.slice(0,10).forEach(v=>S.push(stGrp(v)));return S}
  if(L.id==="v-drill"){P.slice(0,3).forEach(v=>{const f=stFull(v);if(f)S.push(f);["masu","nai","te","mashou"].forEach(x=>{const q=stConj(v,x);if(q)S.push(q)});const b=stConjBuild(v,"masu");if(b)S.push(b)});return S}
  L.forms.forEach(f=>{if(f==="masu"||f==="nai"||f==="te")S.push(INFO[f]());else if(f==="tai"&&!S.some(x=>x.title==="〜たい · 〜ましょう · 〜に"))S.push(INFO.tai())});
@@ -3250,18 +3259,22 @@ function stType(v,mode){const ans=kNorm(v.r),ro=k2r(v.r);
 function stTypeConj(v,f){const c=vconj(v);if(!c||!c[f]||!isKanaStr(c[f]))return null;const ans=c[f];
  return{t:"type",mode:"conj",ask:`${FLAB[f]}으로 바꿔서 쳐 보세요`,prompt:`${v.r}`,sub:`${v.m} (${v.g}류)`,ans:kNorm(ans),alt:[kNorm(ans)],ro:k2r(ans),word:"",hint:k2r(ans),why:`${v.r} → ${ans}  (${v.g}류: ${grpWhy(v)})`,say:ans}}
 function INFO_ROMA(){return stInfo("로마자로 일본어 치기",`<p>폰에 일본어 키보드가 없어도 돼요. <b>영어 자판으로 소리를 치면 히라가나로 바뀌어요.</b></p>${tbl(["쓰기","치는 법","예"],[["あ い う え お","a i u e o","aiueo"],["し ち つ ふ","shi chi tsu fu","tsuki → つき"],["ん","nn","konnnichiha"],["작은 っ","자음 두 번","kitte → きって"],["きゃ しゃ ちゃ","kya sha cha","shashin → しゃしん"],["장음 ー","- (하이픈)","ra-men → らーめん"],["を","wo","kuruma wo"]])}<p class="sm">정답은 히라가나로 확인해요. 일본어 키보드로 직접 쳐도 돼요.</p>`)}
+let TMCH=!!localStorage.getItem("ut_tmode");
+function stepTmode(){return new Promise(res=>{
+ $("lfoot").className="";$("lfoot").innerHTML="";
+ const card=(id,ic,t,d)=>`<button class="gh" id="${id}" style="display:block;width:100%;text-align:left;padding:16px 18px;margin:10px 0;border-radius:18px"><span style="font-size:26px">${ic}</span> <b style="font-size:18px">${t}</b><div class="sm" style="margin-top:4px">${d}</div></button>`;
+ $("lbody").innerHTML=lq(`<div class="lask">어떤 방식으로 칠까요?</div><div class="sm" style="text-align:center">고른 방식만 나와요. 나중에 문제 화면에서 바꿀 수 있어요.</div>`+card("tmpr","🔤","로마자로 치기","영어 자판으로 소리를 치면 히라가나로 바뀌어요 (예: arigatou → ありがとう)")+card("tmpk","あ","일본어 자판으로 치기","기기의 일본어(히라가나) 키보드로 직접 쳐요")+`<details class="mini" style="margin-top:6px"><summary>로마자로 치는 법 보기</summary>${INFO_ROMA().html}</details>`);
+ const pick=m=>{TMODE=m;TMCH=true;try{localStorage.setItem("ut_tmode",m)}catch(e){}res(m)};
+ $("tmpr").onclick=()=>pick("roma");$("tmpk").onclick=()=>pick("kana");LABORT=()=>res(null)})}
 function stepType(st){return new Promise(res=>{
  $("lfoot").className="";$("lfoot").innerHTML=`<button class="btn" id="lchk" style="width:100%" disabled>확인</button>`;
- $("lbody").innerHTML=lq(`<div class="ttog" style="text-align:center;margin-bottom:8px"><button class="gh" id="tmr">🔤 로마자로 치기</button> <button class="gh" id="tmk">あ 일본어 자판으로 치기</button></div><div class="lask">${esc(st.ask)}</div><div class="lq" style="font-size:${st.mode==="roma"?30:24}px">${esc(st.prompt)}</div>${st.sub?`<div class="sm" style="text-align:center">${esc(st.sub)}</div>`:""}<div style="text-align:center;margin-top:6px"><button class="gh" id="lsay">🔊 듣기</button>${st.hint&&st.mode!=="roma"?` <button class="gh" id="lhint">💡 힌트</button>`:""}</div><input id="tin" class="field tin" type="text" inputmode="latin" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="로마자로 입력 (예: arigatou)"><div id="tprev" class="tprev"> </div><div id="thint" class="sm" style="text-align:center" hidden></div>`);
+ $("lbody").innerHTML=lq(`<div class="lask">${esc(st.ask)}</div><div class="lq" style="font-size:${st.mode==="roma"?30:24}px">${esc(st.prompt)}</div>${st.sub?`<div class="sm" style="text-align:center">${esc(st.sub)}</div>`:""}<div style="text-align:center;margin-top:6px"><button class="gh" id="lsay">🔊 듣기</button>${st.hint&&st.mode!=="roma"?` <button class="gh" id="lhint">💡 힌트</button>`:""}</div><input id="tin" class="field tin" type="text" inputmode="latin" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="로마자로 입력 (예: arigatou)"><div id="tprev" class="tprev"> </div><div id="thint" class="sm" style="text-align:center" hidden></div>`);
  const inp=$("tin"),prev=$("tprev");let done=false;
  const conv=final=>{const v=inp.value;return TMODE==="kana"||/[぀-ヿ一-龥]/.test(v)?kNorm(v):r2k(v,final)};
- const askEl=document.querySelector(".lask"),ask0=st.ask;
- const applyTM=()=>{const k=TMODE==="kana";$("tmr").setAttribute("aria-pressed",!k);$("tmk").setAttribute("aria-pressed",k);$("tmr").style.fontWeight=k?"400":"800";$("tmk").style.fontWeight=k?"800":"400";
-  inp.setAttribute("inputmode",k?"text":"latin");inp.setAttribute("lang",k?"ja":"en");inp.placeholder=k?"일본어 키보드로 입력 (히라가나)":"로마자로 입력 (예: arigatou)";
-  askEl.textContent=ask0.replace("로마자로",k?"일본어 자판으로":"로마자로");prev.style.display=k?"none":"";prev.textContent=conv(false)||" "};
- $("tmr").onclick=()=>{TMODE="roma";try{localStorage.setItem("ut_tmode","roma")}catch(e){}applyTM();inp.focus()};
- $("tmk").onclick=()=>{TMODE="kana";try{localStorage.setItem("ut_tmode","kana")}catch(e){}applyTM();inp.focus()};
- applyTM();
+ const askEl=document.querySelector(".lask"),ask0=st.ask,k0=TMODE==="kana";
+ inp.setAttribute("inputmode",k0?"text":"latin");inp.setAttribute("lang",k0?"ja":"en");inp.placeholder=k0?"일본어 키보드로 입력 (히라가나)":"로마자로 입력 (예: arigatou)";
+ askEl.textContent=ask0.replace("로마자로",k0?"일본어 자판으로":"로마자로");prev.style.display=k0?"none":"";
+ const rb=document.createElement("button");rb.className="gh";rb.id="tretmode";rb.textContent="⌨️ 입력 방식 바꾸기";rb.onclick=()=>{if(done)return;done=true;res("retmode")};$("lsay").parentNode.appendChild(document.createTextNode(" "));$("lsay").parentNode.appendChild(rb);
  inp.oninput=()=>{if(TMODE!=="kana")prev.textContent=conv(false)||" ";$("lchk").disabled=!inp.value.trim()};
  $("lsay").onclick=()=>speakSeq([st.say]);if(st.autoSay)speakSeq([st.say]);
  if($("lhint"))$("lhint").onclick=()=>{$("thint").hidden=false;$("thint").textContent="힌트: "+st.hint};
