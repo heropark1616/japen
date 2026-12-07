@@ -572,6 +572,12 @@ body.fx #bgart{opacity:.3}body.mood #bgart{opacity:.2}
 @media (max-width:860px){#lyr{height:62vh!important}}
 .sub .opts .gh{padding:6px 12px!important;font-size:13px!important;box-shadow:none!important}
 .sub .opts #offv{min-width:48px;text-align:center}
+/* 밝은 화면에서도 가사가 또렷하게 */
+body:not(.mood) #stage.playing .ln:not(.on){opacity:.5!important}
+body:not(.mood) #lyr .ln .jp{color:var(--ink)}
+body:not(.mood) #lyr .ln .ko{color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.szc{padding:0 2px!important;line-height:1}
+.szc button{padding:5px 7px;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -787,7 +793,7 @@ body.fx #bgart{opacity:.3}body.mood #bgart{opacity:.2}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1349,24 +1355,26 @@ function bmWord(w){
  return w}
 function banmal(t){return String(t||"").replace(/[가-힣]+/g,bmWord)}
 /* 번역에 일본어가 그대로 남은 줄은 다른 엔진으로 다시 번역 */
+const needKo=t=>/[\u3040-\u30ff\u4e00-\u9fff]/.test(t||"");
 const jpLeft=t=>/[\u3040-\u30ff\u4e00-\u9fff]/.test(t||"");
 async function fixJp(idx){
- const bad=idx.filter(i=>jpLeft(LINES[i].ko));if(!bad.length)return;
+ const isBad=i=>needKo(LINES[i].text)&&(!LINES[i].ko||jpLeft(LINES[i].ko));
+ const bad=idx.filter(isBad);if(!bad.length)return;
  const texts=bad.map(i=>LINES[i].text),cfg=await CFG;
- const engines=[()=>trChrome(texts),()=>trBrowser(texts,cfg.myMemoryEmail)];
+ const engines=[()=>trChrome(texts),()=>trBrowser(texts,cfg.myMemoryEmail),()=>api("/api/analyze",{method:"POST",body:JSON.stringify({title:STITLE,lines:texts})})];
  for(const run of engines){
   let j;try{j=await run()}catch(e){continue}
   (j&&j.t||[]).forEach(x=>{const li=bad[x.i];if(li==null)return;const ko=banmal(x.ko||"");
    if(ko&&!jpLeft(ko)||(ko&&(ko.match(/[\u3040-\u30ff\u4e00-\u9fff]/g)||[]).length<(LINES[li].ko.match(/[\u3040-\u30ff\u4e00-\u9fff]/g)||[]).length)){
     LINES[li].ko=ko;const el=$("lyr").children[li];if(el)el.querySelector(".ko").textContent=ko}});
-  if(!bad.some(i=>jpLeft(LINES[i].ko)))break}
+  if(!bad.some(isBad))break}
 }
 async function translateAll(){
  $("serr").hidden=true;
  const n=LINES.length,B=40;let done=0;
  const ck="ut_tr_"+(CURTRACK||STITLE);
  try{const c=JSON.parse(localStorage.getItem(ck)||"null");
-  if(c&&c.length===n&&!c.some(x=>jpLeft(x[0]))){c.forEach((x,i)=>{x[0]=banmal(x[0]);LINES[i].ko=x[0];LINES[i].nt=x[1];const el=$("lyr").children[i];if(el){el.querySelector(".ko").textContent=x[0];el.querySelector(".nt").textContent=x[1]}});$("tstat").textContent="저장해 둔 한글 해석을 불러왔어요";return}}catch(e){}
+  if(c&&c.length===n&&!c.some((x,i)=>jpLeft(x[0])||(!x[0]&&needKo(LINES[i].text)))){c.forEach((x,i)=>{x[0]=banmal(x[0]);LINES[i].ko=x[0];LINES[i].nt=x[1];const el=$("lyr").children[i];if(el){el.querySelector(".ko").textContent=x[0];el.querySelector(".nt").textContent=x[1]}});$("tstat").textContent="저장해 둔 한글 해석을 불러왔어요";return}}catch(e){}
  $("tstat").textContent="한글 해석 만드는 중…";
  for(let s=0;s<n;s+=B){
   const idx=[];for(let i=s;i<Math.min(n,s+B);i++)idx.push(i);
@@ -1378,7 +1386,7 @@ async function translateAll(){
    done+=idx.length;FREE=j.engine==="free";if(j.engine==="deepl")FREE=false;$("tstat").textContent=`해석 ${done}/${n}줄`;
   }catch(e){$("serr").hidden=false;$("serr").textContent="한글 해석 실패: "+e.message;$("tstat").textContent="";return}
  }
- try{localStorage.setItem(ck,JSON.stringify(LINES.map(l=>[l.ko,l.nt])))}catch(e){}
+ if(!LINES.some(l=>needKo(l.text)&&!l.ko))try{localStorage.setItem(ck,JSON.stringify(LINES.map(l=>[l.ko,l.nt])))}catch(e){}
  $("tstat").textContent=FREE?"무료 기계번역이라 어색할 수 있어요 (해석을 직접 붙여 넣으면 더 정확해요)":"";
 }
 $("offm").onclick=()=>setOff(-0.1);$("offp").onclick=()=>setOff(0.1);
