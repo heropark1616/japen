@@ -686,7 +686,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1123,7 +1123,18 @@ function setStitle(full){
   const x=m.firstChild,ov=x.scrollWidth-m.clientWidth;m.classList.remove("run");
   if(ov>4){x.style.setProperty("--d",(-ov-8)+"px");x.style.setProperty("--t",Math.max(6,(ov+40)/22)+"s");m.classList.add("run")}}))); 
 }
+/* 로마자로 된 일본어 가사를 히라가나로 바꾸기 */
+function romajiTok(w){return w.normalize("NFC").replace(/ā/gi,"aa").replace(/ī/gi,"ii").replace(/ū/gi,"uu").replace(/ē/gi,"ee").replace(/ō/gi,"ou")}
+function romajiFix(lines){
+ const toks=[];lines.forEach(l=>{(String(l.text).match(/[A-Za-zĀāĪīŪūĒēŌō']+/g)||[]).forEach(w=>toks.push(w))});
+ const jaChars=lines.filter(l=>/[ぁ-ヿ一-龥]/.test(l.text)).length;
+ if(toks.length<20||jaChars>lines.length*0.2)return null;
+ const conv=w=>{const lw=romajiTok(w).toLowerCase();if(lw==="o")return"を";if(lw==="wa")return"は";if(lw==="e")return"へ";return r2k(lw,true)};
+ const ok=toks.filter(w=>!/[a-z]/i.test(conv(w))).length;
+ if(ok/toks.length<0.9)return null;
+ return lines.map(l=>({...l,text:String(l.text).replace(/[A-Za-zĀāĪīŪūĒēŌō']+/g,conv)}))}
 function startSong(title,lines,kos,nts){
+ const rf=romajiFix(lines);if(rf){lines=rf;setTimeout(()=>{$("tstat").textContent="로마자 가사라서 히라가나로 바꿨어요. 한자는 복원되지 않아요. 「🔁 다른 가사 고르기」에서 일본어 표기 가사를 찾아볼 수 있어요."},50)}
  STITLE=title;
  LINES=lines.map((l,i)=>({t:l.t,t0:l.t,text:l.text,ko:kos?kos[i]:"",nt:nts?nts[i]:"",hits:[],ph:[]}));
  analyzeLines();
