@@ -673,7 +673,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2650</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2700</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2203,16 +2203,20 @@ const KWC=new Map();let KWSURF="";
 async function kwInfo(surf,base,read){
  const key=base+"|"+surf;if(KWC.has(key))return KWC.get(key);
  let r=null;
- const vi=VOCAB.find(v=>v.w===base)||VOCAB.find(v=>v.w===surf);
+ const vi=VOCAB.find(v=>v.w0===base||v.w0===surf||v.r===base||v.r===surf);
+ const wsx=(()=>{for(const u of Object.keys(WS.units||{})){const x=WS.units[u].find(q=>q.w===base||q.w===surf||q.r===base||q.r===surf);if(x)return{...x,u}}return null})();
  if(vi)r={src:`교재 ${vi.u}과 단어`,ko:vi.m,read:vi.r};
+ else if(wsx)r={src:`학습지 ${wsx.u}과 단어${wsx.p?" ("+wsx.p+"쪽)":""}`,ko:wsx.m,read:wsx.r};
  else{
   try{
    const j=await api("/api/dict?q="+encodeURIComponent(base));
    if(j.found){
-    const en=(j.en||[]).join("; ");let ko="";
-    try{const cfg=await CFG,t=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent((j.en||[])[0]||"")}&langpair=en|ko${cfg.myMemoryEmail?"&de="+encodeURIComponent(cfg.myMemoryEmail):""}`).then(x=>x.json());
-     const tx=t&&t.responseData&&t.responseData.translatedText;if(tx&&!/MYMEMORY WARNING/i.test(tx))ko=tx}catch(e){}
-    r={src:"사전(Jisho)",ko:ko,en:en,read:toHira(j.reading||"")};
+    const en=(j.en||[]).join("; ");let ko="",how="";
+    try{const t=await trChrome([base]);ko=(t.t[0]||{}).ko||"";if(ko)how="Chrome 번역"}catch(e){}
+    const cfg=await CFG,mm=async(q,lp)=>{try{const t=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${lp}${cfg.myMemoryEmail?"&de="+encodeURIComponent(cfg.myMemoryEmail):""}`).then(x=>x.json());const tx=t&&t.responseData&&t.responseData.translatedText;return tx&&!/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(tx)?tx:""}catch(e){return""}};
+    if(!ko){ko=await mm(base,"ja|ko");if(ko&&ko!==base)how="기계번역";else ko=""}
+    if(!ko){ko=await mm((j.en||[]).slice(0,2).join(", "),"en|ko");if(ko)how="영어→한국어 기계번역"}
+    r={src:"사전(Jisho)",ko:ko,en:en,how:how,read:toHira(j.reading||"")};
    }
   }catch(e){}
  }
@@ -2233,7 +2237,7 @@ document.addEventListener("click",async e=>{
  if(info.read&&!read)$("kpr").textContent=info.read;
  $("kpm").textContent=info.ko||info.en||"뜻을 찾지 못했어요";
  const hj=hanjaOf(base&&/[一-龥]/.test(base)?base:surf);if(hj)$("kpm").textContent+=`   [한자음 ${hj}]`;
- $("kps").textContent=info.src?(info.src+(info.src.startsWith("사전")?(info.ko?" · 영어를 한국어로 기계번역했어요(어색할 수 있어요)":" · 영어 뜻"):"")+(info.en&&info.ko?` — ${info.en}`:"")):"";
+ $("kps").textContent=info.src?(info.src+(info.src.startsWith("사전")?(info.ko?` · ${info.how||"기계번역"}이라 어색할 수 있어요`:" · 한국어로 옮기지 못해 영어 뜻을 보여 줘요"):"")+(info.en&&info.ko&&info.src.startsWith("사전")?` — 영어: ${info.en}`:"")):"";
 },true);
 
 /* ---------- 튜터 ---------- */
