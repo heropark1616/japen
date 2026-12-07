@@ -536,9 +536,9 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
 #lyr::-webkit-scrollbar{display:none}
 #lyr .ln{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:18px;padding:12px 16px!important;transform-origin:0 60%;will-change:transform,opacity;transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .55s,filter .55s,background .2s}
 #lyr .ln::before{display:none!important}
-#lyr .ln .jp{font-size:clamp(25px,3.3vw,38px)!important;font-weight:800!important;letter-spacing:-.025em;line-height:2!important}
+#lyr .ln .jp{font-size:calc(clamp(25px,3.3vw,38px)*var(--ls,1))!important;font-weight:800!important;letter-spacing:-.025em;line-height:2!important}
 body.nofuri #lyr .ln .jp{line-height:1.45!important}
-#lyr .ln .ko{font-size:clamp(14px,1.5vw,17px);font-weight:600;margin-top:2px}
+#lyr .ln .ko{font-size:calc(clamp(14px,1.5vw,17px)*var(--ls,1));font-weight:600;margin-top:2px}
 #lyr .ln .nt{font-size:12px}
 #stage.playing .ln:not(.on){opacity:.34!important;transform:scale(.94);filter:blur(calc(var(--d,0)*.45px))}
 #stage.playing .ln.on{opacity:1!important;transform:scale(1);filter:none}
@@ -555,6 +555,10 @@ body.nofuri #lyr .ln .jp{padding-top:0!important}
 #lyr .ln .ko{min-height:1.5em;line-height:1.5}
 #lyr .ln .nt:empty,#lyr .ln>div:empty{display:none}
 #lyr .ln.blank{padding:0!important;height:30px;min-height:0;margin:0}
+.szc{display:inline-flex;align-items:center;gap:2px;padding:2px 4px!important}
+.szc button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:4px 8px;border-radius:99px;cursor:pointer}
+.szc button:active{background:var(--soft)}
+.szc span{font-size:12px;min-width:40px;text-align:center}
 </style>
 </head>
 <body>
@@ -642,7 +646,7 @@ body.nofuri #lyr .ln .jp{padding-top:0!important}
      <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button><button class="gh" id="furitog" aria-pressed="true">후리가나 ON</button><button class="gh" id="kjtog" aria-label="한자 표시 전환">한자 ON</button>
     </div>
     <div class="sub">
-     <button class="gh sb" id="relyr">🔁 다른 가사</button>
+     <button class="gh sb" id="relyr">🔁 다른 가사</button><span class="sb szc" aria-label="가사 글자 크기"><button id="lsm" aria-label="가사 작게">가−</button><span id="lsv">100%</span><button id="lsp" aria-label="가사 크게">가+</button></span>
      <details class="mini sb2"><summary>⚙️ 싱크</summary>
       <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
       <div class="opts">싱크 보정 (마이너스 = 가사가 더 일찍) <button class="gh" id="offm">−0.1</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.1</button></div>
@@ -770,7 +774,7 @@ body.nofuri #lyr .ln .jp{padding-top:0!important}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5300</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1365,6 +1369,10 @@ async function translateAll(){
  $("tstat").textContent=FREE?"무료 기계번역이라 어색할 수 있어요 (해석을 직접 붙여 넣으면 더 정확해요)":"";
 }
 $("offm").onclick=()=>setOff(-0.1);$("offp").onclick=()=>setOff(0.1);
+let LS=(()=>{try{return Math.min(1.6,Math.max(.7,+localStorage.getItem("ut_ls")||1))}catch(e){return 1}})();
+function applyLS(){$("lyr").style.setProperty("--ls",LS);$("lsv").textContent=Math.round(LS*100)+"%";try{localStorage.setItem("ut_ls",LS)}catch(e){}const k=$("lyr").children[CUR];if(k)$("lyr").scrollTop=lyrTarget(k)}
+function setLS(d){LS=Math.min(1.6,Math.max(.7,Math.round((LS+d)*10)/10));applyLS()}
+$("lsm").onclick=()=>setLS(-.1);$("lsp").onclick=()=>setLS(.1);$("lsv").onclick=()=>{LS=1;applyLS()};applyLS();
 function setOff(d){OFF=Math.round((OFF+d)*10)/10;GOFF=OFF;try{localStorage.setItem("ut_off",OFF)}catch(e){}$("offv").textContent=(OFF>0?"+":"")+OFF.toFixed(1)+"초"}
 
 /* ---------- 노트 ---------- */
