@@ -705,6 +705,30 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
 #vhl .hm{color:var(--ink)}
 .bhgrid>button:last-child:nth-child(odd){grid-column:1/-1}
 #vhf button{white-space:nowrap;padding-left:6px!important;padding-right:6px!important;font-size:13px}
+
+/* ===== Apple Music 스타일 ===== */
+:root{--ac:#fa2d48;--acx:#fff;--shd:rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--ac:#ff4e67;--acx:#fff}}
+body.dark{--ac:#ff4e67}
+.brand .mochi,.deco{display:none!important}
+.brand{padding-top:6px}
+.brand h1{font-size:34px!important;font-weight:800!important;letter-spacing:-.03em!important;line-height:1.1;margin:0 0 2px!important}
+.brand>span{font-size:13px;color:var(--mute)}
+h2{font-size:22px!important;font-weight:800!important;letter-spacing:-.02em}
+.card{border:none!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.18)!important;border-radius:20px!important}
+.btn{border-radius:99px!important;font-weight:700!important}
+.btn,.btn:hover{box-shadow:none!important}
+.bar i{background:var(--ac)!important}.bar{height:5px!important}
+.seg{background:rgba(120,120,128,.14)!important;border-radius:10px!important}
+.seg button[aria-selected=true]{background:var(--card)!important;color:var(--ink)!important}
+.item,.hrow,.vc{border-radius:14px}
+nav{background:color-mix(in srgb,var(--card) 72%,transparent)!important;-webkit-backdrop-filter:saturate(1.8) blur(24px)!important;backdrop-filter:saturate(1.8) blur(24px)!important;border-top:.5px solid var(--line)!important}
+nav button{color:var(--mute)!important;font-weight:500!important}
+nav button .ni{display:flex;justify-content:center;align-items:center;height:26px}
+nav button .ni svg{width:24px;height:24px}
+nav button[aria-selected=true]{color:var(--ac)!important}
+.tag{border-radius:99px}
+@media (max-width:600px){.brand h1{font-size:28px!important}h2{font-size:19px!important}}
 </style>
 </head>
 <body>
@@ -728,9 +752,9 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
  </div>
 </div>
 <nav role="tablist">
- <button role="tab" aria-selected="true" data-tab="song"><span class="ni">🎧</span><span class="nl">음악</span></button>
- <button role="tab" aria-selected="false" data-tab="learn"><span class="ni">📚</span><span class="nl">학습</span></button>
- <button role="tab" aria-selected="false" data-tab="exam"><span class="ni">📝</span><span class="nl">시험</span></button>
+ <button role="tab" aria-selected="true" data-tab="song"><span class="ni"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M9 4.2 19 2v13.2a3.3 3.3 0 1 1-2-3V6.3l-6 1.3V17a3.3 3.3 0 1 1-2-3z"/></svg></span><span class="nl">음악</span></button>
+ <button role="tab" aria-selected="false" data-tab="learn"><span class="ni"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6.5a1.5 1.5 0 0 0 0 3H19v1.5H6.5A3 3 0 0 1 4 20.5zM8 6v2h8V6z"/></svg></span><span class="nl">학습</span></button>
+ <button role="tab" aria-selected="false" data-tab="exam"><span class="ni"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5zM7.5 12.5v1.6h9v-1.6zm0 4v1.6h6v-1.6z"/></svg></span><span class="nl">시험</span></button>
 </nav>
 <div id="learnseg" class="seg" role="tablist" hidden>
  <button data-seg="path">경로</button><button data-seg="unit">단원</button><button data-seg="vocab">단어</button><button data-seg="verb">동사</button><button data-seg="kana">가나</button>
@@ -922,7 +946,7 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-8000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
