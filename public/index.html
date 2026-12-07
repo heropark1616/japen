@@ -66,6 +66,12 @@ body.fz2 [role=tabpanel],body.fz2 .scope{zoom:1.25}
 .bbank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .bans .chip,.bbank .chip{font-size:19px;padding:8px 14px;border-radius:12px;background:var(--card);border:1.5px solid var(--line);box-shadow:0 2px 0 var(--line)}
 .mt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.mt>div{display:grid;gap:10px;align-content:start}.mt button{padding:14px 8px}
+
+/* 애플 스타일 세그먼트·심플 내비 */
+.seg{display:flex;gap:2px;padding:3px;background:var(--soft);border-radius:11px;margin:0 0 14px}
+.seg button{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-size:14px;font-weight:600;padding:7px 4px;border-radius:9px;box-shadow:none}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px var(--line)}
+@media (max-width:760px){nav{grid-template-columns:repeat(3,1fr)!important}}
 </style>
 <script>
 (function(){
@@ -465,7 +471,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
 <div class="top">
  <div class="tools"><button class="gh" id="moodtop" aria-label="어둡게 전환">🌙</button><button class="gh" id="fzm" aria-label="글자 작게">가−</button><button class="gh" id="fzp" aria-label="글자 크게">가＋</button></div>
  <div class="brand"><h1><svg class="mochi" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="17" ry="3.5" fill="#4a3b35" opacity=".15"/><path d="M32 8c-2 5-1 9 1 11" stroke="#4a3b35" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 12c5-6 12-4 12-4-1 6-6 8-12 4z" fill="#a8e6a3" stroke="#4a3b35" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 18c15 0 25 9 25 21 0 11-9 18-25 18S7 50 7 39c0-12 10-21 25-21z" fill="#fff" stroke="#4a3b35" stroke-width="2.8"/><circle cx="23" cy="38" r="2.6" fill="#4a3b35"/><circle cx="41" cy="38" r="2.6" fill="#4a3b35"/><ellipse cx="17" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><ellipse cx="47" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><path d="M28.5 43c1.5 2.6 5.5 2.6 7 0" stroke="#4a3b35" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>노래로 배우는 일본어 회화</h1><span>고등학교 일본어 회화(길벗) 연동</span></div>
- <div class="scope">
+ <div class="scope" id="scopebox">
   <div class="row" id="srsbar" style="flex-basis:100%;margin-top:0"><button class="btn" id="srsgo">🔁 오늘 복습 <span id="srsn"></span></button><button class="gh" id="resume" hidden></button><span class="sm" id="streak"></span></div>
   <div id="goalbar" style="flex-basis:100%"></div>
   <details class="mini" id="scopedet" style="flex-basis:100%"><summary id="scopesum">⚙ 공부 범위 · 목소리</summary>
@@ -480,13 +486,13 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  </div>
 </div>
 <nav role="tablist">
- <button role="tab" aria-selected="true" data-tab="path"><span class="ni">🗺️</span><span class="nl">학습</span></button>
- <button role="tab" aria-selected="false" data-tab="song"><span class="ni">🎧</span><span class="nl">곡으로 공부</span></button>
- <button role="tab" aria-selected="false" data-tab="unit"><span class="ni">📖</span><span class="nl">단원 공부</span></button>
- <button role="tab" aria-selected="false" data-tab="kana"><span class="ni">あ</span><span class="nl">가나 연습</span></button>
- <button role="tab" aria-selected="false" data-tab="book"><span class="ni">📚</span><span class="nl">내 교과서</span></button>
+ <button role="tab" aria-selected="true" data-tab="song"><span class="ni">🎧</span><span class="nl">음악</span></button>
+ <button role="tab" aria-selected="false" data-tab="learn"><span class="ni">📚</span><span class="nl">학습</span></button>
  <button role="tab" aria-selected="false" data-tab="exam"><span class="ni">📝</span><span class="nl">시험</span></button>
 </nav>
+<div id="learnseg" class="seg" role="tablist" hidden>
+ <button data-seg="path">경로</button><button data-seg="unit">단원</button><button data-seg="kana">가나</button><button data-seg="book">내 교과서</button>
+</div>
 
 <main>
 <span class="deco" style="top:90px;right:4%">✿</span><span class="deco" style="top:46%;left:1.5%;animation-delay:1s">♪</span><span class="deco" style="bottom:12%;right:2.5%;animation-delay:2s">☆</span>
@@ -664,7 +670,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2300</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2330</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -714,14 +720,23 @@ $("voicesel").onchange=()=>{VSEL=$("voicesel").value;try{localStorage.setItem("u
 $("voicetest").onclick=()=>speak("はじめまして。よろしくお願いします。");
 /* ---------- 탭 ---------- */
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+let LSEG="path";try{const x=localStorage.getItem("ut_lseg");if(["path","unit","kana","book"].includes(x))LSEG=x}catch(e){}
 function showTab(n){
- document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===n));
+ if(n==="learn")n=LSEG;
+ const learn=["path","unit","kana","book"].includes(n);
+ if(learn){LSEG=n;try{localStorage.setItem("ut_lseg",n)}catch(e){}}
+ const grp=learn?"learn":n;
+ document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===grp));
+ document.querySelectorAll("#learnseg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.seg===n));
+ $("learnseg").hidden=!learn;$("scopebox").hidden=!learn;
  ["path","song","unit","kana","book","exam"].forEach(t=>$("p-"+t).hidden=t!==n);
  if(n==="exam"&&window.renderExamHome)renderExamHome();
  if(n==="kana")renderKana();
+ if(n==="path"&&window.renderPath)renderPath();
  syncMood();
  if(n==="book")renderBookNow();
 }
+document.querySelectorAll("#learnseg button").forEach(b=>b.onclick=()=>showTab(b.dataset.seg));
 
 /* ---------- 공부 범위 ---------- */
 function renderScope(){
@@ -2860,7 +2875,7 @@ function renderPath(){
 {const _rs=renderScope;renderScope=function(){_rs.apply(this,arguments);renderPath()}}
 fetch("worksheet.json").then(r=>r.json()).then(j=>{WS=j;renderPath()}).catch(()=>{});
 renderPath();
-showTab("path");
+showTab("song");
 </script>
 </body>
 </html>
