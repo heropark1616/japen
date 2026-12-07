@@ -578,6 +578,12 @@ body:not(.mood) #lyr .ln .jp{color:var(--ink)}
 body:not(.mood) #lyr .ln .ko{color:color-mix(in srgb,var(--ink) 62%,transparent)}
 .szc{padding:0 2px!important;line-height:1}
 .szc button{padding:5px 7px;font-size:12.5px}
+#stage{position:relative}
+.lsz{position:absolute;top:10px;right:12px;z-index:6;display:flex;gap:2px;padding:2px;border-radius:99px;background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 0 .5px var(--line)}
+.lsz button{width:28px;height:28px;border:0;border-radius:50%;background:transparent;color:var(--ink);font:inherit;font-size:17px;font-weight:600;line-height:1;cursor:pointer;opacity:.75}
+.lsz button:hover{opacity:1;background:var(--soft)}
+.lsz button:active{transform:scale(.9)}
+#stitle{cursor:pointer}#ttran{margin:2px 0 0;font-size:13px}
 </style>
 </head>
 <body>
@@ -650,7 +656,7 @@ body:not(.mood) #lyr .ln .ko{color:color-mix(in srgb,var(--ink) 62%,transparent)
    <aside class="np card" style="margin:0">
     <div class="cover" id="cover">♪</div>
     <div id="ytwrap" hidden><div id="yt"></div></div>
-    <h2 id="stitle"></h2>
+    <h2 id="stitle" title="누르면 곡 제목 뜻이 나와요"></h2><div id="ttran" class="note" hidden></div>
     <div class="ctrl seekrow">
      <span class="sm" id="tm0">0:00</span>
      <input type="range" id="seek" min="0" max="1000" value="0" disabled>
@@ -665,7 +671,7 @@ body:not(.mood) #lyr .ln .ko{color:color-mix(in srgb,var(--ink) 62%,transparent)
      <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button><button class="gh" id="furitog" aria-pressed="true">후리가나 ON</button><button class="gh" id="kjtog" aria-label="한자 표시 전환">한자 ON</button>
     </div>
     <div class="sub">
-     <button class="gh sb" id="relyr">🔁 다른 가사</button><span class="sb szc" aria-label="가사 글자 크기"><button id="lsm" aria-label="가사 작게">가−</button><span id="lsv">100%</span><button id="lsp" aria-label="가사 크게">가+</button></span>
+     <button class="gh sb" id="relyr">🔁 다른 가사</button>
      <details class="mini sb2"><summary>⚙️ 싱크</summary>
       <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
       <div class="opts" style="flex-wrap:nowrap">보정 <button class="gh" id="offm">−0.1</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.1</button></div><div class="sm">마이너스(−)일수록 가사가 더 일찍 나와요</div>
@@ -676,7 +682,7 @@ body:not(.mood) #lyr .ln .ko{color:color-mix(in srgb,var(--ink) 62%,transparent)
     <div id="furistat" class="sm"></div>
     <div id="nopl" class="row" hidden><button class="gh sb" id="ytfind">🔎 YouTube에서 찾기</button><button class="gh sb" id="ytclip">📋 복사한 링크로 재생</button></div>
    </aside>
-   <section class="stage" id="stage"><div id="lyr"></div></section>
+   <section class="stage" id="stage"><div id="lyr"></div><div class="lsz" aria-label="가사 글자 크기"><button id="lsm" aria-label="가사 작게">−</button><button id="lsp" aria-label="가사 크게">+</button></div></section>
   </div>
   <div id="serr" class="err" hidden></div>
 
@@ -793,7 +799,7 @@ body:not(.mood) #lyr .ln .ko{color:color-mix(in srgb,var(--ink) 62%,transparent)
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1224,8 +1230,27 @@ function topUnits(){
  return Object.keys(c).map(Number).sort((a,b)=>c[b]-c[a]);
 }
 function mqHTML(t,cls){return `<div class="mq ${cls}"><span class="mqi">${esc(t)}</span></div>`}
+/* 곡 제목을 누르면 직역 뜻 표시 */
+let TT_TITLE="";
+async function titleMeaning(t){
+ const ck="ut_tt_"+t;try{const c=localStorage.getItem(ck);if(c)return c}catch(e){}
+ const cfg=await CFG;let ko="";
+ if(cfg.hasDeepL){try{const j=await api("/api/analyze",{method:"POST",body:JSON.stringify({title:t,lines:[t]})});ko=((j.t||[])[0]||{}).ko||""}catch(e){}}
+ if(!ko||jpLeft(ko)){try{const j=await trChrome([t]);const k=((j.t||[])[0]||{}).ko||"";if(k&&(!jpLeft(k)||!ko))ko=k}catch(e){}}
+ if(!ko||jpLeft(ko)){try{const j=await trBrowser([t],cfg.myMemoryEmail);const k=((j.t||[])[0]||{}).ko||"";if(k&&(!jpLeft(k)||!ko))ko=k}catch(e){}}
+ if(!ko){try{const j=await api("/api/analyze",{method:"POST",body:JSON.stringify({title:t,lines:[t]})});ko=((j.t||[])[0]||{}).ko||""}catch(e){}}
+ ko=String(ko||"").trim();if(ko)try{localStorage.setItem(ck,ko)}catch(e){}
+ return ko}
+$("stitle").addEventListener("click",async()=>{
+ const box=$("ttran");if(!TT_TITLE)return;
+ if(!box.hidden){box.hidden=true;return}
+ box.hidden=false;if(!needKo(TT_TITLE)){box.textContent="이 제목은 일본어 글자가 없어서 번역이 필요 없어요";return}
+ box.textContent="제목 뜻을 찾는 중…";
+ const ko=await Promise.race([titleMeaning(TT_TITLE),new Promise(r=>setTimeout(()=>r(""),9000))]);
+ box.textContent=ko?`🏷️ 「${TT_TITLE}」 = ${ko}`:"제목 뜻을 찾지 못했어요";
+});
 function setStitle(full){
- const i=full.indexOf(" · "),t=i>0?full.slice(0,i):full,ar=i>0?full.slice(i+3):"";
+ const i=full.indexOf(" · "),t=i>0?full.slice(0,i):full,ar=i>0?full.slice(i+3):"";TT_TITLE=t.trim();try{$("ttran").hidden=true}catch(e){}
  const h=$("stitle");h.innerHTML=mqHTML(t,"mqt")+(ar?mqHTML(ar,"mqa"):"");
  requestAnimationFrame(()=>requestAnimationFrame(()=>h.querySelectorAll(".mq").forEach(m=>{
   const x=m.firstChild,ov=x.scrollWidth-m.clientWidth;m.classList.remove("run");
@@ -1391,9 +1416,9 @@ async function translateAll(){
 }
 $("offm").onclick=()=>setOff(-0.1);$("offp").onclick=()=>setOff(0.1);
 let LS=(()=>{try{return Math.min(1.6,Math.max(.7,+localStorage.getItem("ut_ls")||1))}catch(e){return 1}})();
-function applyLS(){$("lyr").style.setProperty("--ls",LS);$("lsv").textContent=Math.round(LS*100)+"%";try{localStorage.setItem("ut_ls",LS)}catch(e){}const k=$("lyr").children[CUR];if(k)$("lyr").scrollTop=lyrTarget(k)}
+function applyLS(){$("lyr").style.setProperty("--ls",LS);$("lsm").title=$("lsp").title="가사 크기 "+Math.round(LS*100)+"%";try{localStorage.setItem("ut_ls",LS)}catch(e){}const k=$("lyr").children[CUR];if(k)$("lyr").scrollTop=lyrTarget(k)}
 function setLS(d){LS=Math.min(1.6,Math.max(.7,Math.round((LS+d)*10)/10));applyLS()}
-$("lsm").onclick=()=>setLS(-.1);$("lsp").onclick=()=>setLS(.1);$("lsv").onclick=()=>{LS=1;applyLS()};applyLS();
+$("lsm").onclick=()=>setLS(-.1);$("lsp").onclick=()=>setLS(.1);applyLS();
 function setOff(d){OFF=Math.round((OFF+d)*10)/10;GOFF=OFF;try{localStorage.setItem("ut_off",OFF)}catch(e){}$("offv").textContent=(OFF>0?"+":"")+OFF.toFixed(1)+"초"}
 
 /* ---------- 노트 ---------- */
