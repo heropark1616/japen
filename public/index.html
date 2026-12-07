@@ -669,6 +669,15 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
  #songarea.sv-play #notescard{display:none}
  #songarea.sv-notes .player{display:none}
 }
+.exprow{display:none}
+@media (max-width:600px){
+ #songarea.sv-play .exprow:not([hidden]){display:block;margin:0 0 12px}
+ .exprow .et{font-size:13px;font-weight:700;margin:2px 2px 6px}
+ .exprow .ech{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .exprow .ech::-webkit-scrollbar{display:none}
+ .exprow .ech .gh{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border-radius:14px!important;padding:8px 12px!important;white-space:nowrap}
+ .exprow .ech .gh small{font-size:11px;font-weight:500;opacity:.7}
+}
 </style>
 </head>
 <body>
@@ -772,6 +781,7 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
   </div>
   <div id="serr" class="err" hidden></div>
 
+  <div id="exprow" class="exprow" hidden></div>
   <section class="card" id="notescard">
    <h2>📘 이 곡의 교과서 노트</h2>
    <p class="note" id="ssum" style="margin-top:0"></p>
@@ -885,7 +895,7 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1360,7 +1370,7 @@ function startSong(title,lines,kos,nts){
  ANCH=[];ANCHMODE=false;CUR=-1;OFF=GOFF;$("offv").textContent=(OFF>0?"+":"")+OFF.toFixed(1)+"초";$("stage").classList.remove("playing");
  $("songarea").hidden=false;setStitle(title);SONGON=true;pickCollapse(true);syncMood();syncNopl();streakTouch();
  NTAB="words";document.querySelectorAll("#ntabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.n===NTAB));
- renderLyrics();renderNotes();
+ renderLyrics();renderNotes();renderExpRow();
  $("lyr").scrollTop=0;
  if(kos){FREE=false}else translateAll();
  $("songarea").scrollIntoView({behavior:"smooth",block:"start"});
@@ -1395,6 +1405,13 @@ function applyKo(){const on=$("showko").checked;$("p-song").classList.toggle("hi
 $("kotog").onclick=()=>{$("showko").checked=!$("showko").checked;applyKo()};
 try{if(localStorage.getItem("ut_showko")==="0")$("showko").checked=false}catch(e){}
 applyKo();
+function renderExpRow(){
+ const box=$("exprow");if(!box)return;const ids=songIds();
+ if(!ids.length){box.hidden=true;box.innerHTML="";return}
+ box.hidden=false;box.innerHTML=`<div class="et">🔖 이 곡에 나온 교과서 표현 <span class="sm">누르면 뜻 카드가 열려요</span></div><div class="ech"></div>`;
+ const row=box.querySelector(".ech");
+ ids.slice(0,40).forEach((id,k)=>{const v=VOCAB[id],b=document.createElement("button");b.className="gh";b.innerHTML=`${esc(v.w)}<small>${esc(v.m)}</small>`;b.onclick=()=>openCards(ids,k);row.appendChild(b)});
+}
 function songIds(){
  const c=new Set();LINES.forEach(l=>l.hits.forEach(h=>{if(SEL.has(VOCAB[h.i].u))c.add(h.i)}));
  return [...c].sort((a,b)=>VOCAB[a].u-VOCAB[b].u||a-b);
