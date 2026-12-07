@@ -1111,7 +1111,7 @@ body.navhide #minihandle{opacity:.6}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9780</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9790</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1274,10 +1274,10 @@ function findWs(text,vh){
  while((m=WMATCH.re.exec(text))){const a=m.index,b=a+m[0].length;if((vh||[]).some(h=>a<h.e&&b>h.s))continue;out.push({s:a,e:b,k:WMATCH.map.get(m[0]),x:m[0]})}
  return out;
 }
-function showWsPop(k){
+function showWsPop(k,c,x0){
  const x=WSL[k];if(!x)return;KWSURF=x.r;
  $("kpop").hidden=false;$("kpw").textContent=x.w;$("kpr").textContent=x.r!==x.w?x.r:"";$("kpm").textContent=x.m;
- $("kps").textContent=`학습지 ${x.u}과 단어${x.p?" ("+x.p+"쪽)":""}`;$("kpnv").href="https://ja.dict.naver.com/#/search?query="+encodeURIComponent(x.w);
+ $("kps").textContent=(c&&x0&&x0!==c.b?`가사의 「${x0}」는 ${x.w}의 ${c.l} 형태예요 · `:"")+`학습지 ${x.u}과 단어${x.p?" ("+x.p+"쪽)":""}`;$("kpnv").href="https://ja.dict.naver.com/#/search?query="+encodeURIComponent(x.w);
 }
 function findPats(text){
  const n=[],map=[];
@@ -3062,8 +3062,8 @@ function curVoc(){
  const box=$("curvoc");if(!box)return;const l=LINES[CUR];
  if(!l||CUR<0){box.hidden=true;box.innerHTML="";return}
  const seen=new Set(),ch=[];
- (l.hits||[]).forEach(h=>{const v=VOCAB[h.i];if(!v||seen.has("v"+h.i))return;seen.add("v"+h.i);ch.push({t:`${v.w}`,m:v.m,f:()=>openCards([h.i],0,h.c?{i:h.i,x:h.x,b:h.c.b,l:h.c.l}:null)})});
- (l.wh||[]).forEach(w=>{const e=WSL[w.k];if(!e||seen.has("w"+w.k))return;seen.add("w"+w.k);ch.push({t:"📝 "+e.w,m:e.m,f:()=>showWsPop(w.k)})});
+ (l.hits||[]).forEach(h=>{const v=VOCAB[h.i];if(!v||seen.has("v"+h.i))return;seen.add("v"+h.i);ch.push({t:h.c&&h.x!==h.c.b?`${h.x} ← ${v.w}`:`${v.w}`,m:h.c&&h.x!==h.c.b?h.c.l:v.m,f:()=>openCards([h.i],0,h.c?{i:h.i,x:h.x,b:h.c.b,l:h.c.l}:null)})});
+ (l.wh||[]).forEach(w=>{const e=WSL[w.k];if(!e||seen.has("w"+w.k))return;seen.add("w"+w.k);ch.push({t:"📝 "+(w.c&&w.x!==w.c.b?w.x+" ← "+e.w:e.w),m:w.c&&w.x!==w.c.b?w.c.l:e.m,f:()=>showWsPop(w.k,w.c,w.x)})});
  (l.ph||[]).forEach(p=>{const P=PATS[p.pi];if(!P||seen.has("p"+p.pi))return;seen.add("p"+p.pi);ch.push({t:"📘 "+P.fn,m:P.ko,f:()=>{setNTab("pats");highlightPat(p.pi)}})});
  if(!ch.length){box.hidden=true;box.innerHTML="";return}
  box.hidden=false;box.innerHTML="";
@@ -3099,6 +3099,12 @@ function buildShort(){
   SHORTF=ks.length?new RegExp("(?<![ぁ-んー])("+ks.map(reEsc).join("|")+")(?=[はがをにでへとものやかねよ、。!！?？\\s]|[^ぁ-んー]|$)","g"):null}catch(e){SHORTF=null}
 }
 let SHORTF=null;
+const CFN={"連用形":"연용형","未然形":"미연형","仮定形":"가정형","命令形":"명령형","連用タ接続":"연용형","連用テ接続":"연용형","未然ウ接続":"의지형","未然ヌ接続":"미연형","体言接続":"연체형","連体形":"연체형","基本形":"기본형","ガル接続":"어간"};
+function tkConj(tk,j){const t=tk[j],sf=t.surface_form,bf=t.basic_form;if(!bf||bf==="*"||bf===sf)return null;
+ const nx=tk[j+1],ns=nx&&/^(て|で|た|だ|ます|ました|ません|ない|なかった|たい|ば|よう|ず|ぬ|れ|られ)$/.test(nx.surface_form)?nx.surface_form:"";
+ const f=CFN[t.conjugated_form]||t.conjugated_form||"활용형";
+ const tail=ns==="て"||ns==="で"?"て형 (+"+ns+")":ns==="た"||ns==="だ"?"た형 (+"+ns+")":ns?f+" (+"+ns+")":f;
+ return{b:bf,l:tail}}
 function tokPass(){
  if(!KURO||!LINES.length)return;
  if(!SHORTM)buildShort();
@@ -3114,7 +3120,8 @@ function tokPass(){
    const e=SHORTM.get(sf)||SHORTM.get(bf);if(!e)return;
    const a=t.word_position-1,b=a+sf.length;
    if(l.hits.some(h=>a<h.e&&b>h.s)||l.wh.some(h=>a<h.e&&b>h.s))return;
-   if(e.i!==undefined)l.hits.push({s:a,e:b,i:e.i,x:sf,c:null});else l.wh.push({s:a,e:b,k:e.k,x:sf});
+   const cj=t.pos==='動詞'||t.pos==='形容詞'?tkConj(l.tk,l.tk.indexOf(t)):null;
+   if(e.i!==undefined)l.hits.push({s:a,e:b,i:e.i,x:sf,c:cj});else l.wh.push({s:a,e:b,k:e.k,x:sf,c:cj});
    ch=true;
   });
   if(SHORTF){let m;SHORTF.lastIndex=0;while((m=SHORTF.exec(l.text))){const a=m.index,b=a+m[1].length,e=SHORTM.get(m[1]);if(!e)continue;
