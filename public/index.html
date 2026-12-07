@@ -761,6 +761,11 @@ button:active:not(:disabled),.btn:active,.gh:active{transform:scale(.95)}
 nav button[aria-selected=true] svg{animation:tabpop .5s var(--spring)}
 @keyframes tabpop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+mark.ws{background:var(--g2)}mark.ws.oth{background:none;border-bottom:2px dotted var(--mute)}
+.uc,#exunits button,.pills button{border-radius:99px!important;border:none!important;background:rgba(120,120,128,.14)!important;color:var(--ink)!important;min-width:40px;font-weight:700;box-shadow:none!important;opacity:1!important}
+.uc[aria-pressed=true],#exunits button[aria-pressed=true],.pills button[aria-pressed=true]{background:var(--ac)!important;color:#fff!important;text-shadow:none!important;transform:none!important}
+.pills button[aria-pressed=true]::before{background:#fff}
+.uc,#exunits button{padding:7px 14px!important;min-height:34px;font-size:14px}
 </style>
 </head>
 <body>
@@ -978,7 +983,7 @@ nav button[aria-selected=true] svg{animation:tabpop .5s var(--spring)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-8100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-8700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1077,7 +1082,7 @@ function _noop(){}
 $("scall").onclick=()=>{SEL=new Set(UNITS.map((u,i)=>i+1));saveSel();onScopeChange()};
 function onScopeChange(){
  renderScope();MATCH=null;srsRefresh();
- if(LINES.length){analyzeLines();renderLyrics();renderNotes()}
+ if(LINES.length){analyzeLines();renderLyrics();CUR=-1;renderNotes();renderExpRow()}
 }
 
 /* ---------- 활용 / 매칭 ---------- */
@@ -1125,6 +1130,27 @@ function findVocab(text){
  while((m=MATCH.re.exec(text)))hits.push({s:m.index,e:m.index+m[0].length,i:MATCH.map.get(m[0]),x:m[0],c:MATCH.LAB.get(m[0])});
  return hits;
 }
+let WMATCH=null,WSL=[];
+function buildWMatcher(){
+ const map=new Map();WSL=[];
+ Object.keys((WS&&WS.units)||{}).forEach(u=>WS.units[u].forEach(x=>{
+  const e={w:x.w,r:x.r,m:x.m,p:x.p,u:+u},k=WSL.push(e)-1;
+  [x.w,x.r].forEach(t=>{const kk=String(t||"").replace(/[～〜\s・?？!！]/g,"");if(!kk||(isKana(kk)&&kk.length<=2))return;if(!map.has(kk))map.set(kk,k)});
+ }));
+ const keys=[...map.keys()].sort((a,b)=>b.length-a.length);
+ WMATCH={map,re:keys.length?new RegExp(keys.map(reEsc).join("|"),"g"):null};
+}
+function findWs(text,vh){
+ if(!WS||!WS.units)return[];if(!WMATCH)buildWMatcher();
+ const out=[];if(!WMATCH.re)return out;let m;WMATCH.re.lastIndex=0;
+ while((m=WMATCH.re.exec(text))){const a=m.index,b=a+m[0].length;if((vh||[]).some(h=>a<h.e&&b>h.s))continue;out.push({s:a,e:b,k:WMATCH.map.get(m[0]),x:m[0]})}
+ return out;
+}
+function showWsPop(k){
+ const x=WSL[k];if(!x)return;KWSURF=x.r;
+ $("kpop").hidden=false;$("kpw").textContent=x.w;$("kpr").textContent=x.r!==x.w?x.r:"";$("kpm").textContent=x.m;
+ $("kps").textContent=`학습지 ${x.u}과 단어${x.p?" ("+x.p+"쪽)":""}`;$("kpnv").href="https://ja.dict.naver.com/#/search?query="+encodeURIComponent(x.w);
+}
 function findPats(text){
  const n=[],map=[];
  for(let i=0;i<text.length;i++){if(/[\s　]/.test(text[i]))continue;n.push(text[i]);map.push(i)}
@@ -1138,9 +1164,11 @@ function findPats(text){
  return out;
 }
 function hitTip(x,v){return (x.c&&x.x!==x.c.b?`${x.x} ← ${x.c.b} (${v.m}) · ${x.c.l}`:`${v.w} · ${v.m}`)+" · "+v.u+"과"+(SEL.has(v.u)?"":" (공부 범위 밖)")}
-function markHTML(text,hits){
+function markHTML(text,hits,wh){
  let h="",p=0;
- hits.forEach(x=>{const v=VOCAB[x.i];const c=(v.g?"g"+v.g:"tb")+(SEL.has(v.u)?"":" oth");
+ const all=(wh&&wh.length?hits.concat(wh.map(w=>({...w,ws:true}))).sort((a,b)=>a.s-b.s):hits);
+ all.forEach(x=>{if(x.ws){const e=WSL[x.k];if(!e||x.s<p)return;h+=esc(text.slice(p,x.s))+`<mark class="ws${SEL.has(e.u)?"":" oth"}" data-w="${x.k}" title="${esc(e.w+" · "+e.m+" · 학습지 "+e.u+"과")}">${esc(text.slice(x.s,x.e))}</mark>`;p=x.e;return}
+  if(x.s<p)return;const v=VOCAB[x.i];const c=(v.g?"g"+v.g:"tb")+(SEL.has(v.u)?"":" oth");
   h+=esc(text.slice(p,x.s))+`<mark class="${c}" data-i="${x.i}" data-x="${esc(x.x)}" data-b="${x.c?esc(x.c.b):""}" data-l="${x.c?esc(x.c.l):""}" title="${esc(hitTip(x,v))}">${esc(text.slice(x.s,x.e))}</mark>`;p=x.e});
  return h+esc(text.slice(p));
 }
@@ -1401,7 +1429,7 @@ $("pgo").onclick=()=>{
 };
 /* ---------- 가사 화면 ---------- */
 function analyzeLines(){
- LINES.forEach(l=>{l.hits=findVocab(l.text);l.ph=findPats(l.text)});
+ LINES.forEach(l=>{l.hits=findVocab(l.text);l.wh=findWs(l.text,l.hits);l.ph=findPats(l.text)});
 }
 function topUnits(){
  const c={};
@@ -1469,7 +1497,7 @@ function renderLyrics(){
  LINES.forEach((l,i)=>{
   const d=document.createElement("div");d.className="ln"+(l.t!=null?" sync":"")+(String(l.text).trim()?"":" blank");d.dataset.i=i;
   const chips=l.ph.map(p=>{const P=PATS[p.pi];return `<span class="pc" style="--c:${UC(P.u)}" data-pi="${p.pi}" title="${esc(P.ja)}">📘 ${P.u}과 ${esc(P.fn)}</span>`}).join("");
-  d.innerHTML=`<div class="jp">${markHTML(l.text,l.hits)}</div><div class="ko">${esc(l.ko)}</div><div class="nt">${esc(l.nt)}</div><div>${chips}</div>`;
+  d.innerHTML=`<div class="jp">${markHTML(l.text,l.hits,l.wh)}</div><div class="ko">${esc(l.ko)}</div><div class="nt">${esc(l.nt)}</div><div>${chips}</div>`;
   box.appendChild(d);
  });
  $("p-song").classList.toggle("hideko",!$("showko").checked);
@@ -1477,6 +1505,7 @@ function renderLyrics(){
 $("lyr").addEventListener("click",e=>{
  const m=e.target.closest("mark");
  const jump=()=>{const l=e.target.closest(".ln");if(!l||!CURTRACK||ANCHMODE)return;const L=LINES[+l.dataset.i];if(L&&L.t!=null){LYR_USER=0;clearTimeout(LYR_T);$("stage").classList.remove("usr");pSeek(Math.max(0,L.t+OFF));pPlay()}};
+ if(m&&m.classList.contains("ws")){jump();showWsPop(+m.dataset.w);return}
  if(m){jump();const ids=songIds();openCards(ids.includes(+m.dataset.i)?ids:[+m.dataset.i],Math.max(0,ids.indexOf(+m.dataset.i)),{i:+m.dataset.i,x:m.dataset.x,b:m.dataset.b,l:m.dataset.l});return}
  const pc=e.target.closest(".pc");
  if(pc){setNTab("pats");highlightPat(+pc.dataset.pi);return}
@@ -1490,10 +1519,12 @@ try{if(localStorage.getItem("ut_showko")==="0")$("showko").checked=false}catch(e
 applyKo();
 function renderExpRow(){
  const box=$("exprow");if(!box)return;const ids=songIds();
- if(!ids.length){box.hidden=true;box.innerHTML="";return}
+ const wsk=[...new Set(LINES.flatMap(l=>(l.wh||[]).map(w=>w.k)))].filter(k=>WSL[k]&&SEL.has(WSL[k].u));
+ if(!ids.length&&!wsk.length){box.hidden=true;box.innerHTML="";return}
  box.hidden=false;box.innerHTML=`<div class="et">🔖 이 곡에 나온 교과서 표현 <span class="sm">누르면 뜻 카드가 열려요</span></div><div class="ech"></div>`;
  const row=box.querySelector(".ech");
  ids.slice(0,40).forEach((id,k)=>{const v=VOCAB[id],b=document.createElement("button");b.className="gh";b.innerHTML=`${esc(v.w)}<small>${esc(v.m)}</small>`;b.onclick=()=>openCards(ids,k);row.appendChild(b)});
+ wsk.slice(0,30).forEach(k=>{const e=WSL[k],b=document.createElement("button");b.className="gh";b.innerHTML=`📝 ${esc(e.w)}<small>${esc(e.m)}</small>`;b.onclick=()=>showWsPop(k);row.appendChild(b)});
 }
 function songIds(){
  const c=new Set();LINES.forEach(l=>l.hits.forEach(h=>{if(SEL.has(VOCAB[h.i].u))c.add(h.i)}));
@@ -2447,12 +2478,15 @@ const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 /* 애플 뮤직식 가사 이동: 위쪽 줄이 먼저, 아래 줄은 차례로 따라 올라오는 연쇄 애니메이션 */
 let LYR_USER=0,LYR_TOK=0,LYR_T=null;
 const LYR_ANCH=.3;
+let LYR_AT=0;
+let LYR_FT=0;function lyrFix(){if(CUR<0||Date.now()<LYR_USER)return;const w=1600-(Date.now()-LYR_AT);if(w>0){clearTimeout(LYR_FT);LYR_FT=setTimeout(lyrFix,w+30);return}const box=$("lyr"),el=box.children[CUR];if(!el)return;const t=lyrTarget(el);if(Math.abs(t-box.scrollTop)>2)box.scrollTop=t}
+(function(){let q=0;try{new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;lyrFix()})}).observe($("lyr"),{subtree:true,characterData:true,childList:true})}catch(e){}})();
 function lyrTarget(el){const box=$("lyr");return Math.max(0,el.offsetTop-box.clientHeight*LYR_ANCH)}
 function lyrDist(idx){const k=$("lyr").children;for(let i=0;i<k.length;i++){k[i].style.setProperty("--d",idx<0?0:Math.min(Math.abs(i-idx),6))}}
 function lyrGo(idx,first){
  const box=$("lyr"),kids=box.children,el=kids[idx];if(!el)return;
  if(Date.now()<LYR_USER)return;
- const target=lyrTarget(el),d=target-box.scrollTop;if(Math.abs(d)<2)return;
+ LYR_AT=Date.now();const target=lyrTarget(el),d=target-box.scrollTop;if(Math.abs(d)<2)return;
  const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
  if(first||rm||Math.abs(d)>box.clientHeight*1.1){box.scrollTop=target;return}
  const tok=++LYR_TOK,a=Math.max(0,idx-5),z=Math.min(kids.length-1,idx+10);
@@ -2477,6 +2511,7 @@ setInterval(()=>{
  const t=cur-OFF;let idx=-1;
  for(let i=0;i<LINES.length;i++){if(LINES[i].t!=null&&LINES[i].t<=t)idx=i;else if(LINES[i].t!=null)break}
  if(idx===CUR)return;
+ if(CUR>=0&&idx===CUR-1&&LINES[CUR].t!=null&&LINES[CUR].t-t<.4&&!SEEKING)return;
  const kids=$("lyr").children;
  if(CUR>=0&&kids[CUR])kids[CUR].classList.remove("on");
  const prevC=CUR;CUR=idx;$("stage").classList.toggle("playing",idx>=0);
@@ -2879,7 +2914,44 @@ let FURIFAIL=false;
 function applyFuri(){document.body.classList.toggle("nofuri",!FURI);const b=$("furitog");b.setAttribute("aria-pressed",FURI);b.textContent="후리가나 "+(FURI?"ON":"OFF");try{localStorage.setItem("ut_furi",FURI?"1":"0")}catch(e){}}
 $("furitog").onclick=()=>{FURI=!FURI;applyFuri();if(FURI){furiRun($("lyr"));furiRun($("dlg"))}};
 applyFuri();
-{const _rl=renderLyrics;renderLyrics=function(){_rl.apply(this,arguments);if(FURI||KURO)furiRun($("lyr"))}}
+let SHORTM=null;
+function buildShort(){
+ const m=new Map();
+ VOCAB.forEach((v,i)=>{(v.pat||[]).concat([v.r]).forEach(p=>{if(isKana(p)&&p.length===2&&!m.has(p))m.set(p,{i})})});
+ if(!WMATCH)buildWMatcher();
+ WSL.forEach((e,k)=>{[e.w,e.r].forEach(t=>{const kk=String(t||"").replace(/[～〜\s・?？!！]/g,"");if(isKana(kk)&&kk.length===2&&!m.has(kk))m.set(kk,{k})})});
+ SHORTM=m;
+ try{const ks=[...m.keys()].filter(k=>{const e=m.get(k),mm=e.i!==undefined?VOCAB[e.i].m:WSL[e.k].m;return !/^[~～]/.test(mm)&&!(e.i!==undefined&&VOCAB[e.i].g)&&!(e.k!==undefined&&/(る|う|く|す)$/.test(k)&&/(다|하다)$/.test(mm))});
+  SHORTF=ks.length?new RegExp("(?<![ぁ-んー])("+ks.map(reEsc).join("|")+")(?=[はがをにでへとものやかねよ、。!！?？\\s]|[^ぁ-んー]|$)","g"):null}catch(e){SHORTF=null}
+}
+let SHORTF=null;
+function tokPass(){
+ if(!KURO||!LINES.length)return;
+ if(!SHORTM)buildShort();
+ let ch=false;
+ LINES.forEach(l=>{
+  if(!String(l.text).trim())return;
+  if(!l.tk)l.tk=KURO.tokenize(l.text);
+  if(!l.wh)l.wh=[];
+  l.tk.forEach(t=>{
+   if(!/^(名詞|動詞|形容詞|副詞|連体詞|接続詞|感動詞|フィラー)$/.test(t.pos))return;
+   if(t.pos==="動詞"&&t.pos_detail_1==="非自立")return;
+   const sf=t.surface_form,bf=t.basic_form&&t.basic_form!=="*"?t.basic_form:sf;
+   const e=SHORTM.get(sf)||SHORTM.get(bf);if(!e)return;
+   const a=t.word_position-1,b=a+sf.length;
+   if(l.hits.some(h=>a<h.e&&b>h.s)||l.wh.some(h=>a<h.e&&b>h.s))return;
+   if(e.i!==undefined)l.hits.push({s:a,e:b,i:e.i,x:sf,c:null});else l.wh.push({s:a,e:b,k:e.k,x:sf});
+   ch=true;
+  });
+  if(SHORTF){let m;SHORTF.lastIndex=0;while((m=SHORTF.exec(l.text))){const a=m.index,b=a+m[1].length,e=SHORTM.get(m[1]);if(!e)continue;
+   if(l.hits.some(h=>a<h.e&&b>h.s)||l.wh.some(h=>a<h.e&&b>h.s))continue;
+   if(l.tk.some(t=>{const ts=t.word_position-1,te=ts+t.surface_form.length;return t.pos!=="フィラー"&&ts<=a&&te>=b&&te-ts>b-a}))continue;
+   if(e.i!==undefined)l.hits.push({s:a,e:b,i:e.i,x:m[1],c:null});else l.wh.push({s:a,e:b,k:e.k,x:m[1]});ch=true}}
+  l.hits.sort((x,y)=>x.s-y.s);l.wh.sort((x,y)=>x.s-y.s);
+ });
+ if(ch){renderLyrics();CUR=-1;renderNotes();renderExpRow()}
+}
+{const _rl=renderLyrics;renderLyrics=function(){_rl.apply(this,arguments);const pr=(FURI||KURO)?furiRun($("lyr")):null;Promise.resolve(pr).then(()=>tokPass()).catch(()=>{})}}
 {const _rd=renderDialog;renderDialog=function(){_rd.apply(this,arguments);if(FURI||KURO)furiRun($("dlg"))}}
 
 /* 한자 단어를 누르면: 교재 뜻 → 사전(영어) → 한국어 기계번역 */
@@ -3184,7 +3256,7 @@ function useBook(mode){
  kjAll();try{localStorage.setItem(BM,mode)}catch(e){}
  SEL=new Set(UNITS.slice(0,2).map((u,i)=>i+1));CU=1;MATCH=null;UTAB="pat";
  renderScope();renderUnit();
- if(LINES.length){analyzeLines();renderLyrics();renderNotes()}
+ if(LINES.length){analyzeLines();renderLyrics();CUR=-1;renderNotes();renderExpRow()}
 }
 function renderBookNow(){
  const m=localStorage.getItem(BM)==="mine"&&MYBOOK?"mine":"base";
@@ -3846,7 +3918,7 @@ function renderPath(){
  root.querySelectorAll(".pn:not([disabled])").forEach(b=>b.onclick=()=>{const id=b.dataset.l;let L;if(id.startsWith("v-"))L=verbLessons().find(x=>x.id===id);else if(id.startsWith("n-"))L=numLessons().find(x=>x.id===id);else{const u=+id.split("-")[0];L=lessonsOf(u).find(x=>x.id===id)}if(L)runLesson(L)});
 }
 {const _rs=renderScope;renderScope=function(){_rs.apply(this,arguments);renderPath()}}
-fetch("worksheet.json").then(r=>r.json()).then(j=>{WS=j;renderPath()}).catch(()=>{});
+fetch("worksheet.json").then(r=>r.json()).then(j=>{WS=j;WMATCH=null;renderPath();if(LINES.length){analyzeLines();renderLyrics();CUR=-1;renderNotes();renderExpRow()}}).catch(()=>{});
 renderPath();
 showTab("song");
 document.querySelectorAll("#songseg button").forEach(b=>b.onclick=()=>{
