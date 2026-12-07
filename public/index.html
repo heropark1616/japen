@@ -561,7 +561,7 @@ body.nofuri #lyr .ln .jp{padding-top:0!important}
 .szc span{font-size:12px;min-width:40px;text-align:center}
 .np{position:static!important}
 .np .cover{width:min(100%,36vh)!important;margin-inline:auto}
-body.fx #bgart{opacity:.34}body.mood #bgart{opacity:.22}
+body.fx #bgart{opacity:.3}body.mood #bgart{opacity:.2}
 
 /* 가사 창 높이 = 재생 패널 높이 (싱크 설정을 열면 같이 늘어나요) */
 @media (min-width:861px){
@@ -787,7 +787,7 @@ body.fx #bgart{opacity:.34}body.mood #bgart{opacity:.22}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5800</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1807,13 +1807,15 @@ let TH=null,MOOD=localStorage.getItem("ut_mood")!=="0",SONGON=false;
 const MV=["--bg","--card","--ink","--mute","--line","--soft","--ac","--acx","--stage","--shd","--tb","--g1","--g2","--g3","--t1","--t2","--p1","--p2","--p3","--p4"];
 function palVars(dark){
  const P=TH||[],out={};
- /* 앨범 대표색 하나만 써서 같은 색 계열로 은은하게 (여러 색을 섞지 않음) */
- let base=P[0]||{h:255,s:.5,l:.5};
- if(P.length>1&&(base.s||0)<.18){const v=[...P].sort((x,y)=>(y.s||0)-(x.s||0))[0];if(v&&(v.s||0)>.25)base=v}
- const dn=Math.min(1,(P.dk||0)/.55),h=base.h,s0=(base.s==null?.5:base.s)*(1-.82*dn),dh=[0,6,-6,3];
+ /* 애플 뮤직처럼: 앨범의 두 색을 부드럽게 번지는 그라데이션으로 */
+ const vivid=[...P].sort((x,y)=>(y.s||0)*(1-Math.abs(2*(y.l||.5)-1))-(x.s||0)*(1-Math.abs(2*(x.l||.5)-1)));
+ const A=vivid[0]||{h:255,s:.5,l:.5};
+ let B=P.find(c=>c!==A&&Math.min(Math.abs(c.h-A.h),360-Math.abs(c.h-A.h))>=18&&(c.s||0)>.2)||{h:((A.h>15&&A.h<100?A.h-34:A.h+32)+360)%360,s:A.s};
+ const dn=Math.min(1,(P.dk||0)/.55);
+ const hs=[A.h,B.h,(A.h+B.h)/2,A.h-14],ss=[A.s,B.s,(A.s+B.s)/2,A.s];
  for(let i=0;i<4;i++){
-  if(dark){const sat=Math.round(Math.min(52,Math.max(dn>.5?6:26,s0*100*.75)));const L=[24,19,22,15][i]*(1-.5*dn);out["--p"+(i+1)]=`hsl(${Math.round(h+dh[i])} ${sat}% ${L}%)`}
-  else{const sat=Math.round(Math.min(80,Math.max(40,s0*100*.9)));const L=[82,87,79,89][i];out["--p"+(i+1)]=`hsl(${Math.round(h+dh[i])} ${sat}% ${L}%)`}
+  if(dark){const sat=Math.round(Math.min(78,Math.max(48,(ss[i]||.5)*100*.95)));const L=[34,25,29,18][i]*(1-.2*dn);out["--p"+(i+1)]=`hsl(${Math.round(hs[i])} ${sat}% ${L}%)`}
+  else{const sat=Math.round(Math.min(88,Math.max(52,(ss[i]||.5)*100)));const L=[80,84,78,88][i];out["--p"+(i+1)]=`hsl(${Math.round(hs[i])} ${sat}% ${L}%)`}
  }
  return out;
 }
@@ -1826,7 +1828,7 @@ function syncMood(){
  let H=TH?TH[0].h:255,H2=TH&&TH[1]?TH[1].h:300,AC=H;
  if(TH){const sc=[...TH].sort((p,q)=>(q.s*(1-Math.abs(2*q.l-1)))-(p.s*(1-Math.abs(2*p.l-1))))[0];AC=sc.h}
  if(on){
-  const h=H,cs=Math.round(12*(1-.75*Math.min(1,((TH&&TH.dk)||0)/.55)));
+  const h=H,cs=Math.round(12*(1-.35*Math.min(1,((TH&&TH.dk)||0)/.55)));
   const v=Object.assign({"--bg":`hsl(${h} ${cs+4}% 6%)`,"--card":`hsl(${h} ${cs}% 14% / .78)`,"--stage":`hsl(${h} ${cs}% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} ${Math.round(cs*.7)}% 80%)`,"--line":`hsla(${h},${cs}%,85%,.2)`,"--soft":`hsl(${h} ${cs}% 24% / .75)`,"--ac":`hsl(${AC} 78% 72%)`,"--acx":`hsl(${AC} 45% 10%)`,"--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
