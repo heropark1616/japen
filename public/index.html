@@ -832,6 +832,18 @@ body.hasmini #minihandle{display:block}
 #mcov.spin{animation-play-state:running}
 #mcov::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18)}
 @keyframes vspin{to{transform:rotate(360deg)}}
+@media (max-width:600px){
+ html,body{overflow-x:clip;max-width:100%}
+ #srsbar{flex-wrap:wrap!important}
+ #srsbar #resume{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important;padding:6px 10px!important}
+ #srsbar>*{min-width:0}
+ #srsbar #streak{flex:1 1 auto}
+}
+#bgfx,#bgart{overflow:hidden;max-width:100vw;contain:paint}
+input[type=text],textarea,select,.field{max-width:100%;box-sizing:border-box}
+#pastebox .row>input{min-width:0;flex:1 1 140px}
+@media (max-width:600px){main{padding-left:0!important;padding-right:0!important}}
+@media (max-width:600px){#srsbar{flex-wrap:nowrap!important}#srsbar:has(#resume:not([hidden])){flex-wrap:wrap!important}#srsbar #streak{flex:1 1 0!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style>
 </head>
 <body>
@@ -1052,7 +1064,7 @@ body.hasmini #minihandle{display:block}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9510</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
