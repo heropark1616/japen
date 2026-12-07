@@ -872,6 +872,13 @@ nav[role=tablist]:has(button:nth-child(3)[aria-selected=true])::before{transform
 nav[role=tablist] button[aria-selected=true]{background:none!important;box-shadow:none!important}
 }
 @media (max-width:760px) and (prefers-color-scheme:dark){nav[role=tablist]::before{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px -4px rgba(0,0,0,.5)}}
+/* 스크롤 내리면 하단 바 숨김, 올리면 다시 나타남 */
+@media (max-width:760px){
+nav[role=tablist]{transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s ease!important}
+#mini{transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .25s ease,bottom .45s cubic-bezier(.32,.72,0,1)!important}
+body.navhide nav[role=tablist]{transform:translateY(calc(100% + 30px));opacity:0;pointer-events:none}
+body.navhide #mini{bottom:calc(14px + env(safe-area-inset-bottom))!important}
+}
 </style>
 </head>
 <body>
@@ -1092,7 +1099,7 @@ nav[role=tablist] button[aria-selected=true]{background:none!important;box-shado
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9730</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9740</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4073,6 +4080,14 @@ document.querySelectorAll("#songseg button").forEach(b=>b.onclick=()=>{
  const sa=$("songarea");sa.classList.toggle("sv-play",b.dataset.sv==="play");sa.classList.toggle("sv-notes",b.dataset.sv==="notes");
  document.querySelectorAll("#songseg button").forEach(x=>x.setAttribute("aria-selected",x===b));try{window.scrollTo({top:$("songarea").offsetTop-10,behavior:"smooth"})}catch(e){}});
 $("scopetog").onclick=()=>{const o=$("scopebox").classList.toggle("open");$("scopetog").setAttribute("aria-expanded",o);$("scopetog").textContent=o?"📊 현황 ▴":"📊 현황 ▾"};
+</script>
+<script>
+(function(){let ly=scrollY,acc=0;const b=document.body;
+addEventListener("scroll",()=>{const y=scrollY,d=y-ly;ly=y;
+ if(y<40||y+innerHeight>=document.documentElement.scrollHeight-4){acc=0;b.classList.remove("navhide");return}
+ if(d*acc<0)acc=0;acc+=d;
+ if(acc>28)b.classList.add("navhide");else if(acc<-14)b.classList.remove("navhide")},{passive:true});
+document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] button"))b.classList.remove("navhide")},true)})();
 </script>
 </body>
 </html>
