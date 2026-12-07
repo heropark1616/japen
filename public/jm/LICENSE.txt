@@ -1,0 +1,7 @@
+이 폴더(jm/)와 kanji-ko.json 의 사전 데이터는 다음 자료에서 만든 파생물이며, 같은 조건(CC BY-SA 4.0)으로 배포합니다.
+
+- JMdict-ko (https://github.com/kongchu2/jmdict-ko) — JMdict의 뜻을 LLM으로 한국어로 번역한 데이터, CC BY-SA 4.0
+- JMdict / KANJIDIC2 — (c) Electronic Dictionary Research and Development Group (EDRDG), CC BY-SA 4.0
+  https://www.edrdg.org/edrdg/licence.html
+- 표제어·읽기는 jamdict-data(JMdict 2021판)에서, 한국어 뜻과 한자 훈음은 JMdict-ko에서 가져와 합쳤어요.
+- 사전 앞쪽 약 5만 개 항목만 담았고, 뜻은 자동 번역이라 틀릴 수 있어요.

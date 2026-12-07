@@ -440,7 +440,7 @@ body.nofuri .bub .ja{line-height:1.5}
 #kpx{position:absolute;right:12px;top:12px;padding:4px 10px}
 #kpw{font-size:34px;font-weight:700;line-height:1.3;letter-spacing:-.02em}
 #kpr{font-size:17px;color:var(--ac);font-weight:600}
-#kpm{font-size:18px;margin-top:8px}
+#kpm{font-size:18px;margin-top:8px;white-space:pre-line}
 /* 곡 컨트롤: 2열 격자 */
 .ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;align-items:stretch}
 .ctl>.gh,.ctl>.mini>summary{width:100%;text-align:center;justify-content:center;border-radius:14px;padding:11px 8px;font-size:14px;white-space:nowrap}
@@ -676,7 +676,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2930</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -699,8 +699,17 @@ const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const GN={1:"1류(5단)",2:"2류(1단)",3:"3류(불규칙)"};
 let VOCAB=[],UNITS=[],PATS=[];
 let KJON=localStorage.getItem("ut_kj")!=="0";
+const JMC=new Map();
+function jmHash(k){let x=5381;for(const ch of k)x=((x*33)+ch.codePointAt(0))>>>0;return x%64}
+async function jmGet(k){if(!k)return null;const b=jmHash(k);if(!JMC.has(b))JMC.set(b,fetch(`jm/${b}.json`).then(r=>r.ok?r.json():{}).catch(()=>({})));const sh=await JMC.get(b);return sh[k]||null}
+async function jmFind(base,surf){for(const k of [base,surf]){const e=await jmGet(k);if(e&&e.length){
+  const num=["①","②","③"],fmt=x=>x[2].map((m,i)=>(x[2].length>1?num[i]+" ":"")+m).join("  ");
+  const top=e.slice(0,2);const ko=top.map(x=>`${top.length>1?`${x[0]}${x[1]?"("+x[1].split("・")[0]+")":""}: `:""}${fmt(x)}`).join("\n");
+  return{src:"사전(JMdict-ko)",ko,read:e[0][0],how:"AI가 번역한 사전이라 틀릴 수 있어요",low:e[0][3],jm:true}}}return null}
+let KJK=null;fetch("kanji-ko.json").then(r=>r.json()).then(j=>{KJK=j}).catch(()=>{});
+function kanjiGloss(w){if(!KJK||!w)return"";return[...w].filter(c=>KJK[c]).map(c=>`${c} ${KJK[c][0]}`).join(" · ")}
 let HJ={};fetch("hanja.json").then(r=>r.json()).then(j=>{HJ=j}).catch(()=>{});
-function hanjaOf(w){if(!w||!/[一-龥]/.test(w))return"";let o="",any=false;for(const ch of w){if(/[一-龥]/.test(ch)){const r=HJ[ch];if(r){o+=r.split("/")[0];any=true}else o+="?"}}return any?o:""}
+function hanjaOf(w){if(!w||!/[一-龥]/.test(w))return"";let o="",any=false;for(const ch of w){if(/[一-龥]/.test(ch)){const k=KJK&&KJK[ch],r=k?k[0].trim().split(/\s+/).pop():(HJ[ch]||"").split("/")[0];if(r){o+=r;any=true}else o+="?"}}return any?o:""}
 function kjAll(){VOCAB.forEach(v=>{if(!("w0" in v))v.w0=v.w;Object.defineProperty(v,"w",{get(){return KJON?this.w0:this.r},set(x){this.w0=x},configurable:true,enumerable:true})})}
 const UC=n=>UNITS[n-1]?UNITS[n-1].color:"#888";
 
@@ -943,7 +952,7 @@ function drawCard(){
  $("mc").style.setProperty("--c",UC(v.u));
  $("mn").textContent=(rv?"🔁 복습 ":"")+`${v.u}과 ${v.p?"· "+v.p+"쪽 ":""}· ${CI+1}/${CL.length}`+(v.g?` · ${GN[v.g]}`:"")+(v.pos?` · ${v.pos}`:"");
  $("mw").textContent=v.w;
- $("mr").textContent=(CSHOW&&v.r!==v.w?v.r:"")+(!KJON&&v.w0!==v.r?`(${v.w0})`:"")+(hanjaOf(v.w0)&&CSHOW?`  · 한자음 ${hanjaOf(v.w0)}`:"");
+ $("mr").textContent=(CSHOW&&v.r!==v.w?v.r:"")+(!KJON&&v.w0!==v.r?`(${v.w0})`:"")+(hanjaOf(v.w0)&&CSHOW?`  · 한자음 ${hanjaOf(v.w0)}${kanjiGloss(v.w0)?" ("+kanjiGloss(v.w0)+")":""}`:"");
  $("mm").textContent=CSHOW?v.m:"";
  $("mshow").hidden=CSHOW;
  $("mknow").textContent=KNOWN.has(kkey(v))?"✔ 외웠어요 (취소)":"외웠어요";
@@ -2227,7 +2236,8 @@ async function kwInfo(surf,base,read){
  if(vi)r={src:`교재 ${vi.u}과 단어`,ko:vi.m,read:vi.r};
  else if(wsx)r={src:`학습지 ${wsx.u}과 단어${wsx.p?" ("+wsx.p+"쪽)":""}`,ko:wsx.m,read:wsx.r};
  else{
-  try{
+  const jm=await jmFind(base,surf);
+  if(jm)r=jm;else try{
    const j=await api("/api/dict?q="+encodeURIComponent(base));
    if(j.found){
     const en=(j.en||[]).join("; ");let ko="",how="";
@@ -2255,8 +2265,8 @@ document.addEventListener("click",async e=>{
  if(KWSURF!==(read||surf))return;
  if(info.read&&!read)$("kpr").textContent=info.read;
  $("kpm").textContent=info.ko||info.en||"뜻을 찾지 못했어요";
- const hj=hanjaOf(base&&/[一-龥]/.test(base)?base:surf);if(hj)$("kpm").textContent+=`   [한자음 ${hj}]`;
- $("kps").textContent=info.src?(info.src+(info.src.startsWith("사전")?(info.ko?` · ${info.how||"기계번역"}이라 어색할 수 있어요`:" · 한국어로 옮기지 못해 영어 뜻을 보여 줘요"):"")+(info.en&&info.ko&&info.src.startsWith("사전")?` — 영어: ${info.en}`:"")):"";
+ const hw=base&&/[一-龥]/.test(base)?base:surf,hj=hanjaOf(hw),kg=kanjiGloss(hw);if(hj)$("kpm").textContent+=`\n[한자음 ${hj}]`+(kg?`  ${kg}`:"");
+ $("kps").textContent=info.jm?`사전(JMdict-ko) · ${info.how}${info.low?" · 신뢰도 낮음 표시":""}`:info.src?(info.src+(info.src.startsWith("사전")?(info.ko?` · ${info.how||"기계번역"}이라 어색할 수 있어요`:" · 한국어로 옮기지 못해 영어 뜻을 보여 줘요"):"")+(info.en&&info.ko&&info.src.startsWith("사전")?` — 영어: ${info.en}`:"")):"";
 },true);
 
 /* ---------- 튜터 ---------- */
