@@ -584,6 +584,20 @@ body:not(.mood) #lyr .ln .ko{color:color-mix(in srgb,var(--ink) 62%,transparent)
 .lsz button:hover{opacity:1;background:var(--soft)}
 .lsz button:active{transform:scale(.9)}
 #stitle{cursor:pointer}#ttran{margin:2px 0 0;font-size:13px}
+/* ===== 글라스(투명 유리) 재생 패널 ===== */
+.np.card,#stage{background:linear-gradient(150deg,rgba(255,255,255,.42),rgba(255,255,255,.14))!important;backdrop-filter:blur(34px) saturate(1.7);-webkit-backdrop-filter:blur(34px) saturate(1.7);border:1px solid rgba(255,255,255,.5)!important;box-shadow:0 10px 36px rgba(20,30,60,.14),inset 0 1px 0 rgba(255,255,255,.65)!important}
+body.mood .np.card,body.mood #stage{background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.03))!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)!important}
+.np .ctl>.gh{background:rgba(255,255,255,.26)!important;border:1px solid rgba(255,255,255,.45)!important;color:var(--ink)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.np .ctl>.gh[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 42%,rgba(255,255,255,.25))!important;border-color:color-mix(in srgb,var(--ac) 55%,rgba(255,255,255,.5))!important;font-weight:700}
+.np .ctl>.gh[aria-pressed=false]{background:rgba(255,255,255,.12)!important;opacity:.8}
+body.mood .np .ctl>.gh{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.18)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15)!important}
+body.mood .np .ctl>.gh[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 38%,rgba(255,255,255,.08))!important;border-color:color-mix(in srgb,var(--ac) 55%,rgba(255,255,255,.2))!important}
+.np .sub .sb,.np .sub .sb2>summary,.np #nopl .sb{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.35)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+body.mood .np .sub .sb,body.mood .np .sub .sb2>summary,body.mood .np #nopl .sb{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.16)!important}
+.np #pp{background:rgba(255,255,255,.62)!important;color:#111!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 6px 20px rgba(0,0,0,.18),inset 0 1px 0 #fff!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+body.mood .np #pp{background:rgba(255,255,255,.88)!important}
+.np .ib{color:var(--ink)}
+#stage.playing .ln:not(.on){filter:blur(calc(var(--d,0)*.3px))!important}
 </style>
 </head>
 <body>
@@ -799,7 +813,7 @@ body:not(.mood) #lyr .ln .ko{color:color-mix(in srgb,var(--ink) 62%,transparent)
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
