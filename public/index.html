@@ -739,7 +739,7 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4800</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1299,12 +1299,25 @@ function bmWord(w){
  if(/[네군지데]요$/.test(w)||/[아어여해와워봐줘셔써내가나사자타파마바라]요$/.test(w))return w.slice(0,-1);
  return w}
 function banmal(t){return String(t||"").replace(/[가-힣]+/g,bmWord)}
+/* 번역에 일본어가 그대로 남은 줄은 다른 엔진으로 다시 번역 */
+const jpLeft=t=>/[\u3040-\u30ff\u4e00-\u9fff]/.test(t||"");
+async function fixJp(idx){
+ const bad=idx.filter(i=>jpLeft(LINES[i].ko));if(!bad.length)return;
+ const texts=bad.map(i=>LINES[i].text),cfg=await CFG;
+ const engines=[()=>trChrome(texts),()=>trBrowser(texts,cfg.myMemoryEmail)];
+ for(const run of engines){
+  let j;try{j=await run()}catch(e){continue}
+  (j&&j.t||[]).forEach(x=>{const li=bad[x.i];if(li==null)return;const ko=banmal(x.ko||"");
+   if(ko&&!jpLeft(ko)||(ko&&(ko.match(/[\u3040-\u30ff\u4e00-\u9fff]/g)||[]).length<(LINES[li].ko.match(/[\u3040-\u30ff\u4e00-\u9fff]/g)||[]).length)){
+    LINES[li].ko=ko;const el=$("lyr").children[li];if(el)el.querySelector(".ko").textContent=ko}});
+  if(!bad.some(i=>jpLeft(LINES[i].ko)))break}
+}
 async function translateAll(){
  $("serr").hidden=true;
  const n=LINES.length,B=40;let done=0;
  const ck="ut_tr_"+(CURTRACK||STITLE);
  try{const c=JSON.parse(localStorage.getItem(ck)||"null");
-  if(c&&c.length===n){c.forEach((x,i)=>{x[0]=banmal(x[0]);LINES[i].ko=x[0];LINES[i].nt=x[1];const el=$("lyr").children[i];if(el){el.querySelector(".ko").textContent=x[0];el.querySelector(".nt").textContent=x[1]}});$("tstat").textContent="저장해 둔 한글 해석을 불러왔어요";return}}catch(e){}
+  if(c&&c.length===n&&!c.some(x=>jpLeft(x[0]))){c.forEach((x,i)=>{x[0]=banmal(x[0]);LINES[i].ko=x[0];LINES[i].nt=x[1];const el=$("lyr").children[i];if(el){el.querySelector(".ko").textContent=x[0];el.querySelector(".nt").textContent=x[1]}});$("tstat").textContent="저장해 둔 한글 해석을 불러왔어요";return}}catch(e){}
  $("tstat").textContent="한글 해석 만드는 중…";
  for(let s=0;s<n;s+=B){
   const idx=[];for(let i=s;i<Math.min(n,s+B);i++)idx.push(i);
@@ -1312,6 +1325,7 @@ async function translateAll(){
    const j=await trBatch(idx);
    (j.t||[]).forEach(x=>{const li=idx[x.i];if(li==null)return;LINES[li].ko=banmal(x.ko||"");LINES[li].nt=x.n||"";
     const el=$("lyr").children[li];if(el){el.querySelector(".ko").textContent=LINES[li].ko;el.querySelector(".nt").textContent=LINES[li].nt}});
+   try{await fixJp(idx)}catch(e){}
    done+=idx.length;FREE=j.engine==="free";if(j.engine==="deepl")FREE=false;$("tstat").textContent=`해석 ${done}/${n}줄`;
   }catch(e){$("serr").hidden=false;$("serr").textContent="한글 해석 실패: "+e.message;$("tstat").textContent="";return}
  }
