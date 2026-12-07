@@ -556,7 +556,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
     <div class="ctl">
      <button class="gh" id="b5m">⟲ 5초 뒤로</button><button class="gh" id="b5p">5초 앞으로 ⟳</button>
      <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button><button class="gh" id="furitog" aria-pressed="true">후리가나 ON</button><button class="gh" id="kjtog" aria-label="한자 표시 전환">한자 ON</button>
-     <details class="mini"><summary>⚙️ 싱크 설정</summary>
+     <button class="gh" id="relyr">🔁 다른 가사 고르기</button><details class="mini"><summary>⚙️ 싱크 설정</summary>
      <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
      <div class="opts">싱크 보정 <button class="gh" id="offm">−0.5</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.5</button></div>
     </details>
@@ -683,7 +683,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1655,13 +1655,15 @@ async function doLyricSearch(q){
  }catch(e){$("reslist").innerHTML="";$("qerr").hidden=false;$("qerr").textContent=e.message}
 }
 async function pickLyric(t){
- pickCollapse(true);ytOff();$("qerr").hidden=true;$("tstat").textContent="가사 불러오는 중…";
+ const keepId=(ytMode&&CURTRACK&&String(CURTRACK).startsWith("yt_"))?CURTRACK:null,keepArt=keepId?ART:"";
+ pickCollapse(true);if(!keepId)ytOff();$("qerr").hidden=true;$("tstat").textContent="가사 불러오는 중…";
  try{
   const j=await api("/api/lyrics?id="+t.id);
   const lines=j.synced?parseLRC(j.synced):plainLines(j.plain);
   if(!lines.length)throw new Error("가사가 비어 있어요.");
-  CURTRACK=null;ART="";resetTheme();SQUERY=t.title+" "+t.artist;PASTED=true;LTOKEN++;
-  startSong(`${t.title} · ${t.artist}`,lines);recAdd({id:"lrc"+t.id,lyric:t.id,name:t.title,artists:[t.artist]});
+  CURTRACK=keepId;ART=keepArt;if(!keepId)resetTheme();SQUERY=t.title+" "+t.artist;PASTED=!keepId;LTOKEN++;
+  startSong(`${t.title} · ${t.artist}`,lines);if(!keepId)recAdd({id:"lrc"+t.id,lyric:t.id,name:t.title,artists:[t.artist]});
+  if(keepId){$("seek").disabled=false;$("pp").disabled=false;if(!j.synced)try{autoTime(YTP.getDuration()||0)}catch(e){};$("tstat").textContent="가사를 바꿨어요. 싱크가 어긋나면 싱크 보정으로 맞춰 보세요.";return}
   $("tstat").textContent=j.synced?"가사를 불러왔어요. 재생하려면 YouTube 링크를 붙여 주세요.":"시간 정보가 없는 가사예요. YouTube 링크를 붙이면 재생 시간에 맞춰 자동으로 배정해요.";
  }catch(e){pickCollapse(false);$("tstat").textContent="";$("qerr").hidden=false;$("qerr").textContent=e.message}
 }
@@ -1670,6 +1672,7 @@ function trackInfo(t){
  return{id:t.id,uri:t.uri||("spotify:track:"+t.id),name:t.name,artists:(t.artists||[]).map(a=>a.name),dur:(t.duration_ms||0)/1000,art:im.length?im[0].url:""};
 }
 function syncNopl(){$("nopl").hidden=!!CURTRACK}
+$("relyr").onclick=()=>{pickCollapse(false);const q=(SQUERY||STITLE||"").trim();$("q")&&($("q").value=q);doLyricSearch(q);try{$("reslist").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}};
 $("ytfind").onclick=()=>{const q=(SQUERY||STITLE||"").trim();window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q+" 歌詞"),"_blank","noopener")};
 $("ytclip").onclick=async()=>{
  try{const t=await navigator.clipboard.readText(),id=ytId((t||"").trim());
@@ -1759,7 +1762,7 @@ async function loadLyricsFor(T){
 function noLyrics(T){
  $("tstat").textContent="";$("qerr").hidden=false;
  $("qerr").textContent=`「${T.name}」 가사를 가사 DB(LRCLIB)에서 못 찾았어요. 아래 「직접 붙여 넣기」로 가사를 넣을 수 있어요. (재생은 계속돼요)`;
- $("pastebox").open=true;$("ptitle").value=T.name;pickCollapse(false);
+ $("pastebox").open=true;$("ptitle").value=T.name;pickCollapse(false);doLyricSearch(T.name);
 }
 
 /* 재생 상태 (Web Playback SDK + Spotify 재생 상태 조회) */
