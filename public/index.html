@@ -1112,7 +1112,7 @@ body.navhide #minihandle{opacity:.6}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9840</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9850</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2652,11 +2652,11 @@ function lyrGo(idx,first){
  if(first||rm||Math.abs(d)>box.clientHeight*1.1){box.scrollTop=target;return}
  const tok=++LYR_TOK,a=Math.max(0,idx-5),z=Math.min(kids.length-1,idx+10);
  box.scrollTop=target;
- for(let i=a;i<=z;i++){const k=kids[i];k.style.transition="translate 0s,transform .55s,opacity .55s,filter .55s";k.style.translate="0 "+d+"px"}
+ for(let i=a;i<=z;i++){const k=kids[i];if(!k)continue;k.style.transition="translate 0s,transform .55s,opacity .55s,filter .55s";k.style.translate="0 "+d+"px"}
  void box.offsetWidth;
- for(let i=a;i<=z;i++){const k=kids[i],dl=i<idx?0:(i-idx)*60;
+ for(let i=a;i<=z;i++){const k=kids[i],dl=i<idx?0:(i-idx)*60;if(!k)continue;
   k.style.transition=`translate .75s cubic-bezier(.2,.9,.22,1) ${dl}ms,transform .55s,opacity .55s,filter .55s`;k.style.translate="0 0"}
- setTimeout(()=>{if(tok!==LYR_TOK)return;for(let i=a;i<=z;i++){kids[i].style.transition="";kids[i].style.translate=""}},1500);
+ setTimeout(()=>{if(tok!==LYR_TOK)return;for(let i=a;i<=z;i++){const k=kids[i];if(k){k.style.transition="";k.style.translate=""}}},1500);
 }
 (function(){const box=$("lyr"),st=$("stage");
  const hold=()=>{LYR_USER=Date.now()+4500;st.classList.add("usr");clearTimeout(LYR_T);
