@@ -892,6 +892,7 @@ body.navhide #minihandle{opacity:.6}
 #stage.usr.away #lback{display:block;animation:lbIn .35s cubic-bezier(.34,1.56,.64,1)}
 @keyframes lbIn{from{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.8)}to{opacity:1;transform:translateX(-50%)}}
 @media (max-width:600px){#stage{min-height:0!important;height:min(56svh,470px)!important}}
+@media (max-width:600px){#stage{height:min(66svh,560px)!important}#lyr{position:absolute!important;inset:0!important;box-sizing:border-box!important;height:100%!important;min-height:0!important;padding-top:30svh!important;padding-bottom:32svh!important}}
 </style>
 </head>
 <body>
@@ -1112,7 +1113,7 @@ body.navhide #minihandle{opacity:.6}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9860</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9870</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2645,7 +2646,7 @@ const LYR_ANCH=.3;
 let LYR_AT=0;
 let LYR_FT=0;function lyrFix(){if(CUR<0||Date.now()<LYR_USER)return;const w=1600-(Date.now()-LYR_AT);if(w>0){clearTimeout(LYR_FT);LYR_FT=setTimeout(lyrFix,w+30);return}const box=$("lyr"),el=box.children[CUR];if(!el)return;const t=lyrTarget(el);if(Math.abs(t-box.scrollTop)>2)box.scrollTop=t}
 (function(){let q=0;try{new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;lyrFix()})}).observe($("lyr"),{subtree:true,characterData:true,childList:true})}catch(e){}})();
-function lyrTarget(el){const box=$("lyr");return Math.max(0,el.offsetTop-box.clientHeight*LYR_ANCH)}
+function lyrTarget(el){const box=$("lyr");return Math.max(0,el.offsetTop+el.offsetHeight/2-box.clientHeight*.5+(box.clientHeight>380?18:0))}
 function lyrDist(idx){const k=$("lyr").children;for(let i=0;i<k.length;i++){k[i].style.setProperty("--d",idx<0?0:Math.min(Math.abs(i-idx),6))}}
 function lyrGo(idx,first){
  const box=$("lyr"),kids=box.children,el=kids[idx];if(!el)return;
