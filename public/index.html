@@ -692,6 +692,19 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
 .vc i span{opacity:.75}
 .vc b{font-size:19px;font-weight:700;letter-spacing:.01em}
 .vc em{font-style:normal;color:var(--ac);font-weight:800}
+#vhl{display:flex;flex-direction:column;gap:8px}
+.hrow{border:none!important;background:var(--soft);border-radius:16px;padding:10px 12px!important;gap:10px!important}
+.hrow.done{opacity:.55}
+.hrow .hk{width:34px;height:34px;padding:0!important;border-radius:50%!important;flex:none;min-width:0}
+.hl1{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px}
+.hj{font-size:20px;font-weight:800;letter-spacing:-.01em}
+.hr{font-size:13px;color:var(--mute)}
+.hm{font-size:14px;margin-top:1px;opacity:.9}
+.hu{font-size:11px;color:var(--mute);background:rgba(128,128,128,.14);padding:2px 8px;border-radius:99px;flex:none}
+.hrow .hs{flex:none;padding:6px 9px!important}
+#vhl .hm{color:var(--ink)}
+.bhgrid>button:last-child:nth-child(odd){grid-column:1/-1}
+#vhf button{white-space:nowrap;padding-left:6px!important;padding-right:6px!important;font-size:13px}
 </style>
 </head>
 <body>
@@ -909,7 +922,7 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7800</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3645,8 +3658,8 @@ function hubWords(){
  else if(VHF==="ws")L=L.filter(v=>v.ws);
  if(VHQ){const q=VHQ.trim();L=L.filter(v=>(v.w0||v.w).includes(q)||v.r.includes(q)||v.m.includes(q))}
  return L}
-function hubRow(v,onTog){const k=kkey(v),on=KNOWN.has(k);const d=document.createElement("div");d.className="hrow";
- d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><b>${esc(v.w)}</b>${(v.w0||v.w)!==v.r&&!KJON?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}${v.w!==v.r?`<span class="sm"> ${esc(v.r)}</span>`:""}<div class="sm">${esc(v.m)} · ${v.u}과${v.ws?" · 학습지":""}</div></div><button class="gh hs" aria-label="듣기">🔊</button>`;
+function hubRow(v,onTog){const k=kkey(v),on=KNOWN.has(k);const d=document.createElement("div");d.className="hrow"+(on?" done":"");
+ d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(v.w)}</b>${v.w!==v.r?`<span class="hr">${esc(v.r)}</span>`:""}${(v.w0||v.w)!==v.r&&!KJON&&(v.w0||v.w)!==v.w?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}</div><div class="hm">${esc(v.m)}</div></div><span class="hu">${v.ws?"학습지":v.u+"과"}</span><button class="gh hs" aria-label="듣기">🔊</button>`;
  d.querySelector(".hk").onclick=()=>{KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();onTog()};
  d.querySelector(".hs").onclick=()=>speak(v.r);return d}
 function renderVocabHub(){
@@ -3656,7 +3669,7 @@ function renderVocabHub(){
  box.innerHTML=`<h2>📚 단어 모아서 외우기</h2><p class="note" style="margin-top:0">단원 상관없이 선택한 범위(${[...SEL].sort().join("·")}과)의 모든 단어를 한꺼번에 외워요.</p>
  <div class="item"><b>외운 단어 ${kn} / ${base.length}</b> <span class="sm">(${pct}%)</span><div class="bar"><i style="width:${pct}%"></i></div></div>
  <div class="seg" id="vhf">${fl.map(([k,t])=>`<button data-f="${k}" aria-selected="${VHF===k}">${t}</button>`).join("")}</div>
- <div class="row" style="margin:10px 0"><button class="btn" id="vhcard">📇 카드로 넘겨 보기</button><button class="btn" id="vhles">✏️ 10개 집중 레슨</button><button class="gh" id="vhtype">⌨️ 타자로 외우기</button></div>
+ <div class="row bhgrid" style="margin:10px 0"><button class="btn" id="vhcard">📇 카드로 넘겨 보기</button><button class="btn" id="vhles">✏️ 10개 집중 레슨</button><button class="gh" id="vhtype">⌨️ 타자로 외우기</button></div>
  <input id="vhq" class="field" placeholder="🔍 단어·뜻 검색" value="${esc(VHQ)}" style="width:100%;margin-bottom:8px"><div class="sm" style="margin-bottom:6px">${L.length}개 · ○를 누르면 외운 걸로 표시돼요</div><div id="vhl"></div>`;
  box.querySelectorAll("#vhf button").forEach(b=>b.onclick=()=>{VHF=b.dataset.f;renderVocabHub()});
  $("vhq").oninput=e=>{VHQ=e.target.value;fillV()};
