@@ -545,7 +545,8 @@ body.nofuri #lyr .ln .jp{line-height:1.45!important}
 #stage.playing .ln.on .jp{text-shadow:0 0 28px color-mix(in srgb,var(--ac) 35%,transparent)}
 #stage.usr .ln{filter:none!important;opacity:.7!important;transform:none!important}
 #stage.usr .ln.on{opacity:1!important}
-#lyr .ln.sync:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+@media (hover:hover){#lyr .ln.sync:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}}
+#lyr .ln:focus,#lyr .ln:active{background:transparent!important;outline:0}
 /* 가사 줄 간격 통일 */
 #lyr .ln{margin:0 0 4px}
 #lyr .ln .jp{line-height:1.5!important}
@@ -597,7 +598,8 @@ body.mood .np .sub .sb,body.mood .np .sub .sb2>summary,body.mood .np #nopl .sb{b
 .np #pp{background:rgba(255,255,255,.62)!important;color:#111!important;border:1px solid rgba(255,255,255,.75)!important;box-shadow:0 6px 20px rgba(0,0,0,.18),inset 0 1px 0 #fff!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 body.mood .np #pp{background:rgba(255,255,255,.88)!important}
 .np .ib{color:var(--ink)}
-#stage.playing .ln:not(.on){filter:blur(calc(var(--d,0)*.3px))!important}
+#stage.playing .ln:not(.on){filter:blur(calc(min(var(--d,0),3)*.22px))!important;opacity:.42!important}
+body:not(.mood) #stage.playing .ln:not(.on){opacity:.52!important}
 </style>
 </head>
 <body>
@@ -813,7 +815,7 @@ body.mood .np #pp{background:rgba(255,255,255,.88)!important}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6800</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
