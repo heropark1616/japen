@@ -888,6 +888,9 @@ body.navshow:not(.navhide) nav[role=tablist]{animation:navIn .65s cubic-bezier(.
 #minihandle{bottom:calc(3px + env(safe-area-inset-bottom))!important;transition:opacity .3s}
 body.navhide #minihandle{opacity:.6}
 }
+#lback{display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;border:0;border-radius:99px;padding:8px 16px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:var(--ac);box-shadow:0 6px 18px -6px rgba(0,0,0,.5);cursor:pointer}
+#stage.usr #lback{display:block;animation:lbIn .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes lbIn{from{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.8)}to{opacity:1;transform:translateX(-50%)}}
 </style>
 </head>
 <body>
@@ -990,7 +993,7 @@ body.navhide #minihandle{opacity:.6}
     <div id="furistat" class="sm"></div>
     <div id="nopl" class="row" hidden><button class="gh sb" id="ytfind">🔎 YouTube에서 찾기</button><button class="gh sb" id="ytclip">📋 복사한 링크로 재생</button></div>
    </aside>
-   <section class="stage" id="stage"><div id="lyr"></div><div id="curvoc" hidden></div><div class="lsz" aria-label="가사 글자 크기"><button id="lsm" aria-label="가사 작게">−</button><button id="lsp" aria-label="가사 크게">+</button></div></section>
+   <section class="stage" id="stage"><div id="lyr"></div><button id="lback" type="button">↓ 현재 가사로</button><div id="curvoc" hidden></div><div class="lsz" aria-label="가사 글자 크기"><button id="lsm" aria-label="가사 작게">−</button><button id="lsp" aria-label="가사 크게">+</button></div></section>
   </div>
   <div id="serr" class="err" hidden></div>
 
@@ -1108,7 +1111,7 @@ body.navhide #minihandle{opacity:.6}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9760</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9780</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2632,9 +2635,10 @@ function lyrGo(idx,first){
  setTimeout(()=>{if(tok!==LYR_TOK)return;for(let i=a;i<=z;i++){kids[i].style.transition="";kids[i].style.translate=""}},1500);
 }
 (function(){const box=$("lyr"),st=$("stage");
- const hold=()=>{LYR_USER=Date.now()+3500;st.classList.add("usr");clearTimeout(LYR_T);
-  LYR_T=setTimeout(()=>{st.classList.remove("usr");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})},3500)};
+ const hold=()=>{LYR_USER=Date.now()+2000;st.classList.add("usr");clearTimeout(LYR_T);
+  LYR_T=setTimeout(()=>{st.classList.remove("usr");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})},2000)};
  ["wheel","touchmove","pointerdown"].forEach(ev=>box.addEventListener(ev,hold,{passive:true}));
+ $("lback").onclick=()=>{clearTimeout(LYR_T);st.classList.remove("usr");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})};
 })();
 setInterval(()=>{
  if(!CURTRACK)return;
@@ -3079,7 +3083,7 @@ function miniUpd(){
 $("mpp").onclick=e=>{e.stopPropagation();if(!CURTRACK)return;SPS.paused?pPlay():pPause();miniUpd()};
 $("mini").onclick=()=>{showTab("song");miniShow(false)};
 $("minihandle").onclick=()=>miniShow(true,5000);
-document.addEventListener("mousemove",e=>{const m=$("mini");if(!m||!document.body.classList.contains("hasmini"))return;
+document.addEventListener("mousemove",e=>{const m=$("mini");if(!m||!document.body.classList.contains("hasmini")||matchMedia("(hover:none)").matches)return;
  if(e.clientY>innerHeight-70){miniShow(true)}else if(m.classList.contains("show")&&!m.matches(":hover")&&e.clientY<innerHeight-130){clearTimeout(MINI_T);MINI_T=setTimeout(()=>m.classList.remove("show"),500)}},{passive:true});
 document.addEventListener("touchstart",e=>{const m=$("mini");if(m&&m.classList.contains("show")&&!e.target.closest("#mini")&&!e.target.closest("#minihandle"))m.classList.remove("show")},{passive:true});
 {const _st=showTab;showTab=function(n){_st.apply(this,arguments);miniUpd();if(document.body.classList.contains("hasmini")&&matchMedia("(hover:none)").matches)miniShow(true,3500)}}
