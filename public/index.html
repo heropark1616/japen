@@ -664,7 +664,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2250</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2300</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2453,7 +2453,7 @@ function initBook(){
 Promise.all([fetch("vocab.json").then(r=>r.json()),fetch("patterns.json").then(r=>r.json()),fetch("dialogs.json").then(r=>r.json()).catch(()=>null)]).then(([v,p,dg])=>{
  BASE={v,p,d:dg};VOCAB=v;UNITS=p.units;PATS=p.patterns;if(dg){DLG=dg.dialogs;GRAM=dg.grammar}
  renderScope();renderUnit();initBook();srsRefresh();clearTimeout(window.__boot);
-}).catch(()=>{$("qerr").hidden=false;$("qerr").textContent="학습 데이터를 불러오지 못했어요."});
+}).catch(e=>{console.error(e);$("qerr").hidden=false;$("qerr").textContent="학습 데이터를 불러오지 못했어요. ("+(e&&e.message||e)+")"});
 
 /* ================= 학습량·진도 / 역할연습 선택형 / 듣기 / 따라 하기 / 모의시험 ================= */
 const DYK="ut_daily",GLK="ut_goal",EXK="ut_exams";
@@ -2806,7 +2806,7 @@ async function runLesson(L){
 /* --- 동사 활용 --- */
 const G1={う:["い","わ","って"],く:["き","か","いて"],ぐ:["ぎ","が","いで"],す:["し","さ","して"],つ:["ち","た","って"],ぬ:["に","な","んで"],ぶ:["び","ば","んで"],む:["み","ま","んで"],る:["り","ら","って"]};
 const FLAB={masu:"정중형 (〜ます)",tai:"희망형 (〜たい)",mashou:"권유형 (〜ましょう)",ni:"목적형 (〜に)",nai:"부정형 (〜ない)",te:"て형 (〜고, 〜서)"};
-function conj(v){
+function vconj(v){
  const r=v.r,g=v.g;
  if(g===3){if(r==="する")return{masu:"します",tai:"したい",mashou:"しましょう",ni:"しに",nai:"しない",te:"して"};
   if(r==="くる")return{masu:"きます",tai:"きたい",mashou:"きましょう",ni:"きに",nai:"こない",te:"きて"};return null}
@@ -2817,15 +2817,15 @@ function conj(v){
  if(r==="ある"){o.tai=o.mashou=o.ni=null;o.nai="ない"}
  return o;
 }
-function verbPool(){const all=VOCAB.filter(v=>v.g&&isKanaStr(v.r)&&conj(v)),sel=all.filter(v=>SEL.has(v.u));return sel.length>=8?sel:all}
+function verbPool(){const all=VOCAB.filter(v=>v.g&&isKanaStr(v.r)&&vconj(v)),sel=all.filter(v=>SEL.has(v.u));return sel.length>=8?sel:all}
 function grpWhy(v){const e=v.r.slice(-1),pv=v.r.slice(-2,-1);if(v.g===3)return"する・くる 두 개뿐인 불규칙 동사(3류)예요.";if(v.g===2)return"어미 る 앞이 い단·え단이라 2류 동사예요.";return e==="る"&&/[いえきけしせちてにねひへみめりれぎげじぜぢでべぺび]/.test(pv)?"る 앞이 い·え단이지만 예외로 1류 동사예요. 이런 동사는 따로 외워야 해요.":"2류가 아니면(어미가 る가 아니거나 る 앞이 あ·う·お단) 1류 동사예요."}
 function stGrp(v){return{t:"mc",ask:"몇 류 동사일까요?",q:v.r,sub:v.w!==v.r?v.w+" · "+v.m:v.m,choices:["1류 동사","2류 동사","3류 동사"],answer:v.g-1,why:grpWhy(v)}}
-function stConj(v,f){const c=conj(v);if(!c||!c[f])return null;const ans=c[f];
+function stConj(v,f){const c=vconj(v);if(!c||!c[f])return null;const ans=c[f];
  const wrong=new Set(Object.keys(c).filter(k=>k!==f&&c[k]).map(k=>c[k]));
- const alt=conj({r:v.r,g:v.g===1?2:1});if(alt&&alt[f])wrong.add(alt[f]);
+ const alt=vconj({r:v.r,g:v.g===1?2:1});if(alt&&alt[f])wrong.add(alt[f]);
  wrong.delete(ans);const d=shuf([...wrong]).slice(0,3);if(d.length<3)return null;const ch=shuf([...d,ans]);
  return{t:"mc",ask:`「${v.r}」(${v.m})의 ${FLAB[f]}은?`,q:v.r,sub:`${v.g}류 동사`,choices:ch,answer:ch.indexOf(ans),why:`${v.r} → ${ans}  (${v.g}류: ${grpWhy(v)})`,sayOk:ans}}
-function stConjBuild(v,f){const c=conj(v);if(!c||!c[f]||!isKanaStr(c[f]))return null;const ch=[...c[f]],set=[...HIRA].filter(x=>!ch.includes(x));
+function stConjBuild(v,f){const c=vconj(v);if(!c||!c[f]||!isKanaStr(c[f]))return null;const ch=[...c[f]],set=[...HIRA].filter(x=>!ch.includes(x));
  return{t:"build",ask:`${FLAB[f]}을 글자로 만들어 보세요`,prompt:`${v.r} (${v.m})`,tokens:ch,bank:shuf([...ch,...shuf(set).slice(0,2)]),join:"",why:`${v.r} → ${c[f]}`,sayOk:c[f]}}
 function verbLessons(){return[{id:"v-g",kind:"v",title:"동사 1·2·3류 구분",forms:[]},{id:"v-masu",kind:"v",title:"〜ます형",forms:["masu"]},{id:"v-tai",kind:"v",title:"〜たい · 〜ましょう · 〜に",forms:["tai","mashou","ni"]},{id:"v-nai",kind:"v",title:"〜ない형",forms:["nai"]},{id:"v-te",kind:"v",title:"〜て형",forms:["te"]},{id:"v-mix",kind:"v",title:"동사 종합",forms:["masu","tai","mashou","ni","nai","te"]}]}
 function verbSteps(L){
