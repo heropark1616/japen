@@ -38,6 +38,9 @@ body.fz2 [role=tabpanel],body.fz2 .scope{zoom:1.25}
 /* 학습 경로·레슨 */
 .pst{display:flex;align-items:center;gap:10px;margin:6px 0 14px}
 .pill{background:var(--ac);color:var(--acx);border-radius:99px;padding:2px 12px;font-weight:700;font-size:13px}
+.pnode.weak{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--soft);cursor:pointer;margin-bottom:6px}.pnode.weak.off{opacity:.55}
+.linfo{font-size:16px;line-height:1.7}.linfo p{margin:8px 0}.lt{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0}.lt th,.lt td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:left}.lt th{color:var(--mute);font-weight:600}
+.lex{margin:16px 0 0;padding:12px 14px;border-radius:14px;background:var(--soft);text-align:center}
 .pnode.kana{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:var(--soft);cursor:pointer;margin-bottom:6px}
 .pn0{width:46px;height:46px;border-radius:50%;border:0;background:var(--ac);color:var(--acx);font-size:22px;font-weight:700}
 .phead{color:#fff;font-weight:700;border-radius:12px;padding:6px 14px;margin:18px 0 10px;display:inline-block}
@@ -491,7 +494,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <button role="tab" aria-selected="false" data-tab="exam"><span class="ni">📝</span><span class="nl">시험</span></button>
 </nav>
 <div id="learnseg" class="seg" role="tablist" hidden>
- <button data-seg="path">경로</button><button data-seg="unit">단원</button><button data-seg="kana">가나</button><button data-seg="book">내 교과서</button>
+ <button data-seg="path">경로</button><button data-seg="unit">단원</button><button data-seg="kana">가나</button>
 </div>
 
 <main>
@@ -670,7 +673,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2330</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2400</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -720,10 +723,10 @@ $("voicesel").onchange=()=>{VSEL=$("voicesel").value;try{localStorage.setItem("u
 $("voicetest").onclick=()=>speak("はじめまして。よろしくお願いします。");
 /* ---------- 탭 ---------- */
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-let LSEG="path";try{const x=localStorage.getItem("ut_lseg");if(["path","unit","kana","book"].includes(x))LSEG=x}catch(e){}
+let LSEG="path";try{const x=localStorage.getItem("ut_lseg");if(["path","unit","kana"].includes(x))LSEG=x}catch(e){}
 function showTab(n){
  if(n==="learn")n=LSEG;
- const learn=["path","unit","kana","book"].includes(n);
+ if(n==="book")n=LSEG;const learn=["path","unit","kana","book"].includes(n);
  if(learn){LSEG=n;try{localStorage.setItem("ut_lseg",n)}catch(e){}}
  const grp=learn?"learn":n;
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===grp));
@@ -2727,12 +2730,23 @@ function lessonsOf(u){
 /* --- 문제 만들기 --- */
 function distract(v,key,n=3){const P=[...shuf(uWords(v.u)),...shuf(VOCAB.map((x,i)=>i))],seen=new Set([v[key]]),o=[];for(const i of P){const t=VOCAB[i][key];if(t&&!seen.has(t)){seen.add(t);o.push(t)}if(o.length===n)break}return o}
 const why=v=>`${v.r}${v.w!==v.r?" ("+v.w+")":""} = ${v.m}`;
-function stIntro(v){return{t:"intro",v}}
-function stMeaning(v){const c=shuf([...distract(v,"m"),v.m]);return{t:"mc",ask:"이 단어의 뜻은?",q:v.r,sub:v.w!==v.r?v.w:"",say:v.r,choices:c,answer:c.indexOf(v.m),why:why(v)}}
-function stReading(v){const c=shuf([...distract(v,"r"),v.r]);return{t:"mc",ask:"일본어로 알맞은 것은?",q:v.m,choices:c,answer:c.indexOf(v.r),why:why(v),sayOk:v.r}}
-function stListen(v){const c=shuf([...distract(v,"r"),v.r]);return{t:"mc",ask:"들은 단어는?",q:"🎧",say:v.r,choices:c,answer:c.indexOf(v.r),why:why(v)}}
+let EXC=null;
+function exIndex(){if(EXC)return EXC;EXC=[];if(DLG)for(let u=1;u<=8;u++)allLines(u).forEach(l=>{if(l.ja&&l.ko&&l.ja.length<=34&&l.ko.length<=44)EXC.push(l)});return EXC}
+function exOf(v){const keys=[];if(v.w&&v.w!==v.r&&!/^~/.test(v.w)&&v.w.length>=2)keys.push(v.w);if(v.r&&v.r.length>=4)keys.push(v.r);let best=null;if(!keys.length)return null;for(const l of exIndex()){const key=keys.find(k=>l.ja.includes(k));if(key&&(!best||l.ja.length<best.l.ja.length))best={l,key}}return best}
+const WMK="ut_wm";
+const wmGet=()=>{try{return JSON.parse(localStorage.getItem(WMK)||"{}")}catch(e){return{}}};
+function wmAdd(k,d){const m=wmGet();m[k]=Math.max(0,Math.min(5,(m[k]||0)+d));try{localStorage.setItem(WMK,JSON.stringify(m))}catch(e){}}
+const allWords=()=>{const a=[...VOCAB];Object.keys((WS.units)||{}).forEach(u=>a.push(...wsWords(+u)));return a};
+function stIntro(v){return{t:"intro",v,k:kkey(v),ex:exOf(v)}}
+function stInfo(title,html){return{t:"info",title,html}}
+function stCloze(v,pool){const e=exOf(v);if(!e)return null;const sentence=e.l.ja.replace(e.key,"＿＿");const useW=e.key===v.w;
+ const d=[];for(const x of shuf(pool)){const t=useW?x.w:x.r;if(t&&t!==e.key&&!d.includes(t)&&!e.l.ja.includes(t)&&(useW?x.w!==x.r:true)){d.push(t)}if(d.length===3)break}if(d.length<3)return null;
+ const c=shuf([...d,e.key]);return{t:"mc",ask:"빈칸에 알맞은 말은?",q:sentence,sub:e.l.ko,choices:c,answer:c.indexOf(e.key),why:`${e.l.ja} = ${e.l.ko}`,sayOk:e.l.ja,k:kkey(v),small:true}}
+function stMeaning(v){const c=shuf([...distract(v,"m"),v.m]);return{k:kkey(v),t:"mc",ask:"이 단어의 뜻은?",q:v.r,sub:v.w!==v.r?v.w:"",say:v.r,choices:c,answer:c.indexOf(v.m),why:why(v)}}
+function stReading(v){const c=shuf([...distract(v,"r"),v.r]);return{k:kkey(v),t:"mc",ask:"일본어로 알맞은 것은?",q:v.m,choices:c,answer:c.indexOf(v.r),why:why(v),sayOk:v.r}}
+function stListen(v){const c=shuf([...distract(v,"r"),v.r]);return{k:kkey(v),t:"mc",ask:"들은 단어는?",q:"🎧",say:v.r,choices:c,answer:c.indexOf(v.r),why:why(v)}}
 function stKana(v){if(!isKanaStr(v.r)||v.r.length<2||v.r.length>7)return null;const ch=[...v.r],kata=/[ァ-ヶ]/.test(v.r),set=[...HIRA].map(c=>kata?String.fromCharCode(c.charCodeAt(0)+96):c).filter(c=>!ch.includes(c));
- return{t:"build",ask:"소리를 듣고 글자를 맞춰 보세요",prompt:v.m,say:v.r,tokens:ch,bank:shuf([...ch,...shuf(set).slice(0,2)]),join:"",why:why(v)}}
+ return{k:kkey(v),t:"build",ask:"소리를 듣고 글자를 맞춰 보세요",prompt:v.m,say:v.r,tokens:ch,bank:shuf([...ch,...shuf(set).slice(0,2)]),join:"",why:why(v)}}
 function stMatch(ws){const seenR=new Set(),seenM=new Set(),p=[];ws.forEach(v=>{if(!seenR.has(v.r)&&!seenM.has(v.m)){seenR.add(v.r);seenM.add(v.m);p.push([v.r,v.m])}});return p.length>=3?{t:"match",pairs:p.slice(0,5)}:null}
 function stBuild(s,pool){const ex=[...new Set(shuf(pool.flatMap(x=>x.ch)).filter(c=>!s.ch.includes(c)))].slice(0,2);return{t:"build",ask:"일본어 문장을 만들어 보세요",prompt:s.ko,tokens:s.ch,bank:shuf([...s.ch,...ex]),join:" ",why:s.ch.join(" "),sayOk:s.ja}}
 function stSent(s,pool,listen){const d=shuf(pool.filter(x=>x.ko!==s.ko)).slice(0,3);if(d.length<3)return null;const c=shuf([...d.map(x=>x.ko),s.ko]);
@@ -2741,12 +2755,16 @@ function buildSteps(L){
  if(L.kind==="v")return verbSteps(L);
  const V=v=>v,S=[];
  if(L.kind==="w"){
-  const ws=L.words,g=shuf(ws);
-  ws.forEach(i=>{S.push(stIntro(V(i)));S.push(stMeaning(V(i)))});
+  const ws=L.words,g=shuf(ws),pool=allWords();
+  ws.forEach(v=>{S.push(stIntro(v));S.push(stMeaning(v))});
   const m=stMatch(ws);if(m)S.push(m);
-  g.slice(0,3).forEach(i=>S.push(stReading(V(i))));
-  g.slice(0,3).forEach(i=>S.push(stListen(V(i))));
-  g.forEach(i=>{const k=stKana(V(i));if(k&&S.filter(x=>x.t==="build").length<3)S.push(k)});
+  g.slice(0,5).forEach(v=>S.push(stReading(v)));
+  g.slice(0,5).forEach(v=>S.push(stListen(v)));
+  shuf(ws).forEach(v=>{if(S.filter(x=>x.small).length<3){const c=stCloze(v,pool);if(c)S.push(c)}});
+  g.forEach(v=>{const k=stKana(v);if(k&&S.filter(x=>x.t==="build").length<4)S.push(k)});
+  const m2=stMatch(shuf(ws));if(m2)S.push(m2);
+ }else if(L.kind==="k"){
+  const ws=L.words;ws.forEach(v=>S.push(stMeaning(v)));ws.slice(0,6).forEach(v=>S.push(stListen(v)));ws.slice(0,6).forEach(v=>S.push(stReading(v)));ws.forEach(v=>{const k=stKana(v);if(k&&S.filter(x=>x.t==="build").length<4)S.push(k)});
  }else if(L.kind==="s"){
   const pool=sentPool(L.u),pick=shuf(pool).slice(0,6);
   pick.forEach(s=>S.push(stBuild(s,pool)));
@@ -2766,9 +2784,11 @@ function buildSteps(L){
 let LABORT=null,LARM=false;
 const lq=h=>`<div class="quiz lsq">${h}</div>`;
 function fb(ok,msg,say){return new Promise(res=>{const f=$("lfoot");f.className=ok?"ok":"bad";f.innerHTML=`<div class="fbt">${ok?"✔ 정답이에요!":"✖ 아쉬워요"}</div><div class="fbm">${esc(msg||"")}</div><button class="btn" id="lgo" style="width:100%">계속</button>`;if(say)speakSeq([say]);$("lgo").onclick=()=>res();LABORT=()=>res()})}
-function stepIntro(st){return new Promise(res=>{const v=st.v;$("lfoot").className="";$("lfoot").innerHTML=`<button class="btn" id="lgo" style="width:100%">계속</button>`;
- $("lbody").innerHTML=lq(`<div class="lask">새 단어</div><div class="lbig">${esc(v.r)}</div>${v.w!==v.r?`<div class="sm" style="text-align:center">${esc(v.w)}</div>`:""}<div class="lmean">${esc(v.m)}</div><div style="text-align:center"><button class="gh" id="lsay">🔊 듣기</button></div>`);
- $("lsay").onclick=()=>speakSeq([v.r]);speakSeq([v.r]);$("lgo").onclick=()=>res(true);LABORT=()=>res(null)})}
+function stepIntro(st){return new Promise(res=>{const v=st.v,e=st.ex;$("lfoot").className="";$("lfoot").innerHTML=`<button class="btn" id="lgo" style="width:100%">계속</button>`;
+ $("lbody").innerHTML=lq(`<div class="lask">새 단어${v.ws?" · 학습지":""}</div><div class="lbig">${esc(v.r)}</div>${v.w!==v.r?`<div class="sm" style="text-align:center">${esc(v.w)}</div>`:""}<div class="lmean">${esc(v.m)}</div><div style="text-align:center"><button class="gh" id="lsay">🔊 듣기</button></div>${e?`<div class="lex"><div class="sm">예문</div><div class="jp" style="font-size:18px;margin:2px 0">${esc(e.l.ja)}</div><div class="sm">${esc(e.l.ko)}</div><button class="gh" id="lsay2" style="margin-top:6px">🔊 예문 듣기</button></div>`:""}`);
+ $("lsay").onclick=()=>speakSeq([v.r]);if(e)$("lsay2").onclick=()=>speakSeq([e.l.ja]);speakSeq([v.r]);$("lgo").onclick=()=>res(true);LABORT=()=>res(null)})}
+function stepInfo(st){return new Promise(res=>{$("lfoot").className="";$("lfoot").innerHTML=`<button class="btn" id="lgo" style="width:100%">알겠어요</button>`;
+ $("lbody").innerHTML=lq(`<div class="lask">${esc(st.title)}</div><div class="linfo">${st.html}</div>`);$("lgo").onclick=()=>res(true);LABORT=()=>res(null)})}
 function stepMC(st){return new Promise(res=>{
  $("lfoot").className="";$("lfoot").innerHTML=`<button class="btn" id="lchk" style="width:100%" disabled>확인</button>`;
  $("lbody").innerHTML=lq(`<div class="lask">${esc(st.ask)}</div><div class="lq">${esc(st.q)}</div>${st.sub?`<div class="sm" style="text-align:center">${esc(st.sub)}</div>`:""}${st.say?`<div style="text-align:center"><button class="gh" id="lsay">🔊 듣기</button></div>`:""}<div class="ch" id="lch"></div>`);
@@ -2797,15 +2817,15 @@ function stepMatch(st){return new Promise(res=>{
 async function runLesson(L){
  const steps=buildSteps(L);if(!steps.length)return;
  const ov=$("lsn");ov.hidden=false;document.body.style.overflow="hidden";
- const scored=steps.filter(s=>s.t!=="intro").length;let queue=[...steps],prog=0,total=steps.length,first=0,xp=0,aborted=false;
+ const scored=steps.filter(s=>s.t!=="intro"&&s.t!=="info").length;let queue=[...steps],prog=0,total=steps.length,first=0,xp=0,aborted=false;
  const upd=()=>{$("lbar").style.width=Math.min(100,Math.round(prog/total*100))+"%";$("lxp").textContent="+"+xp+" XP"};upd();
  $("lx").textContent="✕";LARM=false;
  $("lx").onclick=()=>{if(LARM){aborted=true;LABORT&&LABORT();return}LARM=true;$("lx").textContent="정말 나갈까요?";setTimeout(()=>{LARM=false;$("lx").textContent="✕"},2500)};
  while(queue.length&&!aborted){
   const st=queue.shift();window.CURST=st;
-  const ok=st.t==="intro"?await stepIntro(st):st.t==="mc"?await stepMC(st):st.t==="build"?await stepBuild(st):await stepMatch(st);
+  const ok=st.t==="intro"?await stepIntro(st):st.t==="info"?await stepInfo(st):st.t==="mc"?await stepMC(st):st.t==="build"?await stepBuild(st):await stepMatch(st);
   if(aborted)break;
-  if(st.t!=="intro"){dailyAdd(!!ok);if(ok){if(!st.retry){first++;xp+=10}}else if(!st.retry){queue.push({...st,retry:true});total++}}
+  if(st.t!=="intro"&&st.t!=="info"){if(st.k)wmAdd(st.k,ok?1:-1);dailyAdd(!!ok);if(ok){if(!st.retry){first++;xp+=10}}else if(!st.retry){queue.push({...st,retry:true});total++}}
   prog++;upd();
  }
  document.body.style.overflow="";
@@ -2842,12 +2862,29 @@ function stConj(v,f){const c=vconj(v);if(!c||!c[f])return null;const ans=c[f];
  return{t:"mc",ask:`「${v.r}」(${v.m})의 ${FLAB[f]}은?`,q:v.r,sub:`${v.g}류 동사`,choices:ch,answer:ch.indexOf(ans),why:`${v.r} → ${ans}  (${v.g}류: ${grpWhy(v)})`,sayOk:ans}}
 function stConjBuild(v,f){const c=vconj(v);if(!c||!c[f]||!isKanaStr(c[f]))return null;const ch=[...c[f]],set=[...HIRA].filter(x=>!ch.includes(x));
  return{t:"build",ask:`${FLAB[f]}을 글자로 만들어 보세요`,prompt:`${v.r} (${v.m})`,tokens:ch,bank:shuf([...ch,...shuf(set).slice(0,2)]),join:"",why:`${v.r} → ${c[f]}`,sayOk:c[f]}}
-function verbLessons(){return[{id:"v-g",kind:"v",title:"동사 1·2·3류 구분",forms:[]},{id:"v-masu",kind:"v",title:"〜ます형",forms:["masu"]},{id:"v-tai",kind:"v",title:"〜たい · 〜ましょう · 〜に",forms:["tai","mashou","ni"]},{id:"v-nai",kind:"v",title:"〜ない형",forms:["nai"]},{id:"v-te",kind:"v",title:"〜て형",forms:["te"]},{id:"v-mix",kind:"v",title:"동사 종합",forms:["masu","tai","mashou","ni","nai","te"]}]}
+const RULE1=[["う","い","わ","って","かう"],["く","き","か","いて","きく"],["ぐ","ぎ","が","いで","およぐ"],["す","し","さ","して","はなす"],["つ","ち","た","って","まつ"],["ぬ","に","な","んで","しぬ"],["ぶ","び","ば","んで","あそぶ"],["む","み","ま","んで","のむ"],["る","り","ら","って","のる"]];
+const tbl=(h,rows)=>`<table class="lt"><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
+const pick1=a=>a[Math.floor(Math.random()*a.length)];
+const INFO={
+ g:()=>stInfo("동사는 3종류예요",`<p><b>3류</b>: する, くる — 딱 2개, 불규칙이에요.</p><p><b>2류</b>: 어미가 <b>る</b>이고, る 바로 앞 글자가 <b>い단·え단</b> (たべ<b>る</b>, み<b>る</b>, ね<b>る</b>)</p><p><b>1류</b>: 그 밖의 모든 동사 (のむ, いく, あう, かう...).<br>る로 끝나도 앞이 あ·う·お단이면 1류 (のる, わかる). 단, かえる·はいる처럼 예외도 있어요.</p>`),
+ masu:()=>stInfo("〜ます형 만들기",`<p><b>1류</b>: 끝 글자를 <b>い단</b>으로 바꾸고 ます</p>${tbl(["끝","→","예"],RULE1.map(r=>[r[0],r[1],r[4]+" → "+r[4].slice(0,-1)+r[1]+"ます"]))}<p><b>2류</b>: る를 떼고 ます (たべる → たべます)</p><p><b>3류</b>: する → します / くる → きます</p>`),
+ tai:()=>stInfo("〜たい · 〜ましょう · 〜に",`<p>〜ます형에서 ます만 바꿔요.</p>${tbl(["뜻","만드는 법","のむ","たべる"],[["하고 싶다","ます→たい","のみたい","たべたい"],["합시다","ます→ましょう","のみましょう","たべましょう"],["하러(목적)","ます→に","のみに","たべに"]])}<p>3류: したい / しましょう / しに, きたい / きましょう / きに</p>`),
+ nai:()=>stInfo("〜ない형 만들기",`<p><b>1류</b>: 끝 글자를 <b>あ단</b>으로 바꾸고 ない (う는 <b>わ</b>)</p>${tbl(["끝","→","예"],RULE1.map(r=>[r[0],r[2],r[4]+" → "+r[4].slice(0,-1)+r[2]+"ない"]))}<p><b>2류</b>: る를 떼고 ない (たべる → たべない)</p><p><b>3류</b>: しない / こない · <b>ある</b> → ない(없다)</p>`),
+ te:()=>stInfo("〜て형 만들기",`<p><b>1류</b>: 끝 글자에 따라 달라져요.</p>${tbl(["끝","→","예"],RULE1.map(r=>[r[0],r[3],r[4]+" → "+r[4].slice(0,-1)+r[3]]))}<p>예외: いく → <b>いって</b></p><p><b>2류</b>: る를 떼고 て (たべる → たべて)</p><p><b>3류</b>: して / きて</p>`)
+};
+function stRule(){const f=pick1(["masu","nai","te"]),col=f==="masu"?1:f==="nai"?2:3,r=pick1(RULE1),ans=r[col];const d=shuf([...new Set([...RULE1.map(x=>x[col]),...RULE1.map(x=>x[col===1?2:1])])].filter(x=>x!==ans)).slice(0,3),ch=shuf([...d,ans]);
+ return{t:"mc",ask:`1류 동사 「${r[4]}」의 ${FLAB[f]}에서 끝 글자 ${r[0]}는 무엇으로 바뀔까요?`,q:r[0],choices:ch,answer:ch.indexOf(ans),why:`${r[4]} → ${r[4].slice(0,-1)+ans}${f==="masu"?"ます":f==="nai"?"ない":""}`}}
+function stFull(v){const c=vconj(v);if(!c)return null;return stInfo(`「${v.r}」 (${v.m}) 활용표`,`<p>${v.g}류 동사 · ${grpWhy(v)}</p>${tbl(["형태","활용"],[["기본형",v.r],["정중 ます",c.masu],["희망 たい",c.tai||"–"],["권유 ましょう",c.mashou||"–"],["목적 に",c.ni||"–"],["부정 ない",c.nai],["て형",c.te]])}`)}
+function verbLessons(){return[{id:"v-rule",kind:"v",title:"규칙 익히기 (표 보기)",forms:["rule"]},{id:"v-g",kind:"v",title:"동사 1·2·3류 구분",forms:[]},{id:"v-masu",kind:"v",title:"〜ます형",forms:["masu"]},{id:"v-tai",kind:"v",title:"〜たい · 〜ましょう · 〜に",forms:["tai","mashou","ni"]},{id:"v-nai",kind:"v",title:"〜ない형",forms:["nai"]},{id:"v-te",kind:"v",title:"〜て형",forms:["te"]},{id:"v-drill",kind:"v",title:"동사 한 개씩 완전정복",forms:["drill"]},{id:"v-mix",kind:"v",title:"동사 종합",forms:["masu","tai","mashou","ni","nai","te"]}]}
 function verbSteps(L){
  const P=shuf(verbPool()),S=[];
- if(!L.forms.length){P.slice(0,10).forEach(v=>S.push(stGrp(v)));return S}
+ if(L.id==="v-rule"){["g","masu","nai","te"].forEach(k=>S.push(INFO[k]()));for(let i=0;i<8;i++)S.push(stRule());return S}
+ if(L.id==="v-g"){S.push(INFO.g());P.slice(0,10).forEach(v=>S.push(stGrp(v)));return S}
+ if(L.id==="v-drill"){P.slice(0,3).forEach(v=>{const f=stFull(v);if(f)S.push(f);["masu","nai","te","mashou"].forEach(x=>{const q=stConj(v,x);if(q)S.push(q)});const b=stConjBuild(v,"masu");if(b)S.push(b)});return S}
+ L.forms.forEach(f=>{if(f==="masu"||f==="nai"||f==="te")S.push(INFO[f]());else if(f==="tai"&&!S.some(x=>x.title==="〜たい · 〜ましょう · 〜に"))S.push(INFO.tai())});
  let k=0;while(S.filter(x=>x.t==="mc").length<(L.id==="v-mix"?10:8)&&k<P.length*3){const v=P[k%P.length],f=L.forms[k%L.forms.length];k++;const q=stConj(v,f);if(q)S.push(q)}
  if(L.id==="v-mix")P.slice(0,3).forEach(v=>S.push(stGrp(v)));
+ const mp=P.slice(0,5).map(v=>{const c=vconj(v);return c&&c[L.forms[0]]?[v.r,c[L.forms[0]]]:null}).filter(Boolean);if(mp.length>=4&&L.id!=="v-mix")S.push({t:"match",pairs:mp});
  k=0;while(S.filter(x=>x.t==="build").length<2&&k<P.length*3){const v=P[(k+8)%P.length],f=L.forms[k%L.forms.length];k++;const q=stConjBuild(v,f);if(q)S.push(q)}
  return S;
 }
@@ -2865,11 +2902,14 @@ function renderPath(){
  const root=$("pathbox");if(!root||!VOCAB.length)return;
  const P=pathGet(),lv=Math.floor(P.xp/100)+1;
  let h=`<div class="pst"><span class="pill">Lv ${lv}</span><div class="gbar" style="flex:1;margin:0"><i style="width:${P.xp%100}%"></i></div><span class="sm">${P.xp%100}/100 XP</span></div>`;
+ const wm=wmGet(),wk=allWords().filter(v=>wm[kkey(v)]!==undefined&&wm[kkey(v)]<=2).sort((a,b)=>wm[kkey(a)]-wm[kkey(b)]);
+ h+=`<div class="pnode weak ${wk.length?"":"off"}" id="pweak"><button class="pn0" style="background:#ff9f0a" aria-label="약한 단어">💪</button><div><b>약한 단어 복습</b><div class="sm">${wk.length?`틀리기 쉬운 단어 ${Math.min(8,wk.length)}개로 연습해요`:"레슨을 하다 보면 약한 단어가 여기 모여요"}</div></div></div>`;
  h+=`<div class="pnode kana" id="pkana"><button class="pn0" aria-label="가나 익히기">あ</button><div><b>히라가나·가타카나 익히기</b><div class="sm">글자부터 차근차근 — 가나 연습으로 이동</div></div></div>`;
  [...SEL].sort((a,b)=>a-b).forEach(u=>{const U=UNITS[u-1];h+=secHTML(P,`${u}과 · ${U.t||""}`,U.color,lessonsOf(u))});
  h+=secHTML(P,"🔤 동사 활용 (학습지)","#8e7cc3",verbLessons());
  root.innerHTML=h;
  $("pkana").onclick=()=>showTab("kana");
+ $("pweak").onclick=()=>{if(wk.length)runLesson({id:"weak",kind:"k",title:"약한 단어",words:wk.slice(0,8)})};
  root.querySelectorAll(".pn:not([disabled])").forEach(b=>b.onclick=()=>{const id=b.dataset.l;let L;if(id.startsWith("v-"))L=verbLessons().find(x=>x.id===id);else{const u=+id.split("-")[0];L=lessonsOf(u).find(x=>x.id===id)}if(L)runLesson(L)});
 }
 {const _rs=renderScope;renderScope=function(){_rs.apply(this,arguments);renderPath()}}
