@@ -473,7 +473,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
 <div id="bgfx" aria-hidden="true"><div id="bgart"></div><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><div id="bgvig"></div><div id="bggrain"></div></div>
 <div class="wrap">
 <div class="top">
- <div class="tools"><button class="gh" id="moodtop" aria-label="어둡게 전환">🌙</button><button class="gh" id="fzm" aria-label="글자 작게">가−</button><button class="gh" id="fzp" aria-label="글자 크게">가＋</button></div>
+ <div class="tools"><button class="gh" id="kjtog" aria-label="한자 표시 전환">한자 ON</button><button class="gh" id="moodtop" aria-label="어둡게 전환">🌙</button><button class="gh" id="fzm" aria-label="글자 작게">가−</button><button class="gh" id="fzp" aria-label="글자 크게">가＋</button></div>
  <div class="brand"><h1><svg class="mochi" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="17" ry="3.5" fill="#4a3b35" opacity=".15"/><path d="M32 8c-2 5-1 9 1 11" stroke="#4a3b35" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 12c5-6 12-4 12-4-1 6-6 8-12 4z" fill="#a8e6a3" stroke="#4a3b35" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 18c15 0 25 9 25 21 0 11-9 18-25 18S7 50 7 39c0-12 10-21 25-21z" fill="#fff" stroke="#4a3b35" stroke-width="2.8"/><circle cx="23" cy="38" r="2.6" fill="#4a3b35"/><circle cx="41" cy="38" r="2.6" fill="#4a3b35"/><ellipse cx="17" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><ellipse cx="47" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><path d="M28.5 43c1.5 2.6 5.5 2.6 7 0" stroke="#4a3b35" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>노래로 배우는 일본어 회화</h1><span>고등학교 일본어 회화(길벗) 연동</span></div>
  <div class="scope" id="scopebox">
   <div class="row" id="srsbar" style="flex-basis:100%;margin-top:0"><button class="btn" id="srsgo">🔁 오늘 복습 <span id="srsn"></span></button><button class="gh" id="resume" hidden></button><span class="sm" id="streak"></span></div>
@@ -547,7 +547,6 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
     <div class="ctl">
      <button class="gh" id="b5m">⟲ 5초 뒤로</button><button class="gh" id="b5p">5초 앞으로 ⟳</button>
      <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button><button class="gh" id="furitog" aria-pressed="true">후리가나 ON</button>
-     <button class="gh" id="moodtog" aria-pressed="true">🌙 어둡게 ON</button>
      <details class="mini"><summary>⚙️ 싱크 설정</summary>
      <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
      <div class="opts">싱크 보정 <button class="gh" id="offm">−0.5</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.5</button></div>
@@ -673,7 +672,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2545</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2600</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -695,6 +694,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
 const GN={1:"1류(5단)",2:"2류(1단)",3:"3류(불규칙)"};
 let VOCAB=[],UNITS=[],PATS=[];
+let KJON=localStorage.getItem("ut_kj")!=="0";
+function kjAll(){VOCAB.forEach(v=>{if(!("w0" in v))v.w0=v.w;Object.defineProperty(v,"w",{get(){return KJON?this.w0:this.r},set(x){this.w0=x},configurable:true,enumerable:true})})}
 const UC=n=>UNITS[n-1]?UNITS[n-1].color:"#888";
 
 /* ---------- 저장 ---------- */
@@ -1253,7 +1254,7 @@ function notesQuest(b,ids,pg){
    const fns=[...new Set(PATS.map(x=>x.fn).filter(f=>f!==P.fn))].sort(()=>Math.random()-.5).slice(0,3);if(fns.length<3)continue;const ch=[...fns,P.fn].sort(()=>Math.random()-.5);
    qs.push({q:LINES[g.li].text,ko:`📐 「${g.frag}」에 쓰인 교과서 문형은?`,choices:ch,answer:ch.indexOf(P.fn),say:LINES[g.li].text,why:`${P.ja} — ${P.note}`})}
   for(let n=0;n<2;n++){const c=pickC();if(!c)break;const L=LINES[c.li],ans=c.h.x;
-   const pool=VOCAB.filter(v=>v.w!==ans&&v.w.length>=2&&!v.w.includes("～")&&(/[一-龥]/.test(v.w)===/[一-龥]/.test(ans))).map(v=>v.w);const wr=[...new Set(pool)].sort(()=>Math.random()-.5).slice(0,3);if(wr.length<3)continue;const ch=[...wr,ans].sort(()=>Math.random()-.5);
+   const pool=VOCAB.filter(v=>v.w0!==ans&&v.w0.length>=2&&!v.w0.includes("～")&&(/[一-龥]/.test(v.w0)===/[一-龥]/.test(ans))).map(v=>v.w0);const wr=[...new Set(pool)].sort(()=>Math.random()-.5).slice(0,3);if(wr.length<3)continue;const ch=[...wr,ans].sort(()=>Math.random()-.5);
    qs.push({q:L.text.slice(0,c.h.s)+"＿＿＿"+L.text.slice(c.h.e),ko:L.ko||"✏️ 빈칸에 들어갈 말은?",choices:ch,answer:ch.indexOf(ans),why:`정답: ${ans} (${VOCAB[c.h.i].m})`})}
   if(!qs.length){box.innerHTML="<p class='note'>퀘스트를 만들 재료가 부족해요. 공부 범위를 넓혀 보세요.</p>";return}
   let sc=0,dn=0;const t=qs.length;
@@ -1273,7 +1274,7 @@ function notesCloze(b){
   for(const c of pick){
    if(qs.length>=5)break;if(used.has(c.li))continue;used.add(c.li);
    const L=LINES[c.li];const ans=c.h.x;const hasK=/[一-龥]/.test(ans);
-   const pool=VOCAB.filter(v=>SEL.has(v.u)&&v.w.length>=2&&v.w!==ans&&!v.w.includes("～")&&(/[一-龥]/.test(v.w)===hasK)).map(v=>v.w);
+   const pool=VOCAB.filter(v=>SEL.has(v.u)&&v.w0.length>=2&&v.w0!==ans&&!v.w0.includes("～")&&(/[一-龥]/.test(v.w0)===hasK)).map(v=>v.w0);
    const wr=[...new Set(pool)].sort(()=>Math.random()-.5).slice(0,3);if(wr.length<3)continue;
    const ch=[...wr,ans].sort(()=>Math.random()-.5);
    qs.push({q:L.text.slice(0,c.h.s)+"＿＿＿"+L.text.slice(c.h.e),ko:L.ko||"",choices:ch,answer:ch.indexOf(ans),why:`정답: ${ans} (${VOCAB[c.h.i].m}) · ${VOCAB[c.h.i].u}과`});
@@ -1436,7 +1437,7 @@ function syncMood(){
   }else if(localStorage.getItem("ut_mood")==="0"){Object.keys(LIGHT).forEach(k=>r.setProperty(k,LIGHT[k]))}
  }
  const mp=$("moodtop");if(mp){mp.textContent=on?"☀️":"🌙";mp.setAttribute("aria-pressed",on);mp.title=on?"밝게":"어둡게"}
- const mt=$("moodtog");if(mt){mt.setAttribute("aria-pressed",MOOD);mt.textContent=MOOD?"🌙 어둡게 ON":"🌙 어둡게 OFF"}
+
 }
 function resetTheme(){THEME=null;TH=null;try{$("bgart").style.backgroundImage=""}catch(e){}syncMood()}
 function themeFromArt(url){
@@ -1636,7 +1637,7 @@ function pickCollapse(on){
 }
 $("pickbtn").onclick=()=>pickCollapse(!$("pickbody").hidden);
 $("moodtop").onclick=()=>{MOOD=!document.body.classList.contains("mood");try{localStorage.setItem("ut_mood",MOOD?"1":"0")}catch(e){}syncMood()};
-$("moodtog").onclick=()=>{MOOD=!MOOD;try{localStorage.setItem("ut_mood",MOOD?"1":"0")}catch(e){}syncMood()};
+
 function recGet(){try{return JSON.parse(localStorage.getItem("ut_recent")||"[]")}catch(e){return[]}}
 function recAdd(T){
  const a=recGet().filter(x=>x.id!==T.id);a.unshift({id:T.id,uri:T.uri,lyric:T.lyric,name:T.name,artists:T.artists,dur:T.dur,art:T.art});
@@ -2484,7 +2485,7 @@ function useBook(mode){
   mode="base";
   VOCAB=BASE.v;UNITS=BASE.p.units;PATS=BASE.p.patterns;DLG=BASE.d?BASE.d.dialogs:null;GRAM=BASE.d?BASE.d.grammar:[];
  }
- try{localStorage.setItem(BM,mode)}catch(e){}
+ kjAll();try{localStorage.setItem(BM,mode)}catch(e){}
  SEL=new Set(UNITS.slice(0,2).map((u,i)=>i+1));CU=1;MATCH=null;UTAB="pat";
  renderScope();renderUnit();
  if(LINES.length){analyzeLines();renderLyrics();renderNotes()}
@@ -2505,7 +2506,7 @@ function initBook(){
 
 /* ---------- 시작 ---------- */
 Promise.all([fetch("vocab.json").then(r=>r.json()),fetch("patterns.json").then(r=>r.json()),fetch("dialogs.json").then(r=>r.json()).catch(()=>null)]).then(([v,p,dg])=>{
- BASE={v,p,d:dg};VOCAB=v;UNITS=p.units;PATS=p.patterns;if(dg){DLG=dg.dialogs;GRAM=dg.grammar}
+ BASE={v,p,d:dg};VOCAB=v;kjAll();UNITS=p.units;PATS=p.patterns;if(dg){DLG=dg.dialogs;GRAM=dg.grammar}
  renderScope();renderUnit();initBook();srsRefresh();clearTimeout(window.__boot);
 }).catch(e=>{console.error(e);$("qerr").hidden=false;$("qerr").textContent="학습 데이터를 불러오지 못했어요. ("+(e&&e.message||e)+")"});
 
@@ -2702,6 +2703,8 @@ function examResult(qs,ans,sec,unitsLabel){
 /* ================= 편의: 글자 크기·이어서 하기·샘플 곡·기기 옮기기 링크 ================= */
 let FZ=0;try{FZ=Math.max(-1,Math.min(2,+localStorage.getItem("ut_fz")||0))}catch(e){}
 function applyFz(){["-1","1","2"].forEach(n=>document.body.classList.toggle("fz"+n,+n===FZ));try{localStorage.setItem("ut_fz",FZ)}catch(e){}$("fzm").disabled=FZ<=-1;$("fzp").disabled=FZ>=2}
+function applyKJ(){const b=$("kjtog");b.textContent=KJON?"한자 ON":"한자 OFF";b.setAttribute("aria-pressed",KJON);try{localStorage.setItem("ut_kj",KJON?"1":"0")}catch(e){}}
+$("kjtog").onclick=()=>{KJON=!KJON;applyKJ();try{renderUnit();renderRecent();renderDialog();renderNotes();renderPath();if(!$("modal").hidden)drawCard()}catch(e){}};applyKJ();
 $("fzm").onclick=()=>{FZ--;applyFz()};$("fzp").onclick=()=>{FZ++;applyFz()};applyFz();
 
 const SAMPLES=["夜に駆ける YOASOBI","Lemon 米津玄師","ドライフラワー 優里","アイドル YOASOBI"];
@@ -2753,7 +2756,7 @@ const uWords=u=>VOCAB.map((v,i)=>i).filter(i=>VOCAB[i].u===u).sort((a,b)=>VOCAB[
 const sentChunks=l=>{if(/[（(～…「」]/.test(l.ja)||(l.ko||"").length>42)return null;const parts=l.ja.split(/[。？！?!]/).map(x=>x.trim()).filter(Boolean);if(parts.length!==1)return null;const ch=parts[0].split(/[\s　]+/).filter(Boolean);return ch.length>=2&&ch.length<=7?ch:null};
 function sentPool(u){if(!DLG)return[];const seen=new Set();return allLines(u).map(l=>({ja:l.ja,ko:l.ko,ch:sentChunks(l)})).filter(x=>x.ch&&x.ko&&!seen.has(x.ja)&&seen.add(x.ja))}
 let WS={};
-const wsWords=u=>((WS.units||{})[u]||[]).map(x=>({w:x.w,r:x.r,m:x.m,u:u,p:x.p,ws:true}));
+const wsWords=u=>((WS.units||{})[u]||[]).map(x=>({w:KJON?x.w:x.r,r:x.r,m:x.m,u:u,p:x.p,ws:true}));
 function lessonsOf(u){
  const ws=uWords(u).map(i=>VOCAB[i]),L=[];
  for(let i=0;i<ws.length;i+=6){const g=ws.slice(i,i+6);if(g.length<3&&L.length)L[L.length-1].words.push(...g);else L.push({id:`${u}-w${L.length+1}`,kind:"w",title:`단어 ${L.length+1}`,words:g,u})}
