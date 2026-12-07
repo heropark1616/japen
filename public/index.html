@@ -600,6 +600,9 @@ body.mood .np #pp{background:rgba(255,255,255,.88)!important}
 .np .ib{color:var(--ink)}
 #stage.playing .ln:not(.on){filter:blur(calc(min(var(--d,0),3)*.22px))!important;opacity:.42!important}
 body:not(.mood) #stage.playing .ln:not(.on){opacity:.52!important}
+/* 켜진 버튼은 진한 색 덩어리 대신 옅은 색 유리 + 색 테두리 (iOS 상단바 아래로 지나갈 때 덜 튀게) */
+.np .ctl>.gh[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 16%,rgba(255,255,255,.34))!important;border:1.5px solid color-mix(in srgb,var(--ac) 60%,transparent)!important;color:var(--ink)!important}
+body.mood .np .ctl>.gh[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 20%,rgba(255,255,255,.06))!important}
 </style>
 </head>
 <body>
@@ -815,7 +818,7 @@ body:not(.mood) #stage.playing .ln:not(.on){opacity:.52!important}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6800</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
