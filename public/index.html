@@ -673,14 +673,14 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2530</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2545</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
 <div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button><a class="gh" id="kpnv" target="_blank" rel="noopener" style="text-decoration:none">📖 네이버 일본어사전</a></div></div>
 <div id="modal" hidden>
  <div id="mc" role="dialog" aria-modal="true">
-  <div id="mn"></div><div id="mw"></div><div id="mr"></div><div id="mm"></div>
+  <div id="mn"></div><div id="mw"></div><div id="mr"></div><div id="mm"></div><div id="mcj" class="item" hidden style="margin-top:8px"></div>
   <div id="mwhere"></div>
   <div id="mch" class="quiz" hidden><div class="ch"></div></div>
   <div id="mfb" hidden><div id="mfbt" style="font-weight:800;margin:8px 0 2px"></div><div id="mfbs" class="sm"></div><button class="btn" id="mcont" style="margin-top:8px;width:100%">계속</button></div>
@@ -822,7 +822,7 @@ function hitTip(x,v){return (x.c&&x.x!==x.c.b?`${x.x} ← ${x.c.b} (${v.m}) · $
 function markHTML(text,hits){
  let h="",p=0;
  hits.forEach(x=>{const v=VOCAB[x.i];const c=(v.g?"g"+v.g:"tb")+(SEL.has(v.u)?"":" oth");
-  h+=esc(text.slice(p,x.s))+`<mark class="${c}" data-i="${x.i}" title="${esc(hitTip(x,v))}">${esc(text.slice(x.s,x.e))}</mark>`;p=x.e});
+  h+=esc(text.slice(p,x.s))+`<mark class="${c}" data-i="${x.i}" data-x="${esc(x.x)}" data-b="${x.c?esc(x.c.b):""}" data-l="${x.c?esc(x.c.l):""}" title="${esc(hitTip(x,v))}">${esc(text.slice(x.s,x.e))}</mark>`;p=x.e});
  return h+esc(text.slice(p));
 }
 
@@ -915,9 +915,10 @@ $("mcont").onclick=()=>{CI++;CSHOW=false;drawCard()};
 
 /* ---------- 카드 모달 ---------- */
 let CL=[],CI=0,CSHOW=false;
-function openCards(list,i){CL=list;CI=i||0;CSHOW=false;$("modal").hidden=false;drawCard()}
+let CONJ=null;
+function openCards(list,i,cj){CONJ=cj||null;CL=list;CI=i||0;CSHOW=false;$("modal").hidden=false;drawCard()}
 function drawCard(){
- const rv=REV;
+ const rv=REV;$("mcj").hidden=true;
  ["mknow","mprev","mnext"].forEach(id=>$(id).hidden=rv);
  $("mok").hidden=true;$("mmiss").hidden=true;
  if(rv&&CI>=CL.length){
@@ -927,6 +928,7 @@ function drawCard(){
  if(rv){revCard();return}
  $("mch").hidden=true;$("mfb").hidden=true;
  const v=VOCAB[CL[CI]];
+ if(CONJ&&CONJ.i===CL[CI]&&CONJ.b&&CONJ.x!==CONJ.b){$("mcj").hidden=false;$("mcj").innerHTML=`<div class="sm">가사에서는 이렇게 쓰였어요</div><div style="font-size:20px"><b>${esc(CONJ.x)}</b> ← ${esc(CONJ.b)} <span class="sm">(${esc(v.m)})</span></div><div class="exp">📝 ${esc(CONJ.l)}</div>`}
  $("mc").style.setProperty("--c",UC(v.u));
  $("mn").textContent=(rv?"🔁 복습 ":"")+`${v.u}과 ${v.p?"· "+v.p+"쪽 ":""}· ${CI+1}/${CL.length}`+(v.g?` · ${GN[v.g]}`:"")+(v.pos?` · ${v.pos}`:"");
  $("mw").textContent=v.w;
@@ -1107,14 +1109,14 @@ function renderLyrics(){
  LINES.forEach((l,i)=>{
   const d=document.createElement("div");d.className="ln"+(l.t!=null?" sync":"");d.dataset.i=i;
   const chips=l.ph.map(p=>{const P=PATS[p.pi];return `<span class="pc" style="--c:${UC(P.u)}" data-pi="${p.pi}" title="${esc(P.ja)}">📘 ${P.u}과 ${esc(P.fn)}</span>`}).join("");
-  d.innerHTML=`<div class="jp">${markHTML(l.text,l.hits)}</div><div class="ko">${esc(l.ko)}</div><div class="nt">${esc(l.nt)}</div>${cnote(l)}<div>${chips}</div>`;
+  d.innerHTML=`<div class="jp">${markHTML(l.text,l.hits)}</div><div class="ko">${esc(l.ko)}</div><div class="nt">${esc(l.nt)}</div><div>${chips}</div>`;
   box.appendChild(d);
  });
  $("p-song").classList.toggle("hideko",!$("showko").checked);
 }
 $("lyr").addEventListener("click",e=>{
  const m=e.target.closest("mark");
- if(m){const ids=songIds();openCards(ids,Math.max(0,ids.indexOf(+m.dataset.i)));return}
+ if(m){const ids=songIds();openCards(ids.includes(+m.dataset.i)?ids:[+m.dataset.i],Math.max(0,ids.indexOf(+m.dataset.i)),{i:+m.dataset.i,x:m.dataset.x,b:m.dataset.b,l:m.dataset.l});return}
  const pc=e.target.closest(".pc");
  if(pc){setNTab("pats");highlightPat(+pc.dataset.pi);return}
  const ln=e.target.closest(".ln");
