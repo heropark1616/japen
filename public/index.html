@@ -889,8 +889,9 @@ body.navshow:not(.navhide) nav[role=tablist]{animation:navIn .65s cubic-bezier(.
 body.navhide #minihandle{opacity:.6}
 }
 #lback{display:none;position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:4;border:0;border-radius:99px;padding:8px 16px;font:inherit;font-size:13px;font-weight:700;color:#fff;background:var(--ac);box-shadow:0 6px 18px -6px rgba(0,0,0,.5);cursor:pointer}
-#stage.usr #lback{display:block;animation:lbIn .35s cubic-bezier(.34,1.56,.64,1)}
+#stage.usr.away #lback{display:block;animation:lbIn .35s cubic-bezier(.34,1.56,.64,1)}
 @keyframes lbIn{from{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.8)}to{opacity:1;transform:translateX(-50%)}}
+@media (max-width:600px){#stage{min-height:0!important;height:min(56svh,470px)!important}}
 </style>
 </head>
 <body>
@@ -1111,7 +1112,7 @@ body.navhide #minihandle{opacity:.6}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9830</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9840</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2658,10 +2659,11 @@ function lyrGo(idx,first){
  setTimeout(()=>{if(tok!==LYR_TOK)return;for(let i=a;i<=z;i++){kids[i].style.transition="";kids[i].style.translate=""}},1500);
 }
 (function(){const box=$("lyr"),st=$("stage");
- const hold=()=>{LYR_USER=Date.now()+2000;st.classList.add("usr");clearTimeout(LYR_T);
-  LYR_T=setTimeout(()=>{st.classList.remove("usr");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})},2000)};
+ const hold=()=>{LYR_USER=Date.now()+4500;st.classList.add("usr");clearTimeout(LYR_T);
+  LYR_T=setTimeout(()=>{st.classList.remove("usr","away");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})},4500)};
  ["wheel","touchmove","pointerdown"].forEach(ev=>box.addEventListener(ev,hold,{passive:true}));
- $("lback").onclick=()=>{clearTimeout(LYR_T);st.classList.remove("usr");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})};
+ box.addEventListener("scroll",()=>{if(Date.now()>=LYR_USER)return;const k=box.children[CUR];if(!k)return;st.classList.toggle("away",Math.abs(lyrTarget(k)-box.scrollTop)>box.clientHeight*.3)},{passive:true});
+ $("lback").onclick=()=>{clearTimeout(LYR_T);st.classList.remove("usr","away");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})};
 })();
 setInterval(()=>{
  if(!CURTRACK)return;
