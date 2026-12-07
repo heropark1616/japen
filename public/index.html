@@ -615,6 +615,36 @@ body.mood .np .ctl>.gh[aria-pressed=true]{background:color-mix(in srgb,var(--ac)
 #lbody{overflow-x:hidden}
 .bhgrid{display:grid!important;grid-template-columns:1fr 1fr;gap:10px}
 .bhgrid>button{width:100%;margin:0!important;padding:13px 8px!important;font-size:15px;border-radius:18px!important;white-space:nowrap}
+/* ===== 모바일: 한 단계 작고 단순하게 ===== */
+@media (max-width:600px){
+body{font-size:14.5px;line-height:1.55}
+.wrap,main{padding-left:12px!important;padding-right:12px!important}
+.top{padding-top:14px!important}
+.card{padding:14px!important;margin-bottom:12px!important;border-radius:20px!important}
+h1{font-size:21px!important}h2{font-size:17px!important}
+.note,.sm,.exp{font-size:12.5px}
+.gh{font-size:13px!important;padding:6px 11px!important}
+.btn{font-size:14px!important;padding:8px 14px!important}
+nav button .ni{font-size:19px!important}
+nav button{font-size:10px!important}
+.np .cover{width:min(100%,56vw)!important;max-width:230px}
+.np h2{margin-top:10px!important}
+#stitle{font-size:18px}
+.np .ctl>.gh{font-size:12px!important;padding:8px 2px!important}
+.np #pp{width:58px;height:58px}
+.np .tport{gap:18px}
+.sub .sb,.sub .sb2>summary,#nopl .sb{font-size:12px!important;padding:5px 10px!important}
+#lyr .ln .jp{font-size:calc(22px*var(--ls,1))!important}
+#lyr .ln .ko{font-size:calc(13px*var(--ls,1))}
+#lyr{padding:20vh 14px 45vh!important}
+#nbody .item,.item{padding:12px!important;margin-bottom:10px!important;border-radius:16px!important}
+.toc button,.tabs2 button,.seg button{font-size:13px!important;padding:6px 12px!important}
+.qbtns .btn{font-size:14px!important;padding:10px 6px!important}
+.qbtns .btn small{font-size:10.5px}
+.bhgrid>button{font-size:14px!important;padding:10px 6px!important}
+.mt button{font-size:14px!important;min-height:46px;padding:9px 6px!important}
+.quiz .ch button,.ch button{font-size:14px!important;padding:10px 12px!important}
+}
 </style>
 </head>
 <body>
@@ -830,7 +860,7 @@ body.mood .np .ctl>.gh[aria-pressed=true]{background:color-mix(in srgb,var(--ac)
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7300</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
