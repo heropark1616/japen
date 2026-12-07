@@ -603,6 +603,11 @@ body:not(.mood) #stage.playing .ln:not(.on){opacity:.52!important}
 /* 켜진 버튼은 진한 색 덩어리 대신 옅은 색 유리 + 색 테두리 (iOS 상단바 아래로 지나갈 때 덜 튀게) */
 .np .ctl>.gh[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 16%,rgba(255,255,255,.34))!important;border:1.5px solid color-mix(in srgb,var(--ac) 60%,transparent)!important;color:var(--ink)!important}
 body.mood .np .ctl>.gh[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 20%,rgba(255,255,255,.06))!important}
+.qbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 10px}
+.qbtns .btn{width:100%;margin:0!important;padding:12px 8px;font-size:15px;line-height:1.25;display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:18px}
+.qbtns .btn small{font-size:11.5px;font-weight:500;opacity:.85}
+#nbody .item{margin-bottom:14px}
+#nbody .note{margin:12px 0}
 </style>
 </head>
 <body>
@@ -818,7 +823,7 @@ body.mood .np .ctl>.gh[aria-pressed=true]{background:color-mix(in srgb,var(--ac)
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-6900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1494,7 +1499,7 @@ function notesQuest(b,ids,pg){
  b.innerHTML=`<div class="item"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:40px">${lvl[0]}</div><div style="flex:1"><b>이 곡 이해도: ${lvl[1]}</b><div class="sm">아는 단어 ${kn} / ${ids.length} · 최고 기록 ${best?best+"점":"아직 없음"}</div><div style="height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#34c759"></div></div></div></div></div>
  ${(()=>{const tu=topUnits();return tu.length?`<div class="item"><b>이 곡 한눈에</b><div class="exp">교과서 표현이 가장 많은 단원은 <b>${tu[0]}과 「${esc(UNITS[tu[0]-1].t)}」</b>. 어휘 ${ids.length}개(동사 ${ids.filter(i=>VOCAB[i].g).length}개), 문형 ${pg.size}개가 들어 있어요.</div><div class="exp">💡 ${esc(UNITS[tu[0]-1].tip)}</div></div>`:""})()}
  <p class="note">가사 속 문장으로 퀘스트를 풀어요. 맞히면 점수가 쌓이고, 만점이면 🏅 배지!</p>`;
- const btn=document.createElement("button");btn.className="btn";btn.textContent="🎮 퀘스트 시작 (바로 채점)";const btn2=document.createElement("button");btn2.className="btn";btn2.style.marginLeft="8px";btn2.textContent="📝 시험 모드 (마지막에 채점)";const box=document.createElement("div");box.className="quiz";
+ const btn=document.createElement("button");btn.className="btn";btn.innerHTML="🎮 퀘스트 시작<small>풀 때마다 바로 채점</small>";const btn2=document.createElement("button");btn2.className="btn";btn2.innerHTML="📝 시험 모드<small>10문제 · 마지막에 채점</small>";const box=document.createElement("div");box.className="quiz";
  const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(VOCAB[h.i]&&SEL.has(VOCAB[h.i].u))cand.push({li,h})}));
  const pgl=[...pg.keys()];
  const mk=(exam)=>{
@@ -1536,7 +1541,7 @@ function notesQuest(b,ids,pg){
   if(exam)renderExam(box,qs,(oks)=>{oks.forEach(o=>{if(o)sc++;dailyAdd(!!o)});return fin()});
   else renderQuiz(box,qs,"",(q,ok)=>{dn++;if(ok)sc++;dailyAdd(!!ok);if(dn===t)setTimeout(()=>box.appendChild(fin()),0)});
  };
- btn.onclick=()=>mk(false);btn2.onclick=()=>mk(true);b.appendChild(btn);b.appendChild(btn2);b.appendChild(box);
+ btn.onclick=()=>mk(false);btn2.onclick=()=>mk(true);const qb=document.createElement("div");qb.className="qbtns";qb.append(btn,btn2);b.appendChild(qb);b.appendChild(box);
 }
 function notesCloze(b){
  const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(h.x.length>=2&&SEL.has(VOCAB[h.i].u))cand.push({li,h})}));
