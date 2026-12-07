@@ -127,6 +127,7 @@ textarea{min-height:80px;resize:vertical}
 .chip.done{background:var(--soft)}
 .tag{display:inline-block;font-size:11px;border-radius:6px;padding:0 6px;margin-left:4px;vertical-align:middle;background:var(--tb)}
 .t1{background:var(--g1)}.t2{background:var(--g2)}.t3{background:var(--g3)}
+.cjs{margin-top:4px;display:flex;flex-direction:column;gap:2px;font-size:13px}.cj{opacity:.9}mark.oth{background:none;border-bottom:2px dotted var(--mute)}
 mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{background:var(--tb)}mark.g1{background:var(--g1)}mark.g2{background:var(--g2)}mark.g3{background:var(--g3)}
 .res{list-style:none;margin:10px 0 0;padding:0}
 .res img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
@@ -674,7 +675,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2430</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2500</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -732,7 +733,7 @@ function showTab(n){
  const grp=learn?"learn":n;
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===grp));
  document.querySelectorAll("#learnseg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.seg===n));
- $("learnseg").hidden=!learn;$("scopebox").hidden=!learn;
+ $("learnseg").hidden=!learn;$("scopebox").hidden=false;
  ["path","song","unit","kana","book","exam"].forEach(t=>$("p-"+t).hidden=t!==n);
  if(n==="exam"&&window.renderExamHome)renderExamHome();
  if(n==="kana")renderKana();
@@ -764,45 +765,47 @@ function onScopeChange(){
 
 /* ---------- 활용 / 매칭 ---------- */
 const GODAN={う:["い","わ"],く:["き","か"],ぐ:["ぎ","が"],す:["し","さ"],つ:["ち","た"],ぬ:["に","な"],ぶ:["び","ば"],む:["み","ま"],る:["り","ら"]};
-function conj(d,g){
- const o=[];
+function vforms(d,g){
+ const o=[];const add=(f,l)=>o.push([f,l]);
+ const all=(st,ma,na,te,ta)=>{add(st+ma+"ます","ます형(정중)");add(st+ma+"ました","ました(과거 정중)");add(st+ma+"ません","ません(부정 정중)");add(st+ma+"ませんでした","ませんでした");add(st+ma+"たい","たい(~하고 싶다)");add(st+ma+"たくない","たくない");add(st+ma+"ましょう","ましょう(권유)");add(st+ma+"に","ます형+に(~하러)");add(st+na+"ない","ない형(부정)");add(st+na+"なかった","なかった(과거 부정)");add(te,"て형");add(ta,"た형(과거)");
+  if(te.endsWith("て")){const t=te.slice(0,-1);add(te+"いる","ている(~하고 있다)");add(te+"ください","てください(~해 주세요)")}else{add(te+"いる","でいる(~하고 있다)");add(te+"ください","でください(~해 주세요)")}};
+ add(d,"기본형");
  if(g===3){
-  if(d==="来る"||d==="くる"){const p=d==="来る"?"来":"き";o.push(d,p+"ます",p+"ました",p+"て",p+"た",(d==="来る"?"来":"こ")+"ない");return o}
-  if(d.endsWith("する")){const s=d.slice(0,-2);o.push(d,s+"します",s+"しました",s+"して",s+"した",s+"しない");return o}
+  if(d==="来る"||d==="くる"){const p=d==="来る"?"来":"き",n=d==="来る"?"来":"こ";all("",p+"",n,p+"て",p+"た");const o2=[];o.length=0;add(d,"기본형");[["ます","ます형(정중)"],["ました","ました(과거 정중)"],["ません","ません(부정 정중)"],["たい","たい(~하고 싶다)"],["ましょう","ましょう(권유)"],["に","ます형+に(~하러)"]].forEach(([x,l])=>add(p+x,l));add(p+"て","て형");add(p+"た","た형(과거)");add(n+"ない","ない형(부정)");add(n+"なかった","なかった");add(p+"ている","ている");return o}
+  if(d.endsWith("する")){const s0=d.slice(0,-2);o.length=0;add(d,"기본형");[["します","ます형(정중)"],["しました","ました(과거 정중)"],["しません","ません(부정 정중)"],["したい","たい(~하고 싶다)"],["しましょう","ましょう(권유)"],["しに","ます형+に(~하러)"],["しない","ない형(부정)"],["しなかった","なかった"],["して","て형"],["した","た형(과거)"],["している","ている(~하고 있다)"],["してください","てください"]].forEach(([x,l])=>add(s0+x,l));return o}
   return o;
  }
- if(g===2){const s=d.slice(0,-1);return[d,s+"ます",s+"ました",s+"ません",s+"て",s+"た",s+"ない"]}
- const s=d.slice(0,-1),e=d.slice(-1),m=GODAN[e];if(!m)return o;
+ if(g===2){const st=d.slice(0,-1);all(st,"","",st+"て",st+"た");add(st+"られる","가능형(られる)");return o}
+ const st=d.slice(0,-1),e=d.slice(-1),m=GODAN[e];if(!m)return o;
  let te,ta;
- if(d.endsWith("行く")){te=s+"って";ta=s+"った"}
- else if("うつる".includes(e)){te=s+"って";ta=s+"った"}
- else if(e==="く"){te=s+"いて";ta=s+"いた"}
- else if(e==="ぐ"){te=s+"いで";ta=s+"いだ"}
- else if(e==="す"){te=s+"して";ta=s+"した"}
- else{te=s+"んで";ta=s+"んだ"}
- o.push(d,s+m[0]+"ます",s+m[0]+"ました",s+m[0]+"ません",s+m[1]+"ない",te,ta);
- return o;
+ if(d.endsWith("行く")||d.endsWith("いく")){te=st+"って";ta=st+"った"}
+ else if("うつる".includes(e)){te=st+"って";ta=st+"った"}
+ else if(e==="く"){te=st+"いて";ta=st+"いた"}
+ else if(e==="ぐ"){te=st+"いで";ta=st+"いだ"}
+ else if(e==="す"){te=st+"して";ta=st+"した"}
+ else{te=st+"んで";ta=st+"んだ"}
+ all(st,m[0],m[1],te,ta);return o;
 }
+function conj(d,g){return vforms(d,g).map(x=>x[0])}
 const isKana=s=>/^[ぁ-んー]+$/.test(s);
 let MATCH=null;
 function buildMatcher(){
- const map=new Map();
+ const map=new Map(),LAB=new Map();
  VOCAB.forEach((v,i)=>{
-  if(!SEL.has(v.u))return;
   v.pat.forEach(p=>{
    if(isKana(p)&&p.length<=2)return;
-   if(v.g){conj(p,v.g).forEach(f=>{if(!map.has(f)&&f.length>=2)map.set(f,i)})}
+   if(v.g){vforms(p,v.g).forEach(([f,l])=>{if(!map.has(f)&&f.length>=2){map.set(f,i);LAB.set(f,{l,b:p})}})}
    else if(!map.has(p))map.set(p,i);
   });
  });
  const keys=[...map.keys()].sort((a,b)=>b.length-a.length);
- MATCH={map,re:keys.length?new RegExp(keys.map(reEsc).join("|"),"g"):null};
+ MATCH={map,LAB,re:keys.length?new RegExp(keys.map(reEsc).join("|"),"g"):null};
 }
 function findVocab(text){
  if(!MATCH)buildMatcher();
  const hits=[];if(!MATCH.re)return hits;
  let m;MATCH.re.lastIndex=0;
- while((m=MATCH.re.exec(text)))hits.push({s:m.index,e:m.index+m[0].length,i:MATCH.map.get(m[0]),x:m[0]});
+ while((m=MATCH.re.exec(text)))hits.push({s:m.index,e:m.index+m[0].length,i:MATCH.map.get(m[0]),x:m[0],c:MATCH.LAB.get(m[0])});
  return hits;
 }
 function findPats(text){
@@ -817,10 +820,11 @@ function findPats(text){
  });
  return out;
 }
+function hitTip(x,v){return (x.c&&x.x!==x.c.b?`${x.x} ← ${x.c.b} (${v.m}) · ${x.c.l}`:`${v.w} · ${v.m}`)+" · "+v.u+"과"+(SEL.has(v.u)?"":" (공부 범위 밖)")}
 function markHTML(text,hits){
  let h="",p=0;
- hits.forEach(x=>{const v=VOCAB[x.i];const c=v.g?"g"+v.g:"tb";
-  h+=esc(text.slice(p,x.s))+`<mark class="${c}" data-i="${x.i}" title="${esc(v.w+" · "+v.m+" · "+v.u+"과")}">${esc(text.slice(x.s,x.e))}</mark>`;p=x.e});
+ hits.forEach(x=>{const v=VOCAB[x.i];const c=(v.g?"g"+v.g:"tb")+(SEL.has(v.u)?"":" oth");
+  h+=esc(text.slice(p,x.s))+`<mark class="${c}" data-i="${x.i}" title="${esc(hitTip(x,v))}">${esc(text.slice(x.s,x.e))}</mark>`;p=x.e});
  return h+esc(text.slice(p));
 }
 
@@ -1079,7 +1083,7 @@ function analyzeLines(){
 }
 function topUnits(){
  const c={};
- LINES.forEach(l=>{l.hits.forEach(h=>{const u=VOCAB[h.i].u;c[u]=(c[u]||0)+1});l.ph.forEach(p=>{const u=PATS[p.pi].u;c[u]=(c[u]||0)+2})});
+ LINES.forEach(l=>{l.hits.forEach(h=>{const u=VOCAB[h.i].u;if(SEL.has(u))c[u]=(c[u]||0)+1});l.ph.forEach(p=>{const u=PATS[p.pi].u;c[u]=(c[u]||0)+2})});
  return Object.keys(c).map(Number).sort((a,b)=>c[b]-c[a]);
 }
 function startSong(title,lines,kos,nts){
@@ -1094,6 +1098,7 @@ function startSong(title,lines,kos,nts){
  if(kos){FREE=false}else translateAll();
  $("songarea").scrollIntoView({behavior:"smooth",block:"start"});
 }
+function cnote(l){const seen=new Set(),r=[];l.hits.forEach(h=>{if(!h.c||h.x===h.c.b||seen.has(h.x))return;seen.add(h.x);const v=VOCAB[h.i];r.push(`<span class="cj"><b>${esc(h.x)}</b> ← ${esc(h.c.b)} <span class="sm">(${esc(v.m)}) · ${esc(h.c.l)}</span></span>`)});return r.length?`<div class="cjs">${r.join("")}</div>`:""}
 function renderLyrics(){
  const tu=topUnits();
  $("cover").style.setProperty("--c1",THEME?THEME[0]:UC(tu[0]||1));$("cover").style.setProperty("--c2",THEME?THEME[1]:UC(tu[1]||tu[0]||6));
@@ -1104,7 +1109,7 @@ function renderLyrics(){
  LINES.forEach((l,i)=>{
   const d=document.createElement("div");d.className="ln"+(l.t!=null?" sync":"");d.dataset.i=i;
   const chips=l.ph.map(p=>{const P=PATS[p.pi];return `<span class="pc" style="--c:${UC(P.u)}" data-pi="${p.pi}" title="${esc(P.ja)}">📘 ${P.u}과 ${esc(P.fn)}</span>`}).join("");
-  d.innerHTML=`<div class="jp">${markHTML(l.text,l.hits)}</div><div class="ko">${esc(l.ko)}</div><div class="nt">${esc(l.nt)}</div><div>${chips}</div>`;
+  d.innerHTML=`<div class="jp">${markHTML(l.text,l.hits)}</div><div class="ko">${esc(l.ko)}</div><div class="nt">${esc(l.nt)}</div>${cnote(l)}<div>${chips}</div>`;
   box.appendChild(d);
  });
  $("p-song").classList.toggle("hideko",!$("showko").checked);
@@ -1123,7 +1128,7 @@ $("kotog").onclick=()=>{$("showko").checked=!$("showko").checked;applyKo()};
 try{if(localStorage.getItem("ut_showko")==="0")$("showko").checked=false}catch(e){}
 applyKo();
 function songIds(){
- const c=new Set();LINES.forEach(l=>l.hits.forEach(h=>c.add(h.i)));
+ const c=new Set();LINES.forEach(l=>l.hits.forEach(h=>{if(SEL.has(VOCAB[h.i].u))c.add(h.i)}));
  return [...c].sort((a,b)=>VOCAB[a].u-VOCAB[b].u||a-b);
 }
 let TRQUOTA=false;
@@ -1236,7 +1241,7 @@ function notesQuest(b,ids,pg){
  b.innerHTML=`<div class="item"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:40px">${lvl[0]}</div><div style="flex:1"><b>이 곡 이해도: ${lvl[1]}</b><div class="sm">아는 단어 ${kn} / ${ids.length} · 최고 기록 ${best?best+"점":"아직 없음"}</div><div style="height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#34c759"></div></div></div></div></div>
  <p class="note">가사 속 문장으로 퀘스트를 풀어요. 맞히면 점수가 쌓이고, 만점이면 🏅 배지!</p>`;
  const btn=document.createElement("button");btn.className="btn";btn.textContent="🎮 퀘스트 시작 (7문제)";const box=document.createElement("div");box.className="quiz";
- const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(VOCAB[h.i]&&h.x.length>=1)cand.push({li,h})}));
+ const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(VOCAB[h.i]&&SEL.has(VOCAB[h.i].u))cand.push({li,h})}));
  const pgl=[...pg.keys()];
  const mk=()=>{
   const qs=[],used=new Set();
@@ -1259,7 +1264,7 @@ function notesQuest(b,ids,pg){
  btn.onclick=mk;b.appendChild(btn);b.appendChild(box);
 }
 function notesCloze(b){
- const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(h.x.length>=2)cand.push({li,h})}));
+ const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(h.x.length>=2&&SEL.has(VOCAB[h.i].u))cand.push({li,h})}));
  if(!cand.length){b.innerHTML="<p class='note'>빈칸으로 만들 표현이 없어요. 공부 범위를 넓혀 보세요.</p>";return}
  const btn=document.createElement("button");btn.className="btn";btn.textContent="새 문제 만들기";
  const box=document.createElement("div");box.className="quiz";
