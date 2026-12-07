@@ -530,6 +530,22 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
 @keyframes shk{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-8px)}40%,60%{transform:translateX(8px)}}
 @keyframes flashr{0%{box-shadow:0 0 0 3px #ff3b30,0 0 22px rgba(255,59,48,.65);background:color-mix(in srgb,#ff3b30 22%,var(--card))}100%{box-shadow:0 0 0 0 transparent}}
 @media(prefers-reduced-motion:reduce){.item.bad{animation:flashr 1s}}
+/* ===== 애플 뮤직 스타일 가사 ===== */
+#stage{background:color-mix(in srgb,var(--card) 38%,transparent)!important;backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);border:0!important;box-shadow:none!important;overflow:hidden}
+#lyr{scroll-behavior:auto!important;padding:26vh 22px 60vh!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 82%,transparent 100%)}
+#lyr::-webkit-scrollbar{display:none}
+#lyr .ln{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:18px;padding:12px 16px!important;transform-origin:0 60%;will-change:transform,opacity;transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .55s,filter .55s,background .2s}
+#lyr .ln::before{display:none!important}
+#lyr .ln .jp{font-size:clamp(25px,3.3vw,38px)!important;font-weight:800!important;letter-spacing:-.025em;line-height:2!important}
+body.nofuri #lyr .ln .jp{line-height:1.45!important}
+#lyr .ln .ko{font-size:clamp(14px,1.5vw,17px);font-weight:600;margin-top:2px}
+#lyr .ln .nt{font-size:12px}
+#stage.playing .ln:not(.on){opacity:.34!important;transform:scale(.94);filter:blur(calc(var(--d,0)*.45px))}
+#stage.playing .ln.on{opacity:1!important;transform:scale(1);filter:none}
+#stage.playing .ln.on .jp{text-shadow:0 0 28px color-mix(in srgb,var(--ac) 35%,transparent)}
+#stage.usr .ln{filter:none!important;opacity:.7!important;transform:none!important}
+#stage.usr .ln.on{opacity:1!important}
+#lyr .ln.sync:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
 </style>
 </head>
 <body>
@@ -745,7 +761,7 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2170,6 +2186,30 @@ $("b5p").onclick=()=>{if(CURTRACK)pSeek(pTime()+5)};
 $("seek").addEventListener("input",()=>{SEEKING=true});
 $("seek").addEventListener("change",()=>{const d=pDur();if(d)pSeek(d*$("seek").value/1000);SEEKING=false});
 const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+/* 애플 뮤직식 가사 이동: 위쪽 줄이 먼저, 아래 줄은 차례로 따라 올라오는 연쇄 애니메이션 */
+let LYR_USER=0,LYR_TOK=0,LYR_T=null;
+const LYR_ANCH=.3;
+function lyrTarget(el){const box=$("lyr");return Math.max(0,el.offsetTop-box.clientHeight*LYR_ANCH)}
+function lyrDist(idx){const k=$("lyr").children;for(let i=0;i<k.length;i++){k[i].style.setProperty("--d",idx<0?0:Math.min(Math.abs(i-idx),6))}}
+function lyrGo(idx,first){
+ const box=$("lyr"),kids=box.children,el=kids[idx];if(!el)return;
+ if(Date.now()<LYR_USER)return;
+ const target=lyrTarget(el),d=target-box.scrollTop;if(Math.abs(d)<2)return;
+ const rm=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+ if(first||rm||Math.abs(d)>box.clientHeight*1.1){box.scrollTop=target;return}
+ const tok=++LYR_TOK,a=Math.max(0,idx-5),z=Math.min(kids.length-1,idx+10);
+ box.scrollTop=target;
+ for(let i=a;i<=z;i++){const k=kids[i];k.style.transition="translate 0s,transform .55s,opacity .55s,filter .55s";k.style.translate="0 "+d+"px"}
+ void box.offsetWidth;
+ for(let i=a;i<=z;i++){const k=kids[i],dl=i<idx?0:(i-idx)*60;
+  k.style.transition=`translate .75s cubic-bezier(.2,.9,.22,1) ${dl}ms,transform .55s,opacity .55s,filter .55s`;k.style.translate="0 0"}
+ setTimeout(()=>{if(tok!==LYR_TOK)return;for(let i=a;i<=z;i++){kids[i].style.transition="";kids[i].style.translate=""}},1500);
+}
+(function(){const box=$("lyr"),st=$("stage");
+ const hold=()=>{LYR_USER=Date.now()+3500;st.classList.add("usr");clearTimeout(LYR_T);
+  LYR_T=setTimeout(()=>{st.classList.remove("usr");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})},3500)};
+ ["wheel","touchmove","pointerdown"].forEach(ev=>box.addEventListener(ev,hold,{passive:true}));
+})();
 setInterval(()=>{
  if(!CURTRACK)return;
  const cur=pTime(),dur=pDur();
@@ -2181,8 +2221,9 @@ setInterval(()=>{
  if(idx===CUR)return;
  const kids=$("lyr").children;
  if(CUR>=0&&kids[CUR])kids[CUR].classList.remove("on");
- CUR=idx;$("stage").classList.toggle("playing",idx>=0);
- if(idx>=0&&kids[idx]){kids[idx].classList.add("on");const box=$("lyr");box.scrollTop=kids[idx].offsetTop-box.clientHeight/2+kids[idx].clientHeight/2}
+ const prevC=CUR;CUR=idx;$("stage").classList.toggle("playing",idx>=0);
+ if(idx>=0&&kids[idx]){kids[idx].classList.add("on");lyrGo(idx,prevC<0)}
+ lyrDist(idx);
 },200);
 spInit();
 
