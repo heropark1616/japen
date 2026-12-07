@@ -559,7 +559,11 @@ body.nofuri #lyr .ln .jp{padding-top:0!important}
 .szc button{border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;padding:4px 8px;border-radius:99px;cursor:pointer}
 .szc button:active{background:var(--soft)}
 .szc span{font-size:12px;min-width:40px;text-align:center}
-.np{position:static!important;align-self:start}
+.np{position:sticky!important;top:14px;align-self:start}
+@media (max-width:860px){.np{position:static!important}}
+.np .cover{width:min(100%,36vh)!important;margin-inline:auto}
+body.fx #bgart{opacity:.34}body.mood #bgart{opacity:.22}
+
 </style>
 </head>
 <body>
@@ -775,7 +779,7 @@ body.nofuri #lyr .ln .jp{padding-top:0!important}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1795,12 +1799,13 @@ let TH=null,MOOD=localStorage.getItem("ut_mood")!=="0",SONGON=false;
 const MV=["--bg","--card","--ink","--mute","--line","--soft","--ac","--acx","--stage","--shd","--tb","--g1","--g2","--g3","--t1","--t2","--p1","--p2","--p3","--p4"];
 function palVars(dark){
  const P=TH||[],out={};
- const h0=P.length?P[0].h:255,h1=P[1]?P[1].h:h0+28;
- const hs=[h0,h1,(h0+h1)/2+14,h0-22];
+ /* 앨범 대표색 하나만 써서 같은 색 계열로 은은하게 (여러 색을 섞지 않음) */
+ let base=P[0]||{h:255,s:.5,l:.5};
+ if(P.length>1&&(base.s||0)<.18){const v=[...P].sort((x,y)=>(y.s||0)-(x.s||0))[0];if(v&&(v.s||0)>.25)base=v}
+ const h=base.h,s0=base.s==null?.5:base.s,dh=[0,6,-6,3];
  for(let i=0;i<4;i++){
-  const c=P[i]||P[i%(P.length||1)]||{s:.5};
-  if(dark){const sat=Math.round(Math.min(58,Math.max(34,(c.s||.5)*100*.8)));const L=[24,19,26,15][i];out["--p"+(i+1)]=`hsl(${Math.round(hs[i])} ${sat}% ${L}%)`}
-  else{const sat=Math.round(Math.min(95,Math.max(55,(c.s||.5)*100)));const L=[80,84,76,86][i];out["--p"+(i+1)]=`hsl(${Math.round((P[i]||{h:hs[i]}).h)} ${sat}% ${L}%)`}
+  if(dark){const sat=Math.round(Math.min(52,Math.max(26,s0*100*.75)));const L=[24,19,22,15][i];out["--p"+(i+1)]=`hsl(${Math.round(h+dh[i])} ${sat}% ${L}%)`}
+  else{const sat=Math.round(Math.min(80,Math.max(40,s0*100*.9)));const L=[82,87,79,89][i];out["--p"+(i+1)]=`hsl(${Math.round(h+dh[i])} ${sat}% ${L}%)`}
  }
  return out;
 }
