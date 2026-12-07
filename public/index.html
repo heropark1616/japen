@@ -828,6 +828,10 @@ body.hasmini #minihandle{display:block}
 .toc button,.tabs2 button{border-radius:99px!important}
 #utoc,.toc{background:color-mix(in srgb,var(--card) 96%,transparent)!important}
 @media (max-width:600px){#utoc,.toc{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;scrollbar-width:none;padding:6px 8px!important}#utoc::-webkit-scrollbar,.toc::-webkit-scrollbar{display:none}#utoc button,.toc button{flex:none;white-space:nowrap}}
+#mcov{position:relative;animation:vspin 7s linear infinite;animation-play-state:paused;box-shadow:0 0 0 2px rgba(255,255,255,.55),0 3px 10px rgba(0,0,0,.3)}
+#mcov.spin{animation-play-state:running}
+#mcov::after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--card);box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.18)}
+@keyframes vspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -1048,7 +1052,7 @@ body.hasmini #minihandle{display:block}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9300</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3004,6 +3008,7 @@ function miniUpd(){
  if(!avail){m.classList.remove("show");return}
  const l=LINES[CUR];$("mtt").textContent=($("stitle").textContent||"재생 중");$("mtl").textContent=l&&CUR>=0?l.text:"";
  $("mpp").textContent=SPS.paused?"▶":"⏸";
+ $("mcov").classList.toggle("spin",!SPS.paused);
  $("mcov").style.backgroundImage=ART?`url(${ART})`:"";
 }
 $("mpp").onclick=e=>{e.stopPropagation();if(!CURTRACK)return;SPS.paused?pPlay():pPause();miniUpd()};
