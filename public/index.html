@@ -281,6 +281,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .mini[open]>summary{background:#ffd9e6}
 .minis .mini[open]{flex:1 1 100%}
 #ytwrap{max-width:220px!important;padding-top:123px!important;margin-left:auto;margin-right:auto}
+body.ytm #cover{display:none}
+body.ytm #ytwrap{max-width:none!important;padding-top:56.25%!important;margin-top:0;box-shadow:0 8px 28px rgba(0,0,0,.25)}
 .deco{position:fixed;pointer-events:none;font-size:22px;opacity:.7;animation:tw 4s ease-in-out infinite}
 @keyframes tw{50%{transform:scale(1.25) rotate(12deg);opacity:1}}
 
@@ -683,7 +685,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1411,7 +1413,7 @@ function loadYT(){
 function ytOff(){
  if(!ytMode)return;ytMode=false;
  try{YTP&&YTP.pauseVideo()}catch(e){}
- $("ytwrap").hidden=true;
+ $("ytwrap").hidden=true;document.body.classList.remove("ytm");
 }
 function ytTick(){
  if(!ytMode||!YTP||!YTP.getCurrentTime)return;
@@ -1425,7 +1427,7 @@ function cleanYtTitle(t){
 async function mountYT(id){
  await loadYT();
  try{if(!SPS.paused){if(ACTSDK&&SPP)SPP.pause();else if(SPTOK)spApi("/me/player/pause",{method:"PUT"}).catch(()=>{})}}catch(e){}
- ytMode=true;$("ytwrap").hidden=false;
+ ytMode=true;$("ytwrap").hidden=false;document.body.classList.add("ytm");
  if(YTP&&YTP.loadVideoById)YTP.loadVideoById(id);
  else await new Promise(res=>{YTP=new YT.Player("yt",{videoId:id,playerVars:{playsinline:1,rel:0},events:{onReady:()=>res()}})});
  if(!YTPOLL)YTPOLL=setInterval(ytTick,250);
