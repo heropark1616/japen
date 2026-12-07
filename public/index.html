@@ -538,6 +538,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
    <p class="note">일본어·발음·해석이 섞인 채로 통째로 붙여 넣어도 일본어와 해석만 골라 써요. 해석이 없으면 자동 번역을 써요.</p>
    <textarea id="paste" placeholder="일본어 가사 — 일본어·발음·해석이 섞여 있어도 돼요(해석만 자동으로 골라 써요). ([00:12.30] 같은 시간 표시가 있으면 재생과 맞춰 따라가요)"></textarea>
    <textarea id="pko" placeholder="한글 해석 (선택, 같은 줄 순서)" style="margin-top:8px"></textarea>
+   <div class="row"><button class="gh" id="utfind">🔎 UtaTen에서 가사 찾기 (새 창)</button></div><p class="note">UtaTen에서 가사를 복사해 아래에 붙여 넣으면 돼요. 사이트의 가사를 자동으로 가져오지는 않아요.</p>
    <div class="row"><input type="text" id="ptitle" placeholder="곡 제목 (선택)"><button class="gh" id="pgo">이 가사로 시작</button><button class="btn" id="pclip">📋 복사한 가사 바로 시작</button></div>
   </details>
   </div>
@@ -685,7 +686,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1675,6 +1676,7 @@ function trackInfo(t){
 }
 function syncNopl(){$("nopl").hidden=!!CURTRACK}
 $("relyr").onclick=()=>{pickCollapse(false);const q=(SQUERY||STITLE||"").trim();$("q")&&($("q").value=q);doLyricSearch(q);try{$("reslist").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}};
+$("utfind").onclick=()=>{const t=($("ptitle").value||SQUERY||STITLE||"").trim();window.open("https://utaten.com/search?title="+encodeURIComponent(t),"_blank","noopener")};
 $("ytfind").onclick=()=>{const q=(SQUERY||STITLE||"").trim();window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q+" 歌詞"),"_blank","noopener")};
 $("ytclip").onclick=async()=>{
  try{const t=await navigator.clipboard.readText(),id=ytId((t||"").trim());
