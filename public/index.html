@@ -130,6 +130,7 @@ textarea{min-height:80px;resize:vertical}
 .cjs{margin-top:4px;display:flex;flex-direction:column;gap:2px;font-size:13px}.cj{opacity:.9}mark.oth{background:none;border-bottom:2px dotted var(--mute)}
 .kjs{font-size:.78em;opacity:.7;margin-left:3px}
 .hrow{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid var(--line)}.hrow .hw{flex:1;min-width:0}.hk{min-width:38px}.hk.on{background:#34c759;color:#fff}.bar{height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:#34c759}.vf{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:15px}.vf i{font-style:normal;font-size:11px;opacity:.6;margin-right:4px}.field{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:inherit;font-size:16px;box-sizing:border-box}
+.tin{width:100%;margin-top:14px;text-align:center;font-size:20px}.tprev{min-height:34px;margin-top:10px;text-align:center;font-size:26px;border-radius:12px}.tprev.okb{color:#1f9d55}.tprev.badb{color:#d33}
 mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{background:var(--tb)}mark.g1{background:var(--g1)}mark.g2{background:var(--g2)}mark.g3{background:var(--g3)}
 .res{list-style:none;margin:10px 0 0;padding:0}
 .res img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
@@ -676,7 +677,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3040</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2840,9 +2841,12 @@ function buildSteps(L){
   g.slice(0,5).forEach(v=>S.push(stListen(v)));
   shuf(ws).forEach(v=>{if(S.filter(x=>x.small).length<3){const c=stCloze(v,pool);if(c)S.push(c)}});
   g.forEach(v=>{const k=stKana(v);if(k&&S.filter(x=>x.t==="build").length<4)S.push(k)});
+  shuf(ws).slice(0,2).forEach((v,i)=>S.push(stType(v,i?"roma":"mean")));
   const m2=stMatch(shuf(ws));if(m2)S.push(m2);
+ }else if(L.kind==="t"){
+  S.push(INFO_ROMA());L.words.forEach((v,i)=>S.push(stType(v,["roma","mean","hear"][i%3])));
  }else if(L.kind==="k"){
-  const ws=L.words;ws.forEach(v=>S.push(stMeaning(v)));ws.slice(0,6).forEach(v=>S.push(stListen(v)));ws.slice(0,6).forEach(v=>S.push(stReading(v)));ws.forEach(v=>{const k=stKana(v);if(k&&S.filter(x=>x.t==="build").length<4)S.push(k)});
+  const ws=L.words;ws.forEach(v=>S.push(stMeaning(v)));ws.slice(0,3).forEach((v,i)=>S.push(stType(v,i?"mean":"roma")));ws.slice(0,6).forEach(v=>S.push(stListen(v)));ws.slice(0,6).forEach(v=>S.push(stReading(v)));ws.forEach(v=>{const k=stKana(v);if(k&&S.filter(x=>x.t==="build").length<4)S.push(k)});
  }else if(L.kind==="s"){
   const pool=sentPool(L.u),pick=shuf(pool).slice(0,6);
   pick.forEach(s=>S.push(stBuild(s,pool)));
@@ -2901,7 +2905,7 @@ async function runLesson(L){
  $("lx").onclick=()=>{if(LARM){aborted=true;LABORT&&LABORT();return}LARM=true;$("lx").textContent="정말 나갈까요?";setTimeout(()=>{LARM=false;$("lx").textContent="✕"},2500)};
  while(queue.length&&!aborted){
   const st=queue.shift();window.CURST=st;
-  const ok=st.t==="intro"?await stepIntro(st):st.t==="info"?await stepInfo(st):st.t==="mc"?await stepMC(st):st.t==="build"?await stepBuild(st):await stepMatch(st);
+  const ok=st.t==="intro"?await stepIntro(st):st.t==="info"?await stepInfo(st):st.t==="type"?await stepType(st):st.t==="mc"?await stepMC(st):st.t==="build"?await stepBuild(st):await stepMatch(st);
   if(aborted)break;
   if(st.t!=="intro"&&st.t!=="info"){if(st.k)wmAdd(st.k,ok?1:-1);dailyAdd(!!ok);if(ok){if(!st.retry){first++;xp+=10}}else if(!st.retry){queue.push({...st,retry:true});total++}}
   prog++;upd();
@@ -2957,6 +2961,7 @@ function verbLessons(){return[{id:"v-rule",kind:"v",title:"규칙 익히기 (표
 function verbSteps(L){
  const P=shuf(verbPool()),S=[];
  if(L.id==="v-rule"){["g","masu","nai","te"].forEach(k=>S.push(INFO[k]()));for(let i=0;i<8;i++)S.push(stRule());return S}
+ if(L.id==="v-type"){S.push(INFO_ROMA());P.slice(0,4).forEach(v=>["masu","nai","te"].forEach((f,i)=>{if(i<2||Math.random()<.5){const q=stTypeConj(v,f);if(q)S.push(q)}}));return S}
  if(L.id==="v-g"){S.push(INFO.g());P.slice(0,10).forEach(v=>S.push(stGrp(v)));return S}
  if(L.id==="v-drill"){P.slice(0,3).forEach(v=>{const f=stFull(v);if(f)S.push(f);["masu","nai","te","mashou"].forEach(x=>{const q=stConj(v,x);if(q)S.push(q)});const b=stConjBuild(v,"masu");if(b)S.push(b)});return S}
  L.forms.forEach(f=>{if(f==="masu"||f==="nai"||f==="te")S.push(INFO[f]());else if(f==="tai"&&!S.some(x=>x.title==="〜たい · 〜ましょう · 〜に"))S.push(INFO.tai())});
@@ -3061,12 +3066,13 @@ function renderVocabHub(){
  box.innerHTML=`<h2>📚 단어 모아서 외우기</h2><p class="note" style="margin-top:0">단원 상관없이 선택한 범위(${[...SEL].sort().join("·")}과)의 모든 단어를 한꺼번에 외워요.</p>
  <div class="item"><b>외운 단어 ${kn} / ${base.length}</b> <span class="sm">(${pct}%)</span><div class="bar"><i style="width:${pct}%"></i></div></div>
  <div class="seg" id="vhf">${fl.map(([k,t])=>`<button data-f="${k}" aria-selected="${VHF===k}">${t}</button>`).join("")}</div>
- <div class="row" style="margin:10px 0"><button class="btn" id="vhcard">📇 카드로 넘겨 보기</button><button class="btn" id="vhles">✏️ 10개 집중 레슨</button></div>
+ <div class="row" style="margin:10px 0"><button class="btn" id="vhcard">📇 카드로 넘겨 보기</button><button class="btn" id="vhles">✏️ 10개 집중 레슨</button><button class="gh" id="vhtype">⌨️ 타자로 외우기</button></div>
  <input id="vhq" class="field" placeholder="🔍 단어·뜻 검색" value="${esc(VHQ)}" style="width:100%;margin-bottom:8px"><div class="sm" style="margin-bottom:6px">${L.length}개 · ○를 누르면 외운 걸로 표시돼요</div><div id="vhl"></div>`;
  box.querySelectorAll("#vhf button").forEach(b=>b.onclick=()=>{VHF=b.dataset.f;renderVocabHub()});
  $("vhq").oninput=e=>{VHQ=e.target.value;fillV()};
  const fillV=()=>{const l=hubWords(),w=$("vhl");w.innerHTML="";l.slice(0,200).forEach(v=>w.appendChild(hubRow(v,renderVocabHub)));if(l.length>200){const m=document.createElement("div");m.className="sm";m.textContent=`…외 ${l.length-200}개 (검색이나 필터로 좁혀 보세요)`;w.appendChild(m)}if(!l.length)w.innerHTML="<p class='note'>해당하는 단어가 없어요.</p>"};fillV();
  $("vhcard").onclick=()=>{const l=hubWords().filter(v=>!v.ws).map(v=>VOCAB.indexOf(v)).filter(i=>i>=0);if(l.length)openCards(shuf(l),0);else alert("카드로 볼 수 있는 단어가 없어요. 레슨으로 해 보세요.")};
+ $("vhtype").onclick=()=>{const l=shuf(hubWords().filter(v=>isKanaStr(v.r)&&v.r.length>=2)).slice(0,10);if(l.length>=4)runLesson({id:"hub-t",kind:"t",title:"타자로 외우기",words:l});else alert("단어가 너무 적어요.")};
  $("vhles").onclick=()=>{const l=shuf(hubWords().filter(v=>!KNOWN.has(kkey(v)))).slice(0,10);const ws=l.length>=4?l:shuf(hubWords()).slice(0,10);if(ws.length>=4)runLesson({id:"hub-w",kind:"k",title:"단어 집중",words:ws});else alert("단어가 너무 적어요. 범위나 필터를 바꿔 보세요.")}}
 function renderVerbHub(){
  const box=$("bhub");if(!box||!VOCAB.length)return;
@@ -3074,7 +3080,7 @@ function renderVerbHub(){
  box.innerHTML=`<h2>🔤 동사 모아서 외우기</h2><p class="note" style="margin-top:0">동사만 따로 모아, 뜻과 활용(ます·ない·て형)을 같이 외워요.</p>
  <div class="item"><b>외운 동사 ${kn} / ${all.length}</b><div class="bar"><i style="width:${all.length?Math.round(kn/all.length*100):0}%"></i></div></div>
  <div class="seg" id="bhg">${[[0,"전체"],[1,"1류"],[2,"2류"],[3,"3류"]].map(([g,t])=>`<button data-g="${g}" aria-selected="${VBG===g}">${t}</button>`).join("")}</div>
- <div class="row" style="margin:10px 0"><button class="btn" id="bhcard">📇 카드로 외우기</button><button class="btn" id="bhles">✏️ 활용 집중 레슨</button><button class="gh" id="bhrule">📐 활용 규칙표</button></div>
+ <div class="row" style="margin:10px 0"><button class="btn" id="bhcard">📇 카드로 외우기</button><button class="btn" id="bhles">✏️ 활용 집중 레슨</button><button class="gh" id="bhtype">⌨️ 활용 타자</button><button class="gh" id="bhrule">📐 활용 규칙표</button></div>
  <div id="bhl"></div>`;
  box.querySelectorAll("#bhg button").forEach(b=>b.onclick=()=>{VBG=+b.dataset.g;renderVerbHub()});
  const w=$("bhl");
@@ -3085,7 +3091,59 @@ function renderVerbHub(){
  if(!L.length)w.innerHTML="<p class='note'>해당하는 동사가 없어요. 공부 범위를 넓혀 보세요.</p>";
  $("bhcard").onclick=()=>{const l=L.map(v=>VOCAB.indexOf(v));if(l.length)openCards(shuf(l),0)};
  $("bhles").onclick=()=>runLesson({id:"v-free",kind:"v",title:"동사 집중",forms:["masu","tai","nai","te"]});
+ $("bhtype").onclick=()=>runLesson({id:"v-type",kind:"v",title:"활용 타자",forms:["masu","nai","te"]});
  $("bhrule").onclick=()=>runLesson({id:"v-rule",kind:"v",title:"규칙 익히기 (표 보기)",forms:["rule"]})}
+
+
+/* ---------- 타자 연습: 로마자로 쳐서 단어 외우기 ---------- */
+const RK_T={};
+(function(){
+ const rows={"":"あいうえお",k:"かきくけこ",g:"がぎぐげご",s:"さしすせそ",z:"ざじずぜぞ",t:"たちつてと",d:"だぢづでど",n:"なにぬねの",h:"はひふへほ",b:"ばびぶべぼ",p:"ぱぴぷぺぽ",m:"まみむめも",r:"らりるれろ"};
+ Object.entries(rows).forEach(([c,k])=>[..."aiueo"].forEach((v,i)=>{RK_T[c+v]=k[i]}));
+ Object.assign(RK_T,{ya:"や",yu:"ゆ",yo:"よ",wa:"わ",wo:"を",nn:"ん",shi:"し",chi:"ち",tsu:"つ",fu:"ふ",ji:"じ",si:"し",ti:"ち",tu:"つ",hu:"ふ",zi:"じ",di:"ぢ",du:"づ",xtu:"っ",ltu:"っ",xtsu:"っ",xa:"ぁ",xi:"ぃ",xu:"ぅ",xe:"ぇ",xo:"ぉ",xya:"ゃ",xyu:"ゅ",xyo:"ょ",lya:"ゃ",lyu:"ゅ",lyo:"ょ","-":"ー",fa:"ふぁ",fi:"ふぃ",fe:"ふぇ",fo:"ふぉ",je:"じぇ",che:"ちぇ",she:"しぇ",thi:"てぃ",dhi:"でぃ",wi:"うぃ",we:"うぇ"});
+ const ys={k:"き",g:"ぎ",s:"し",z:"じ",t:"ち",n:"に",h:"ひ",b:"び",p:"ぴ",m:"み",r:"り",j:"じ",c:"ち"};
+ Object.entries(ys).forEach(([c,k])=>{["ya","yu","yo"].forEach(y=>{RK_T[c+y]=k+{ya:"ゃ",yu:"ゅ",yo:"ょ"}[y]})});
+ ["sh","ch","j"].forEach(c=>["a","u","o"].forEach(v=>{RK_T[c+v]=(c==="sh"?"し":c==="ch"?"ち":"じ")+{a:"ゃ",u:"ゅ",o:"ょ"}[v]}));
+})();
+function r2k(src,final){const s=src.toLowerCase().replace(/\s+/g,"");let o="",i=0;const isC=c=>/[bcdfghjklmpqrstvwxz]/.test(c);
+ while(i<s.length){const c=s[i],n=s[i+1];
+  if(c==="n"){if(n==="n"||n==="'"){o+="ん";i+=2;continue}if(n&&!/[aiueoy]/.test(n)){o+="ん";i++;continue}if(!n){o+=final?"ん":"n";i++;continue}}
+  if(n&&c===n&&isC(c)&&c!=="n"){o+="っ";i++;continue}
+  if(c==="t"&&s.slice(i+1,i+3)==="ch"){o+="っ";i++;continue}
+  let m=null;for(let L=4;L>=1;L--){const k=s.slice(i,i+L);if(k.length===L&&RK_T[k]){m=[k,RK_T[k]];break}}
+  if(m){o+=m[1];i+=m[0].length;continue}
+  o+=c;i++}
+ return o}
+const KR_T={あ:"a",い:"i",う:"u",え:"e",お:"o",か:"ka",き:"ki",く:"ku",け:"ke",こ:"ko",さ:"sa",し:"shi",す:"su",せ:"se",そ:"so",た:"ta",ち:"chi",つ:"tsu",て:"te",と:"to",な:"na",に:"ni",ぬ:"nu",ね:"ne",の:"no",は:"ha",ひ:"hi",ふ:"fu",へ:"he",ほ:"ho",ま:"ma",み:"mi",む:"mu",め:"me",も:"mo",や:"ya",ゆ:"yu",よ:"yo",ら:"ra",り:"ri",る:"ru",れ:"re",ろ:"ro",わ:"wa",を:"wo",ん:"nn",が:"ga",ぎ:"gi",ぐ:"gu",げ:"ge",ご:"go",ざ:"za",じ:"ji",ず:"zu",ぜ:"ze",ぞ:"zo",だ:"da",ぢ:"ji",づ:"zu",で:"de",ど:"do",ば:"ba",び:"bi",ぶ:"bu",べ:"be",ぼ:"bo",ぱ:"pa",ぴ:"pi",ぷ:"pu",ぺ:"pe",ぽ:"po",ぁ:"a",ぃ:"i",ぅ:"u",ぇ:"e",ぉ:"o"};
+function k2r(kana){const h=toHira(kana);let o="",i=0;
+ while(i<h.length){const c=h[i],n=h[i+1];
+  if(c==="っ"){const nx=KR_T[h[i+1]]||"";o+=h[i+1]==="ち"?"t":(nx[0]||"");i++;continue}
+  if(c==="ー"){o+="-";i++;continue}
+  if(n&&"ゃゅょ".includes(n)&&KR_T[c]){const b=KR_T[c],y={ゃ:"a",ゅ:"u",ょ:"o"}[n];o+=/^(sh|ch|j)i$/.test(b)?b.slice(0,-1)+y:b.slice(0,-1)+"y"+y;i+=2;continue}
+  if(c==="ん"){o+=(n&&/[あいうえおやゆよなにぬねの]/.test(n))?"nn":"n";i++;continue}
+  o+=KR_T[c]||c;i++}
+ return o}
+const kNorm=t=>toHira(String(t||"").replace(/[\s　・、。！？!?.,]/g,""));
+function stType(v,mode){const ans=kNorm(v.r),ro=k2r(v.r);
+ const base={t:"type",k:kkey(v),ans,alt:[kNorm(v.w0||v.w||""),ans],ro,word:v.w0&&v.w0!==v.r?v.w0:"",why:`${v.r}${v.w0&&v.w0!==v.r?` (${v.w0})`:""} = ${v.m}  ·  ${ro}`,say:v.r};
+ if(mode==="roma")return{...base,mode,ask:"로마자를 보고 그대로 쳐 보세요",prompt:ro,sub:v.m,hint:""};
+ if(mode==="hear")return{...base,mode,ask:"들은 단어를 로마자로 쳐 보세요",prompt:"🎧",sub:"",hint:ro,autoSay:true};
+ return{...base,mode:"mean",ask:"뜻에 맞는 일본어를 로마자로 쳐 보세요",prompt:v.m,sub:v.pos||"",hint:ro}}
+function stTypeConj(v,f){const c=vconj(v);if(!c||!c[f]||!isKanaStr(c[f]))return null;const ans=c[f];
+ return{t:"type",mode:"conj",ask:`${FLAB[f]}으로 바꿔서 쳐 보세요`,prompt:`${v.r}`,sub:`${v.m} (${v.g}류)`,ans:kNorm(ans),alt:[kNorm(ans)],ro:k2r(ans),word:"",hint:k2r(ans),why:`${v.r} → ${ans}  (${v.g}류: ${grpWhy(v)})`,say:ans}}
+function INFO_ROMA(){return stInfo("로마자로 일본어 치기",`<p>폰에 일본어 키보드가 없어도 돼요. <b>영어 자판으로 소리를 치면 히라가나로 바뀌어요.</b></p>${tbl(["쓰기","치는 법","예"],[["あ い う え お","a i u e o","aiueo"],["し ち つ ふ","shi chi tsu fu","tsuki → つき"],["ん","nn","konnnichiha"],["작은 っ","자음 두 번","kitte → きって"],["きゃ しゃ ちゃ","kya sha cha","shashin → しゃしん"],["장음 ー","- (하이픈)","ra-men → らーめん"],["を","wo","kuruma wo"]])}<p class="sm">정답은 히라가나로 확인해요. 일본어 키보드로 직접 쳐도 돼요.</p>`)}
+function stepType(st){return new Promise(res=>{
+ $("lfoot").className="";$("lfoot").innerHTML=`<button class="btn" id="lchk" style="width:100%" disabled>확인</button>`;
+ $("lbody").innerHTML=lq(`<div class="lask">${esc(st.ask)}</div><div class="lq" style="font-size:${st.mode==="roma"?30:24}px">${esc(st.prompt)}</div>${st.sub?`<div class="sm" style="text-align:center">${esc(st.sub)}</div>`:""}<div style="text-align:center;margin-top:6px"><button class="gh" id="lsay">🔊 듣기</button>${st.hint&&st.mode!=="roma"?` <button class="gh" id="lhint">💡 힌트</button>`:""}</div><input id="tin" class="field tin" type="text" inputmode="latin" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="로마자로 입력 (예: arigatou)"><div id="tprev" class="tprev"> </div><div id="thint" class="sm" style="text-align:center" hidden></div>`);
+ const inp=$("tin"),prev=$("tprev");let done=false;
+ const conv=final=>{const v=inp.value;return /[぀-ヿ一-龥]/.test(v)?kNorm(v):r2k(v,final)};
+ inp.oninput=()=>{prev.textContent=conv(false)||" ";$("lchk").disabled=!inp.value.trim()};
+ $("lsay").onclick=()=>speakSeq([st.say]);if(st.autoSay)speakSeq([st.say]);
+ if($("lhint"))$("lhint").onclick=()=>{$("thint").hidden=false;$("thint").textContent="힌트: "+st.hint};
+ const check=async()=>{if(done||!inp.value.trim())return;done=true;const got=kNorm(conv(true)),ok=got===st.ans||st.alt.includes(got)||(st.word&&inp.value.trim()===st.word);
+  inp.disabled=true;prev.textContent=got;prev.classList.add(ok?"okb":"badb");res(await(async()=>{await fb(ok,ok?st.why:`정답: ${st.ans}  (${st.ro}) — ${st.why}`,st.say);return ok})())};
+ $("lchk").onclick=check;inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();check()}};
+ setTimeout(()=>{try{inp.focus()}catch(e){}},80);LABORT=()=>res(null)})}
 
 /* --- 경로 화면 --- */
 function secHTML(P,title,color,L){
