@@ -534,7 +534,7 @@ body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
 #stage{background:color-mix(in srgb,var(--card) 38%,transparent)!important;backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);border:0!important;box-shadow:none!important;overflow:hidden}
 #lyr{scroll-behavior:auto!important;padding:26vh 22px 60vh!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 82%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 82%,transparent 100%)}
 #lyr::-webkit-scrollbar{display:none}
-#lyr .ln{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:18px;padding:12px 16px!important;transform-origin:0 60%;will-change:transform,opacity;transition:transform .55s cubic-bezier(.3,.8,.3,1),opacity .55s,filter .55s,background .2s}
+#lyr .ln{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:18px;padding:12px 16px!important;transform-origin:0 60%;will-change:transform,opacity;transition:transform .8s cubic-bezier(.3,1.1,.4,1),opacity .6s ease,filter .6s ease,background .3s}
 #lyr .ln::before{display:none!important}
 #lyr .ln .jp{font-size:calc(clamp(25px,3.3vw,38px)*var(--ls,1))!important;font-weight:800!important;letter-spacing:-.025em;line-height:2!important}
 body.nofuri #lyr .ln .jp{line-height:1.45!important}
@@ -1112,7 +1112,7 @@ body.navhide #minihandle{opacity:.6}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9850</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9860</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2637,6 +2637,9 @@ $("seek").addEventListener("change",()=>{const d=pDur();if(d)pSeek(d*$("seek").v
 const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 /* 애플 뮤직식 가사 이동: 위쪽 줄이 먼저, 아래 줄은 차례로 따라 올라오는 연쇄 애니메이션 */
 let LYR_USER=0,LYR_TOK=0,LYR_T=null,SNAP=false;
+const LYR_LIN=!!(window.CSS&&CSS.supports&&CSS.supports("transition-timing-function","linear(0,1)"));
+const LYR_SPRING=LYR_LIN?"linear(0,.1,.34,.62,.83,.96,1.03,1.045,1.04,1.025,1.012,1.004,1)":"cubic-bezier(.22,1.1,.36,1)";
+const LYR_SPRING2=LYR_LIN?"linear(0,.18,.5,.78,.95,1.03,1.04,1.02,1.005,1)":"cubic-bezier(.3,1.15,.4,1)";
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){SNAP=true;try{pollState()}catch(e){}try{ytTick()}catch(e){}}});
 const LYR_ANCH=.3;
 let LYR_AT=0;
@@ -2652,11 +2655,11 @@ function lyrGo(idx,first){
  if(first||rm||Math.abs(d)>box.clientHeight*1.1){box.scrollTop=target;return}
  const tok=++LYR_TOK,a=Math.max(0,idx-5),z=Math.min(kids.length-1,idx+10);
  box.scrollTop=target;
- for(let i=a;i<=z;i++){const k=kids[i];if(!k)continue;k.style.transition="translate 0s,transform .55s,opacity .55s,filter .55s";k.style.translate="0 "+d+"px"}
+ for(let i=a;i<=z;i++){const k=kids[i];if(!k)continue;k.style.transition="translate 0s,transform .7s,opacity .6s,filter .6s";k.style.translate="0 "+d+"px"}
  void box.offsetWidth;
- for(let i=a;i<=z;i++){const k=kids[i],dl=i<idx?0:(i-idx)*60;if(!k)continue;
-  k.style.transition=`translate .75s cubic-bezier(.2,.9,.22,1) ${dl}ms,transform .55s,opacity .55s,filter .55s`;k.style.translate="0 0"}
- setTimeout(()=>{if(tok!==LYR_TOK)return;for(let i=a;i<=z;i++){const k=kids[i];if(k){k.style.transition="";k.style.translate=""}}},1500);
+ for(let i=a;i<=z;i++){const k=kids[i],dl=i<idx?(idx-i)*12:Math.min(i-idx,6)*58;if(!k)continue;
+  k.style.transition=`translate 1s ${LYR_SPRING} ${dl}ms,transform .8s ${LYR_SPRING2},opacity .6s ease,filter .6s ease`;k.style.translate="0 0"}
+ setTimeout(()=>{if(tok!==LYR_TOK)return;for(let i=a;i<=z;i++){const k=kids[i];if(k){k.style.transition="";k.style.translate=""}}},1700);
 }
 (function(){const box=$("lyr"),st=$("stage");
  const hold=()=>{LYR_USER=Date.now()+4500;st.classList.add("usr");clearTimeout(LYR_T);
