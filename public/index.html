@@ -489,6 +489,12 @@ body:not(.fx) .card{background:color-mix(in srgb,var(--card) 80%,transparent);-w
  .pn{width:52px;height:52px;font-size:22px}
  .phead{margin:22px 0 10px}
 }
+.pc{border:0;border-radius:12px;padding:5px 9px 3px;margin:3px 2px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);font:inherit;font-size:18px;line-height:1.25;cursor:pointer;text-align:center;border-bottom:3px solid var(--c)}
+.pc small{display:block;font-size:10px;opacity:.75;font-weight:600}
+.pc.on{outline:2px solid var(--c);background:color-mix(in srgb,var(--c) 30%,transparent)}
+.pcl{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--c);color:#fff;font-size:12px;font-weight:700}
+.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.plf,.ptp{margin:2px}
 </style>
 </head>
 <body>
@@ -593,6 +599,7 @@ body:not(.fx) .card{background:color-mix(in srgb,var(--card) 80%,transparent);-w
     <button aria-selected="false" data-n="pats">교과서 문형</button>
     <button aria-selected="false" data-n="dlg">회화 연결</button>
     <button aria-selected="false" data-n="gram">문법</button>
+    <button aria-selected="false" data-n="pos">🔤 조사·품사</button>
     <button aria-selected="false" data-n="shadow">🎤 한 줄씩 따라 하기</button>
    </div>
    <div id="nbody"></div>
@@ -697,7 +704,7 @@ body:not(.fx) .card{background:color-mix(in srgb,var(--card) 80%,transparent);-w
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4300</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1297,6 +1304,7 @@ function renderNotes(){
  else if(NTAB==="pats")notesPats(b,pg);
  else if(NTAB==="dlg")notesDlg(b);
  else if(NTAB==="gram")notesGram(b);
+ else if(NTAB==="pos")notesPos(b);
  else if(NTAB==="shadow")notesShadow(b);
  else notesWords(b,ids);
 }
@@ -1395,6 +1403,132 @@ function notesTips(b,ids,pg){
  b.innerHTML=h;
 }
 
+/* ---------- 조사·품사 공부 ---------- */
+const PCOL={part:"#f08c1a",verb:"#3b82f6",adj:"#22a06b",na:"#14a3a3",aux:"#9b59d0",noun:"#8a8f98",pron:"#6b7bd6",adv:"#e0408a",conj:"#c9822b",adn:"#a07a3c",intj:"#e5575f",pre:"#8a8f98",sym:"#b0b0b0",oth:"#8a8f98"};
+const PD={
+ "が":["주어를 나타내요 (~이/가). 好き·ほしい·できる 앞에서는 대상(~을/를)도 돼요.","彼が来た = 그가 왔다","접속조사로 쓰이면 역접(~지만)이에요."],
+ "を":["동작의 대상 (~을/를). 이동하는 경로·떠나는 곳에도 써요.","本を読む = 책을 읽다 / 道を歩く = 길을 걷다"],
+ "に":["시간·장소(있다)·대상(~에게)·목적(~하러)·변화의 결과(~이/가 되다)에 두루 써요.","三時に会う / 駅に着く / 友達に話す / 買いに行く"],
+ "へ":["이동의 방향 (~로). 조사로 쓸 때는 [에]라고 읽어요.","学校へ行く = 학교에 가다"],
+ "で":["동작이 일어나는 장소(~에서)·수단(~로)·이유·범위를 나타내요.","駅で待つ / バスで行く"],
+ "と":["함께하는 상대(~와/과)·나열·인용(~라고)·조건(~하면)을 나타내요.","友達と行く / 「はい」と言う"],
+ "の":["소유·소속(~의)이나 명사 연결에 써요. 문장 끝에서는 부드러운 설명·질문이 돼요.","私の本 / どうしたの?"],
+ "は":["화제(~은/는)를 나타내요. 조사로 쓸 때는 [와]라고 읽어요. 대비의 뜻도 있어요.","私は学生です"],
+ "も":["같은 종류를 더할 때 (~도).","私も行く"],
+ "から":["시작점(~부터·~에서)이나 이유(~이니까)를 나타내요.","九時から / 暑いから窓を開ける"],
+ "まで":["끝나는 점 (~까지).","駅まで歩く"],
+ "より":["비교의 기준 (~보다).","彼より背が高い"],
+ "や":["여럿을 예로 나열 (~이랑·~나).","本やノート"],
+ "か":["의문(~까?)이나 둘 중 선택(~거나)을 나타내요.","行きますか"],
+ "ね":["상대의 동의를 구하거나 확인하는 말 (~네, ~지?).","いい天気ですね"],
+ "よ":["상대에게 알려 주거나 주장하는 말 (~어, ~야).","行くよ"],
+ "な":["금지(~하지 마), 가벼운 감탄이나 혼잣말에 써요.","行くな"],
+ "わ":["(여성적인 말투로) 가벼운 감탄·주장.","きれいだわ"],
+ "ぞ":["(남성적인 말투로) 강한 주장·다짐.","行くぞ"],
+ "かな":["혼잣말로 하는 의문 (~일까).","来るかな"],
+ "だけ":["한정 (~만, ~뿐).","一つだけ"],
+ "しか":["~밖에. 뒤에 부정이 와요.","一つしかない"],
+ "ばかり":["~만, ~쯤. 그것뿐이라는 느낌이에요.","遊んでばかり"],
+ "ほど":["정도 (~만큼, ~정도).","死ぬほど好き"],
+ "さえ":["~조차, ~까지도. 극단적인 예를 들어요.","名前さえ知らない"],
+ "こそ":["바로 ~. 강조해서 가리킬 때 써요.","今こそ"],
+ "でも":["~라도, ~조차. 예시를 들 때도 써요.","お茶でも飲む"],
+ "など":["~등, ~같은 것.","本などを読む"],
+ "くらい":["대략적인 정도 (~쯤, ~만큼). ぐらい도 같아요.","一時間くらい"],
+ "って":["구어체 인용·화제(~라고, ~는).","「会いたい」って言った"],
+ "けど":["역접·가벼운 전제 (~지만). けれど·けれども도 같아요.","行くけど"],
+ "し":["이유·사실을 나열 (~하고).","安いし、おいしい"],
+ "ながら":["동시 동작 (~하면서).","歌いながら歩く"],
+ "ば":["가정·조건 (~하면).","行けば分かる"],
+ "て":["동작을 이어 말하는 형 (~하고, ~해서). 부탁·진행(~ている) 등에도 써요.","食べて行く"],
+ "で:접":["동작을 이어 말하는 형 (て의 탁음형, ~하고·~해서).","読んで"],
+ "ので":["이유 (~때문에, ~이라서).","雨なので休む"],
+ "のに":["~는데도, ~는데. 예상과 다를 때 써요.","行ったのに"],
+ "ても":["양보 (~해도).","行っても"],
+ "たり":["동작을 예로 나열 (~하거나).","食べたり飲んだり"],
+ "ず":["부정의 연결 (~지 않고). 문어적이에요.","知らず"],
+ "ぬ":["고어·문어적인 부정 (~지 않는).","知らぬ"],
+};
+const AUXD={
+ "ます":"정중한 말투를 만들어요 (~합니다).","です":"[~입니다]. 정중하게 단정해요.","だ":"[~이다]. 단정해요.","ない":"부정 (~지 않다).","たい":"희망 (~하고 싶다).","た":"과거·완료 (~했다). 연용 음편 뒤에서는 だ로 바뀌어요.",
+ "れる":"수동·가능·존경 (~되다, ~할 수 있다).","られる":"수동·가능·존경. 1단 동사 등에 이어져요.","せる":"사역 (~하게 하다).","させる":"사역. 1단 동사에 이어져요.","う":"의지·권유 (~해야지, ~하자).","よう":"의지·권유. 1단 동사 뒤의 う예요.",
+ "らしい":"추정·전해 들은 느낌 (~인 것 같다).","そうだ":"양태(~해 보이다)나 전문(~라고 한다)을 나타내요.","ようだ":"비유·추정 (~같다).","まい":"부정의 의지·추측 (~하지 않겠다).","ぬ":"부정 (문어).","たがる":"3인칭의 희망 (~하고 싶어 하다).","ちゃう":"~해 버리다(구어).",
+};
+const CFORM={"基本形":"기본형(사전형)","未然形":"미연형(ない에 이어짐)","連用形":"연용형(ます에 이어짐)","仮定形":"가정형(ば에 이어짐)","命令ｒｏ":"명령형","命令ｙｏ":"명령형","命令ｉ":"명령형","命令ｅ":"명령형","連用タ接続":"연용 음편형(た에 이어짐)","連用テ接続":"연용 음편형(て에 이어짐)","未然ウ接続":"미연형(う에 이어짐)","未然ヌ接続":"미연형(ぬ에 이어짐)","体言接続":"체언 접속형","ガル接続":"어간(がる에 이어짐)","連用ゴザイ接続":"연용형(ございます)","未然レル接続":"미연형(れる에 이어짐)","連用デ接続":"연용형(で)","仮定縮約１":"가정 축약형","文語基本形":"문어 기본형"};
+function posCls(t){
+ const p=t.pos,d=t.pos_detail_1||"",sf=t.surface_form;
+ if(p==="助詞"){const m={"格助詞":"격조사","連体化":"격조사","係助詞":"계조사(~은/는/도)","副助詞":"부조사","接続助詞":"접속조사","終助詞":"종조사","並立助詞":"병렬조사","副助詞／並立助詞／終助詞":"부조사","副詞化":"부사화 조사","特殊":"조사","引用":"인용 조사"};return{k:"part",lab:"조사",sub:m[d]||"조사"}}
+ if(p==="動詞")return{k:"verb",lab:d==="非自立"?"보조동사":"동사",sub:d==="接尾"?"접미 동사":""};
+ if(p==="形容詞")return{k:"adj",lab:"い형용사",sub:""};
+ if(p==="助動詞")return{k:"aux",lab:"조동사",sub:""};
+ if(p==="名詞"&&d==="形容動詞語幹")return{k:"na",lab:"な형용사",sub:"어간"};
+ if(p==="名詞"&&d==="代名詞")return{k:"pron",lab:"대명사",sub:""};
+ if(p==="名詞"&&d==="数")return{k:"noun",lab:"수사",sub:""};
+ if(p==="名詞"&&d==="接尾")return{k:"noun",lab:"접미사",sub:""};
+ if(p==="名詞"&&d==="副詞可能")return{k:"noun",lab:"명사",sub:"부사적으로도 써요"};
+ if(p==="名詞")return{k:"noun",lab:"명사",sub:d==="固有名詞"?"고유명사":""};
+ if(p==="副詞")return{k:"adv",lab:"부사",sub:""};
+ if(p==="接続詞")return{k:"conj",lab:"접속사",sub:""};
+ if(p==="連体詞")return{k:"adn",lab:"연체사",sub:""};
+ if(p==="感動詞")return{k:"intj",lab:"감탄사",sub:""};
+ if(p==="接頭詞")return{k:"pre",lab:"접두사",sub:""};
+ if(p==="記号")return{k:"sym",lab:"기호",sub:""};
+ return{k:"oth",lab:p||"기타",sub:""};
+}
+function posExplain(t){
+ const c=posCls(t),sf=t.surface_form,bf=t.basic_form&&t.basic_form!=="*"?t.basic_form:sf;
+ const rd=t.reading&&t.reading!=="*"?toHira(t.reading):"";
+ let h=`<b style="font-size:20px">${esc(sf)}</b>${rd&&rd!==sf?` <span class="sm">(${esc(rd)})</span>`:""} <span class="pcl" style="--c:${PCOL[c.k]}">${esc(c.lab)}</span>${c.sub?` <span class="sm">${esc(c.sub)}</span>`:""}`;
+ if(c.k==="part"){
+  let key=sf;if(sf==="で"&&t.pos_detail_1==="接続助詞")key="で:접";
+  const e=PD[key]||PD[sf];
+  h+=e?`<div class="exp">${esc(e[0])}</div>${e[1]?`<div class="sm">예) ${esc(e[1])}</div>`:""}${e[2]?`<div class="sm">${esc(e[2])}</div>`:""}`:`<div class="exp">문장 속 단어의 관계를 나타내거나 말투를 덧붙이는 조사예요.</div>`;
+ }else if(c.k==="verb"||c.k==="adj"||c.k==="aux"){
+  let cf=CFORM[t.conjugated_form]||"";if(c.k==="aux")cf=cf.replace(/\(.*\)/,"");
+  if(c.k==="aux"&&AUXD[bf])h+=`<div class="exp">${esc(AUXD[bf])}</div>`;
+  if(bf!==sf)h+=`<div class="exp">기본형: <b>${esc(bf)}</b>${cf?` · 활용형: ${esc(cf)}`:""}</div>`;
+  else if(cf&&c.k!=="aux")h+=`<div class="exp">활용형: ${esc(cf)}</div>`;
+  if(c.k==="verb"){const v=VOCAB.find(x=>x.g&&(x.r===bf||x.w0===bf));if(v)h+=`<div class="sm">📘 교과서 ${v.u}과 · ${esc(v.m)} (${v.g}류 동사)</div>`}
+  else if(c.k==="adj")h+=`<div class="sm">い형용사는 어미 い가 くない(부정)·かった(과거)로 바뀌어요.</div>`;
+ }else if(c.k==="na")h+=`<div class="exp">な형용사의 어간이에요. 뒤에 だ/です/な/に가 붙어요.</div>`;
+ else if(c.k==="adv")h+=`<div class="exp">동사·형용사를 꾸며 주는 부사예요.</div>`;
+ else if(c.k==="noun"||c.k==="pron"){const v=VOCAB.find(x=>x.w0===bf||x.r===bf);if(v)h+=`<div class="sm">📘 교과서 ${v.u}과 · ${esc(v.m)}</div>`}
+ return h;
+}
+function notesPos(b){
+ b.innerHTML="<p class='note'>문장 분석 중…</p>";
+ loadKuro().then(()=>drawPos(b)).catch(e=>{b.innerHTML=`<p class="note">${esc(e.message||"분석 도구를 불러오지 못했어요.")}</p>`});
+}
+function drawPos(b){
+ const rows=[];LINES.forEach((l,li)=>{if(!String(l.text).trim())return;if(!l.tk)l.tk=KURO.tokenize(l.text);rows.push({li,tk:l.tk})});
+ const cnt={};rows.forEach(r=>r.tk.forEach(t=>{if(t.pos==="助詞"){cnt[t.surface_form]=(cnt[t.surface_form]||0)+1}}));
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,12);
+ const legend=[["part","조사"],["verb","동사"],["adj","い형용사"],["na","な형용사"],["aux","조동사"],["noun","명사"],["adv","부사"]];
+ b.innerHTML=`<div class="item"><b>조사·품사로 가사 보기</b><div class="exp">글자 칸을 누르면 품사와 쓰임을 알려 줘요. 색은 품사예요.</div>
+ <div id="plg" style="margin:8px 0">${legend.map(([k,n])=>`<button class="gh plf" data-k="${k}" style="--c:${PCOL[k]}"><i class="pdot" style="background:${PCOL[k]}"></i>${n}</button>`).join("")}<button class="gh plf" data-k="">전체</button></div>
+ ${top.length?`<div class="sm" style="margin-bottom:4px">이 곡에 자주 나온 조사</div><div id="ptop">${top.map(([w,c])=>`<button class="gh ptp" data-w="${esc(w)}">${esc(w)} <span class="sm">×${c}</span></button>`).join("")}</div>`:""}
+ <div id="pdet" class="item" style="margin:10px 0;position:sticky;top:6px;z-index:2"><span class="sm">아래 글자 칸이나 조사 버튼을 눌러 보세요.</span></div>
+ <button class="btn" id="pquiz">🎯 조사 맞히기 퀴즈</button><div class="quiz" id="pqbox" hidden></div></div>
+ <div id="plines">${rows.map(r=>`<div class="item pln"><div class="ptk">${r.tk.map((t,ti)=>{const c=posCls(t);return`<button class="pc" data-li="${r.li}" data-ti="${ti}" data-k="${c.k}" style="--c:${PCOL[c.k]}">${esc(t.surface_form)}<small>${esc(c.lab)}</small></button>`}).join("")}</div>${LINES[r.li].ko?`<div class="sm">${esc(LINES[r.li].ko)}</div>`:""}</div>`).join("")}</div>`;
+ const det=$("pdet");
+ b.querySelectorAll(".pc").forEach(x=>x.onclick=()=>{const t=LINES[+x.dataset.li].tk[+x.dataset.ti];det.innerHTML=posExplain(t);b.querySelectorAll(".pc.on").forEach(y=>y.classList.remove("on"));x.classList.add("on")});
+ b.querySelectorAll(".ptp").forEach(x=>x.onclick=()=>{const w=x.dataset.w;for(const r of rows){const t=r.tk.find(t=>t.pos==="助詞"&&t.surface_form===w);if(t){det.innerHTML=posExplain(t);break}}});
+ b.querySelectorAll(".plf").forEach(x=>x.onclick=()=>{const k=x.dataset.k;b.querySelectorAll(".pc").forEach(y=>{y.style.opacity=!k||y.dataset.k===k?"":".22"})});
+ $("pquiz").onclick=()=>posQuiz(rows);
+}
+function posQuiz(rows){
+ const SETP=["が","を","に","へ","で","と","の","は","も","から","まで","より"];
+ const cand=[];rows.forEach(r=>r.tk.forEach(t=>{if(t.pos==="助詞"&&["格助詞","係助詞","連体化"].includes(t.pos_detail_1)&&SETP.includes(t.surface_form)&&String(LINES[r.li].text).length>=5)cand.push({r,t})}));
+ const box=$("pqbox");
+ const used=new Set(),qs=[];
+ [...cand].sort(()=>Math.random()-.5).forEach(c=>{if(qs.length>=5||used.has(c.r.li))return;used.add(c.r.li);
+  const text=LINES[c.r.li].text,a=c.t.word_position-1,e=a+c.t.surface_form.length;
+  const wr=SETP.filter(x=>x!==c.t.surface_form).sort(()=>Math.random()-.5).slice(0,3);const ch=[...wr,c.t.surface_form].sort(()=>Math.random()-.5);
+  const ex=PD[c.t.surface_form];
+  qs.push({q:text.slice(0,a)+"＿＿"+text.slice(e),ko:LINES[c.r.li].ko||"빈칸에 알맞은 조사는?",choices:ch,answer:ch.indexOf(c.t.surface_form),say:text,why:`정답: ${c.t.surface_form} — ${ex?ex[0]:""}`})});
+ if(!qs.length){box.hidden=false;box.innerHTML="<p class='note'>이 곡에서 문제로 낼 조사를 찾지 못했어요.</p>";return}
+ renderQuiz(box,qs,"",(q,ok)=>dailyAdd(!!ok));
+}
 /* ---------- 퀴즈 공통 ---------- */
 function renderQuiz(box,qs,title,onAns){
  box.hidden=false;box.innerHTML=title?`<h2 style="font-size:16px">${esc(title)}</h2>`:"";let score=0,done=0;
