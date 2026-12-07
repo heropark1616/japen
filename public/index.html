@@ -655,6 +655,20 @@ body.mood .np.card::before,body.mood #stage::before{opacity:.32}
 .np .ctl>.gh{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 8px rgba(30,50,120,.08)!important}
 body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:rgba(255,255,255,.2)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)!important}
 .np #pp{background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.35))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 8px 24px rgba(30,50,120,.2),inset 0 2px 0 #fff,inset 0 -2px 6px rgba(255,255,255,.4)!important}
+/* ===== 모바일: 음악 탭을 재생 / 노트로 나누고, 상단 현황은 접어 둠 ===== */
+#songseg,#scopetog{display:none}
+@media (max-width:600px){
+ .brand>span{display:none}
+ .brand h1{font-size:19px!important;margin:0}
+ .tools{margin-bottom:4px}
+ #scopetog{display:inline-block;margin-left:auto}
+ #scopebox:not(.open) #goalbar,#scopebox:not(.open) #scopedet{display:none}
+ #scopebox .row{gap:6px}
+ #songseg{display:flex;margin:0 0 10px}
+ #songseg button{flex:1}
+ #songarea.sv-play #notescard{display:none}
+ #songarea.sv-notes .player{display:none}
+}
 </style>
 </head>
 <body>
@@ -664,7 +678,7 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
  <div class="tools"><button class="gh" id="moodtop" aria-label="어둡게 전환">🌙</button><button class="gh" id="fzm" aria-label="글자 작게">가−</button><button class="gh" id="fzp" aria-label="글자 크게">가＋</button></div>
  <div class="brand"><h1><svg class="mochi" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="17" ry="3.5" fill="#4a3b35" opacity=".15"/><path d="M32 8c-2 5-1 9 1 11" stroke="#4a3b35" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 12c5-6 12-4 12-4-1 6-6 8-12 4z" fill="#a8e6a3" stroke="#4a3b35" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 18c15 0 25 9 25 21 0 11-9 18-25 18S7 50 7 39c0-12 10-21 25-21z" fill="#fff" stroke="#4a3b35" stroke-width="2.8"/><circle cx="23" cy="38" r="2.6" fill="#4a3b35"/><circle cx="41" cy="38" r="2.6" fill="#4a3b35"/><ellipse cx="17" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><ellipse cx="47" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><path d="M28.5 43c1.5 2.6 5.5 2.6 7 0" stroke="#4a3b35" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>노래로 배우는 일본어 회화</h1><span>고등학교 일본어 회화(길벗) 연동</span></div>
  <div class="scope" id="scopebox">
-  <div class="row" id="srsbar" style="flex-basis:100%;margin-top:0"><button class="btn" id="srsgo">🔁 오늘 복습 <span id="srsn"></span></button><button class="gh" id="resume" hidden></button><span class="sm" id="streak"></span></div>
+  <div class="row" id="srsbar" style="flex-basis:100%;margin-top:0"><button class="btn" id="srsgo">🔁 오늘 복습 <span id="srsn"></span></button><button class="gh" id="resume" hidden></button><span class="sm" id="streak"></span><button class="gh" id="scopetog" aria-expanded="false" aria-label="오늘 현황 펼치기">📊 현황 ▾</button></div>
   <div id="goalbar" style="flex-basis:100%"></div>
   <details class="mini" id="scopedet" style="flex-basis:100%"><summary id="scopesum">⚙ 공부 범위 · 목소리</summary>
    <div class="scope2">
@@ -722,7 +736,8 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
   </div>
  </section>
 
- <div id="songarea" hidden>
+ <div id="songarea" class="sv-play" hidden>
+  <div class="seg" id="songseg"><button data-sv="play" aria-selected="true">🎧 재생</button><button data-sv="notes" aria-selected="false">📘 노트·퀴즈</button></div>
   <div class="player">
    <aside class="np card" style="margin:0">
     <div class="cover" id="cover">♪</div>
@@ -757,7 +772,7 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
   </div>
   <div id="serr" class="err" hidden></div>
 
-  <section class="card">
+  <section class="card" id="notescard">
    <h2>📘 이 곡의 교과서 노트</h2>
    <p class="note" id="ssum" style="margin-top:0"></p>
    <div class="tabs2" id="ntabs">
@@ -870,7 +885,7 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3730,6 +3745,10 @@ function renderPath(){
 fetch("worksheet.json").then(r=>r.json()).then(j=>{WS=j;renderPath()}).catch(()=>{});
 renderPath();
 showTab("song");
+document.querySelectorAll("#songseg button").forEach(b=>b.onclick=()=>{
+ const sa=$("songarea");sa.classList.toggle("sv-play",b.dataset.sv==="play");sa.classList.toggle("sv-notes",b.dataset.sv==="notes");
+ document.querySelectorAll("#songseg button").forEach(x=>x.setAttribute("aria-selected",x===b));try{window.scrollTo({top:$("songarea").offsetTop-10,behavior:"smooth"})}catch(e){}});
+$("scopetog").onclick=()=>{const o=$("scopebox").classList.toggle("open");$("scopetog").setAttribute("aria-expanded",o);$("scopetog").textContent=o?"📊 현황 ▴":"📊 현황 ▾"};
 </script>
 </body>
 </html>
