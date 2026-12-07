@@ -848,6 +848,9 @@ input[type=text],textarea,select,.field{max-width:100%;box-sizing:border-box}
 .pp svg{width:34px;height:34px}
 #mpp svg{width:18px;height:18px}
 @media (max-width:600px){.np .tport .pp svg{width:26px;height:26px}}
+.bignum{background:var(--ac)!important}
+@media (max-width:600px){#srsbar,#srsbar:has(#resume:not([hidden])){flex-wrap:wrap!important}#srsbar #streak{order:3;flex:1 1 100%!important;white-space:normal;font-size:11.5px}#srsbar #scopetog{margin-left:auto}#srsbar #resume{order:2}}
+@media (max-width:600px){#pills{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:6px;scrollbar-width:none;margin-bottom:8px}#pills::-webkit-scrollbar{display:none}#pills button{flex:none;white-space:nowrap;font-size:13px!important;padding:6px 12px!important}}
 </style>
 </head>
 <body>
@@ -1068,7 +1071,7 @@ input[type=text],textarea,select,.field{max-width:100%;box-sizing:border-box}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9710</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1948,7 +1951,7 @@ function notesPos(b){
 function pcRuby(t){const sf=t.surface_form,rd=t.reading;
  if(!rd||rd==="*"||!/[\u4e00-\u9fff]/.test(sf))return esc(sf);
  const h=rd.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
- return `<ruby>${esc(sf)}<rt>${esc(h)}</rt></ruby>`}
+ return alignRuby(sf,h).map(([x,r])=>r?`<ruby>${esc(x)}<rt>${esc(r)}</rt></ruby>`:esc(x)).join("")}
 function drawPos(b){
  const rows=[];LINES.forEach((l,li)=>{if(!String(l.text).trim())return;if(!l.tk)l.tk=KURO.tokenize(l.text);rows.push({li,tk:l.tk})});
  const cnt={};rows.forEach(r=>r.tk.forEach(t=>{if(t.pos==="助詞"){cnt[t.surface_form]=(cnt[t.surface_form]||0)+1}}));
