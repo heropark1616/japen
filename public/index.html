@@ -495,6 +495,17 @@ body:not(.fx) .card{background:color-mix(in srgb,var(--card) 80%,transparent);-w
 .pcl{display:inline-block;padding:1px 9px;border-radius:99px;background:var(--c);color:#fff;font-size:12px;font-weight:700}
 .pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .plf,.ptp{margin:2px}
+/* 어두운 모드 다듬기: 글자 대비 올리고 배경은 차분하게 */
+body.mood #bgart{opacity:.16}
+body.mood #bgvig{background:radial-gradient(120% 95% at 50% 30%,transparent 35%,rgba(0,0,0,.62))}
+body.mood .playing .ln:not(.on){opacity:.58}
+body.mood .ln.on{background:color-mix(in srgb,var(--ac) 16%,transparent)}
+body.mood .ln .ko{color:color-mix(in srgb,var(--ink) 72%,transparent)}
+body.mood .card,body.mood .scope{border:1px solid var(--line);-webkit-backdrop-filter:saturate(1.4) blur(24px);backdrop-filter:saturate(1.4) blur(24px)}
+body.mood .gh{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink)}
+body.mood .btn,body.mood .gh[aria-pressed=true]{background:var(--ac);color:var(--acx)}
+body.mood .sm,body.mood .note{color:color-mix(in srgb,var(--ink) 66%,transparent)}
+body.mood rt{color:color-mix(in srgb,var(--ink) 70%,transparent)}
 </style>
 </head>
 <body>
@@ -704,7 +715,7 @@ body:not(.fx) .card{background:color-mix(in srgb,var(--card) 80%,transparent);-w
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-4500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1661,11 +1672,12 @@ let TH=null,MOOD=localStorage.getItem("ut_mood")!=="0",SONGON=false;
 const MV=["--bg","--card","--ink","--mute","--line","--soft","--ac","--acx","--stage","--shd","--tb","--g1","--g2","--g3","--t1","--t2","--p1","--p2","--p3","--p4"];
 function palVars(dark){
  const P=TH||[],out={};
+ const h0=P.length?P[0].h:255,h1=P[1]?P[1].h:h0+28;
+ const hs=[h0,h1,(h0+h1)/2+14,h0-22];
  for(let i=0;i<4;i++){
-  const c=P[i]||(P.length?{h:(P[i%P.length].h+30*i)%360,s:P[i%P.length].s,l:P[i%P.length].l}:{h:255,s:.5,l:.5});
-  const sat=Math.round(Math.min(95,Math.max(dark?42:55,c.s*100)));
-  const L=dark?[36,31,42,27][i]:[80,84,76,86][i];
-  out["--p"+(i+1)]=`hsl(${Math.round(c.h)} ${sat}% ${L}%)`;
+  const c=P[i]||P[i%(P.length||1)]||{s:.5};
+  if(dark){const sat=Math.round(Math.min(58,Math.max(34,(c.s||.5)*100*.8)));const L=[24,19,26,15][i];out["--p"+(i+1)]=`hsl(${Math.round(hs[i])} ${sat}% ${L}%)`}
+  else{const sat=Math.round(Math.min(95,Math.max(55,(c.s||.5)*100)));const L=[80,84,76,86][i];out["--p"+(i+1)]=`hsl(${Math.round((P[i]||{h:hs[i]}).h)} ${sat}% ${L}%)`}
  }
  return out;
 }
@@ -1679,7 +1691,7 @@ function syncMood(){
  if(TH){const sc=[...TH].sort((p,q)=>(q.s*(1-Math.abs(2*q.l-1)))-(p.s*(1-Math.abs(2*p.l-1))))[0];AC=sc.h}
  if(on){
   const h=H;
-  const v=Object.assign({"--bg":`hsl(${h} 40% 5%)`,"--card":`hsl(${h} 26% 12% / .72)`,"--stage":`hsl(${h} 28% 10% / .6)`,"--ink":"#f6efe9","--mute":`hsl(${h} 14% 72%)`,"--line":`hsla(${h},30%,75%,.16)`,"--soft":`hsl(${h} 30% 22% / .7)`,"--ac":`hsl(${AC} 85% 72%)`,"--acx":`hsl(${AC} 50% 10%)`,"--shd":"rgba(0,0,0,.4)","--tb":"hsl(45 50% 30%)","--g1":"hsl(210 45% 30%)","--g2":"hsl(135 35% 26%)","--g3":"hsl(310 35% 31%)"},palVars(true));
+  const v=Object.assign({"--bg":`hsl(${h} 16% 6%)`,"--card":`hsl(${h} 12% 14% / .78)`,"--stage":`hsl(${h} 12% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} 8% 80%)`,"--line":`hsla(${h},12%,85%,.2)`,"--soft":`hsl(${h} 12% 24% / .75)`,"--ac":`hsl(${AC} 78% 72%)`,"--acx":`hsl(${AC} 45% 10%)`,"--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
   MV.forEach(k=>r.removeProperty(k));
