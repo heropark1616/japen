@@ -879,6 +879,15 @@ nav[role=tablist]{transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3
 body.navhide nav[role=tablist]{transform:translateY(calc(100% + 30px));opacity:0;pointer-events:none}
 body.navhide #mini{bottom:calc(14px + env(safe-area-inset-bottom))!important}
 }
+/* 또잉 애니메이션 + 핸들 위치 */
+@keyframes navOut{0%{transform:translateY(0) scale(1,1)}22%{transform:translateY(-9px) scale(1.025,.95)}100%{transform:translateY(calc(100% + 40px)) scale(.96,1.04);opacity:0}}
+@keyframes navIn{0%{transform:translateY(calc(100% + 40px)) scale(.96,1.04);opacity:0}55%{transform:translateY(-12px) scale(1.02,.97);opacity:1}78%{transform:translateY(3px) scale(.995,1.01)}100%{transform:translateY(0) scale(1,1);opacity:1}}
+@media (max-width:760px){
+body.navhide nav[role=tablist]{transform:none;opacity:0;pointer-events:none;animation:navOut .55s cubic-bezier(.4,0,.6,1) both!important}
+body.navshow:not(.navhide) nav[role=tablist]{animation:navIn .65s cubic-bezier(.3,.7,.3,1) both}
+#minihandle{bottom:calc(3px + env(safe-area-inset-bottom))!important;transition:opacity .3s}
+body.navhide #minihandle{opacity:.6}
+}
 </style>
 </head>
 <body>
@@ -1099,7 +1108,7 @@ body.navhide #mini{bottom:calc(14px + env(safe-area-inset-bottom))!important}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9740</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9750</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4084,10 +4093,11 @@ $("scopetog").onclick=()=>{const o=$("scopebox").classList.toggle("open");$("sco
 <script>
 (function(){let ly=scrollY,acc=0;const b=document.body;
 addEventListener("scroll",()=>{const y=scrollY,d=y-ly;ly=y;
- if(y<40||y+innerHeight>=document.documentElement.scrollHeight-4){acc=0;b.classList.remove("navhide");return}
+ const show=()=>{if(b.classList.contains("navhide")){b.classList.remove("navhide");b.classList.add("navshow")}};
+ if(y<40||y+innerHeight>=document.documentElement.scrollHeight-4){acc=0;show();return}
  if(d*acc<0)acc=0;acc+=d;
- if(acc>28)b.classList.add("navhide");else if(acc<-14)b.classList.remove("navhide")},{passive:true});
-document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] button"))b.classList.remove("navhide")},true)})();
+ if(acc>28)b.classList.add("navhide");else if(acc<-14)show()},{passive:true});
+document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] button"))b.classList.remove("navhide","navshow")},true)})();
 </script>
 </body>
 </html>
