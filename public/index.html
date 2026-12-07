@@ -844,6 +844,10 @@ input[type=text],textarea,select,.field{max-width:100%;box-sizing:border-box}
 #pastebox .row>input{min-width:0;flex:1 1 140px}
 @media (max-width:600px){main{padding-left:0!important;padding-right:0!important}}
 @media (max-width:600px){#srsbar{flex-wrap:nowrap!important}#srsbar:has(#resume:not([hidden])){flex-wrap:wrap!important}#srsbar #streak{flex:1 1 0!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+.pp,#mpp{display:inline-flex;align-items:center;justify-content:center}
+.pp svg{width:34px;height:34px}
+#mpp svg{width:18px;height:18px}
+@media (max-width:600px){.np .tport .pp svg{width:26px;height:26px}}
 </style>
 </head>
 <body>
@@ -867,7 +871,7 @@ input[type=text],textarea,select,.field{max-width:100%;box-sizing:border-box}
  </div>
 </div>
 <div id="minihandle" aria-hidden="true"></div>
-<div id="mini"><div id="mcov"></div><div id="mtx"><b id="mtt"></b><span id="mtl"></span></div><button id="mpp" aria-label="재생/일시정지">▶</button></div>
+<div id="mini"><div id="mcov"></div><div id="mtx"><b id="mtt"></b><span id="mtl"></span></div><button id="mpp" aria-label="재생/일시정지"></button></div>
 <nav role="tablist">
  <button role="tab" aria-selected="true" data-tab="song"><span class="ni"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M9 4.2 19 2v13.2a3.3 3.3 0 1 1-2-3V6.3l-6 1.3V17a3.3 3.3 0 1 1-2-3z"/></svg></span><span class="nl">음악</span></button>
  <button role="tab" aria-selected="false" data-tab="learn"><span class="ni"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6.5a1.5 1.5 0 0 0 0 3H19v1.5H6.5A3 3 0 0 1 4 20.5zM8 6v2h8V6z"/></svg></span><span class="nl">학습</span></button>
@@ -927,7 +931,7 @@ input[type=text],textarea,select,.field{max-width:100%;box-sizing:border-box}
     </div>
     <div class="tport">
      <button class="ib" id="b5m" aria-label="5초 뒤로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 1-7.1 5.1"/><path d="M12 1.5 8.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button>
-     <button class="pp" id="pp" aria-label="재생/일시정지" disabled>▶</button>
+     <button class="pp" id="pp" aria-label="재생/일시정지" disabled></button>
      <button class="ib" id="b5p" aria-label="5초 앞으로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 0 7.1 5.1"/><path d="M12 1.5 15.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button>
     </div>
     <div class="ctl">
@@ -1064,7 +1068,7 @@ input[type=text],textarea,select,.field{max-width:100%;box-sizing:border-box}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9510</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2086,7 +2090,7 @@ function ytTick(){
  if(!ytMode||!YTP||!YTP.getCurrentTime)return;
  try{const st=YTP.getPlayerState();
   SPS={pos:YTP.getCurrentTime()*1000,dur:(YTP.getDuration()||0)*1000,paused:st!==1,ts:Date.now()};
-  $("pp").textContent=st===1?"⏸":"▶";$("pp").disabled=false;$("seek").disabled=false}catch(e){}
+  ppIcon($("pp"),st!==1);$("pp").disabled=false;$("seek").disabled=false}catch(e){}
 }
 const YT_NOISE=/official|mv|m\/v|music video|lyric|lyrics|audio|歌詞|公式|リリック|full|ver\.?|version|short|live|cover|covered|歌ってみた|ミュージックビデオ|視聴|試聴|teaser|pv|hd|4k|가사|해석|번역|한글|자막|발음|뮤비|라이브|커버|topic/i;
 function ytParse(title,author){
@@ -2229,6 +2233,9 @@ const REDIR=location.origin+"/";
 const SCOPES="streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state";
 let SPCID=localStorage.getItem(SPK.cid)||"",SPENV=false,SPTOK=null,SPME=null;
 try{SPTOK=JSON.parse(localStorage.getItem(SPK.tok)||"null")}catch(e){}
+const PP_PLAY='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" transform="translate(-1.5 0)"/></svg>',PP_PAUSE='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.6"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.6"/></svg>';
+function ppIcon(el,paused){if(!el)return;const k=paused?"p":"s";if(el.dataset.ic===k)return;el.dataset.ic=k;el.innerHTML=paused?PP_PLAY:PP_PAUSE}
+ppIcon(document.getElementById("pp"),true);
 let SPP=null,DEVID=null,ACTSDK=false,CURTRACK=null,SEEKING=false,LTOKEN=0,POLL=null,SDKTRY=false;
 let SPS={pos:0,dur:0,paused:true,ts:0};
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -2487,7 +2494,7 @@ function applyState(T,pos,paused,viaSdk){
  if(ytMode)return;
  ACTSDK=viaSdk;
  SPS={pos,dur:T.dur*1000,paused,ts:Date.now()};
- $("pp").textContent=paused?"▶":"⏸";$("pp").disabled=false;$("seek").disabled=false;
+ ppIcon($("pp"),!!paused);$("pp").disabled=false;$("seek").disabled=false;
  if(T.id&&T.id!==CURTRACK){
   if(PASTED&&!CURTRACK&&LINES.length){CURTRACK=T.id;ART=T.art;applyArt(T.art);autoTime(T.dur);syncNopl()}
   else{PASTED=false;loadLyricsFor(T)}
@@ -2546,12 +2553,12 @@ function pPlay(){
  if(ytMode&&YTP){YTP.playVideo();return}
  if(!SPS.paused)return;
  if(ACTSDK&&SPP)SPP.resume();else spApi("/me/player/play",{method:"PUT"}).catch(e=>spMsg(playErr(e)));
- SPS.paused=false;SPS.ts=Date.now();$("pp").textContent="⏸";
+ SPS.paused=false;SPS.ts=Date.now();ppIcon($("pp"),false);
 }
 function pPause(){
  if(ytMode&&YTP){YTP.pauseVideo();return}
  if(ACTSDK&&SPP)SPP.pause();else spApi("/me/player/pause",{method:"PUT"}).catch(e=>spMsg(e.message));
- SPS.pos=pTime()*1000;SPS.paused=true;SPS.ts=Date.now();$("pp").textContent="▶";
+ SPS.pos=pTime()*1000;SPS.paused=true;SPS.ts=Date.now();ppIcon($("pp"),true);
 }
 $("pp").onclick=()=>{if(!CURTRACK)return;SPS.paused?pPlay():pPause()};
 $("b5m").onclick=()=>{if(CURTRACK)pSeek(Math.max(0,pTime()-5))};
@@ -3019,7 +3026,7 @@ function miniUpd(){
  const avail=!!CURTRACK&&$("p-song").hidden;document.body.classList.toggle("hasmini",avail);
  if(!avail){m.classList.remove("show");return}
  const l=LINES[CUR];$("mtt").textContent=($("stitle").textContent||"재생 중");$("mtl").textContent=l&&CUR>=0?l.text:"";
- $("mpp").textContent=SPS.paused?"▶":"⏸";
+ ppIcon($("mpp"),SPS.paused);
  $("mcov").classList.toggle("spin",!SPS.paused);
  $("mcov").style.backgroundImage=ART?`url(${ART})`:"";
 }
