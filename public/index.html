@@ -678,6 +678,20 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
  .exprow .ech .gh{flex:none;display:flex;flex-direction:column;align-items:flex-start;gap:1px;border-radius:14px!important;padding:8px 12px!important;white-space:nowrap}
  .exprow .ech .gh small{font-size:11px;font-weight:500;opacity:.7}
 }
+.vcard{padding:14px!important}
+.vh{display:flex;align-items:center;gap:10px}
+.vh .hk{width:34px;height:34px;padding:0!important;border-radius:50%!important;flex:none}
+.vt{flex:1;min-width:0}
+.vk{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.vr{font-size:13px;color:var(--mute);margin:0 8px 0 6px}
+.vm{font-size:14px;color:var(--ink);opacity:.85}
+.vgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}
+@media (min-width:760px){.vgrid{grid-template-columns:repeat(4,1fr)}}
+.vc{background:var(--soft);border-radius:14px;padding:9px 12px}
+.vc i{display:block;font-style:normal;font-size:11.5px;color:var(--mute);margin-bottom:2px}
+.vc i span{opacity:.75}
+.vc b{font-size:19px;font-weight:700;letter-spacing:.01em}
+.vc em{font-style:normal;color:var(--ac);font-weight:800}
 </style>
 </head>
 <body>
@@ -895,7 +909,7 @@ body.mood .np .ctl>.gh{background:rgba(255,255,255,.06)!important;border-color:r
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-7700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3657,12 +3671,14 @@ function renderVerbHub(){
  <div class="item"><b>외운 동사 ${kn} / ${all.length}</b><div class="bar"><i style="width:${all.length?Math.round(kn/all.length*100):0}%"></i></div></div>
  <div class="seg" id="bhg">${[[0,"전체"],[1,"1류"],[2,"2류"],[3,"3류"]].map(([g,t])=>`<button data-g="${g}" aria-selected="${VBG===g}">${t}</button>`).join("")}</div>
  <div class="row bhgrid" style="margin:10px 0"><button class="btn" id="bhcard">📇 카드로 외우기</button><button class="btn" id="bhles">✏️ 활용 집중 레슨</button><button class="gh" id="bhtype">⌨️ 활용 타자</button><button class="gh" id="bhrule">📐 활용 규칙표</button></div>
- <div id="bhl"></div>`;
+ <p class="note" style="margin:4px 0 8px">🔹 <b style="color:var(--ac)">색 글자</b>가 사전형에서 바뀌는 부분이에요. 먼저 이 부분만 눈으로 외워 보세요.</p><div id="bhl"></div>`;
  box.querySelectorAll("#bhg button").forEach(b=>b.onclick=()=>{VBG=+b.dataset.g;renderVerbHub()});
  const w=$("bhl");
- L.forEach(v=>{const c=vconj(v),k=kkey(v),on=KNOWN.has(k),d=document.createElement("div");d.className="item";
-  d.innerHTML=`<div style="display:flex;align-items:center;gap:8px"><button class="gh hk ${on?"on":""}">${on?"✔":"○"}</button><div style="flex:1"><b style="font-size:18px">${esc(v.w)}</b>${v.w!==v.r?`<span class="sm"> ${esc(v.r)}</span>`:""} <span class="tag t${v.g}">${v.g}류</span><div class="sm">${esc(v.m)} · ${v.u}과</div></div><button class="gh hs">🔊</button></div>
-  <div class="vf"><span><i>ます</i>${esc(c.masu)}</span><span><i>ない</i>${esc(c.nai)}</span><span><i>て</i>${esc(c.te)}</span><span><i>たい</i>${esc(c.tai||"–")}</span></div>`;
+ const hl=(base,f)=>{if(!f||f==="–")return "–";let n=0;while(n<base.length&&n<f.length&&base[n]===f[n])n++;if(n>=f.length)return esc(f);return esc(f.slice(0,n))+"<em>"+esc(f.slice(n))+"</em>"};
+ L.forEach(v=>{const c=vconj(v),k=kkey(v),on=KNOWN.has(k),d=document.createElement("div");d.className="item vcard";
+  const cell=(lab,sub,f)=>`<div class="vc"><i>${lab} <span>${sub}</span></i><b>${hl(v.r,f)}</b></div>`;
+  d.innerHTML=`<div class="vh"><button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="vt"><div><b class="vk">${esc(v.w)}</b>${v.w!==v.r?`<span class="vr">${esc(v.r)}</span>`:""}<span class="tag t${v.g}">${v.g}류</span></div><div class="vm">${esc(v.m)} <span class="sm">· ${v.u}과</span></div></div><button class="gh hs" aria-label="듣기">🔊</button></div>
+  <div class="vgrid">${cell("ます형","정중",c.masu)}${cell("ない형","부정",c.nai)}${cell("て형","~하고·~해서",c.te)}${cell("たい형","~하고 싶다",c.tai)}</div>`;
   d.querySelector(".hk").onclick=()=>{KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();renderVerbHub()};d.querySelector(".hs").onclick=()=>speak(v.r);w.appendChild(d)});
  if(!L.length)w.innerHTML="<p class='note'>해당하는 동사가 없어요. 공부 범위를 넓혀 보세요.</p>";
  $("bhcard").onclick=()=>{const l=L.map(v=>VOCAB.indexOf(v));if(l.length)openCards(shuf(l),0)};
