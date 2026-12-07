@@ -142,7 +142,13 @@ mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{backgr
 .np{position:sticky;top:10px}
 @media (max-width:860px){.np{position:static}}
 .cover{aspect-ratio:1/1;border-radius:18px;background:linear-gradient(135deg,var(--c1,#e0408a),var(--c2,#6aaad6));display:flex;align-items:center;justify-content:center;color:#fff;font-size:64px;font-weight:800;text-shadow:0 2px 8px rgba(0,0,0,.25)}
-.np h2{font-size:19px;margin:12px 0 0;line-height:1.35}
+.np h2{margin:12px 0 0}
+.mq{overflow:hidden;white-space:nowrap}
+.mq .mqi{display:inline-block}
+.mq.run .mqi{animation:mqs var(--t,10s) ease-in-out infinite alternate}
+.mqt{font-size:19px;font-weight:800;line-height:1.4}
+.mqa{font-size:12.5px;font-weight:500;color:var(--mute);line-height:1.5}
+@keyframes mqs{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--d))}}
 .ctrl{display:flex;align-items:center;gap:8px;margin-top:10px}
 .ctrl input[type=range]{flex:1;accent-color:var(--ac)}
 .pp{width:44px;height:44px;border-radius:50%;border:0;background:var(--ac);color:var(--acx);font-size:18px;cursor:pointer}
@@ -677,7 +683,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-3200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1106,12 +1112,20 @@ function topUnits(){
  LINES.forEach(l=>{l.hits.forEach(h=>{const u=VOCAB[h.i].u;if(SEL.has(u))c[u]=(c[u]||0)+1});l.ph.forEach(p=>{const u=PATS[p.pi].u;c[u]=(c[u]||0)+2})});
  return Object.keys(c).map(Number).sort((a,b)=>c[b]-c[a]);
 }
+function mqHTML(t,cls){return `<div class="mq ${cls}"><span class="mqi">${esc(t)}</span></div>`}
+function setStitle(full){
+ const i=full.indexOf(" · "),t=i>0?full.slice(0,i):full,ar=i>0?full.slice(i+3):"";
+ const h=$("stitle");h.innerHTML=mqHTML(t,"mqt")+(ar?mqHTML(ar,"mqa"):"");
+ requestAnimationFrame(()=>requestAnimationFrame(()=>h.querySelectorAll(".mq").forEach(m=>{
+  const x=m.firstChild,ov=x.scrollWidth-m.clientWidth;m.classList.remove("run");
+  if(ov>4){x.style.setProperty("--d",(-ov-8)+"px");x.style.setProperty("--t",Math.max(6,(ov+40)/22)+"s");m.classList.add("run")}}))); 
+}
 function startSong(title,lines,kos,nts){
  STITLE=title;
  LINES=lines.map((l,i)=>({t:l.t,t0:l.t,text:l.text,ko:kos?kos[i]:"",nt:nts?nts[i]:"",hits:[],ph:[]}));
  analyzeLines();
  ANCH=[];ANCHMODE=false;CUR=-1;OFF=0;$("offv").textContent="0.0초";$("stage").classList.remove("playing");
- $("songarea").hidden=false;$("stitle").textContent=title;SONGON=true;pickCollapse(true);syncMood();syncNopl();streakTouch();
+ $("songarea").hidden=false;setStitle(title);SONGON=true;pickCollapse(true);syncMood();syncNopl();streakTouch();
  NTAB="words";document.querySelectorAll("#ntabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.n===NTAB));
  renderLyrics();renderNotes();
  $("lyr").scrollTop=0;
