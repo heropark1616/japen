@@ -729,6 +729,38 @@ nav button .ni svg{width:24px;height:24px}
 nav button[aria-selected=true]{color:var(--ac)!important}
 .tag{border-radius:99px}
 @media (max-width:600px){.brand h1{font-size:28px!important}h2{font-size:19px!important}}
+
+/* ===== 애플식 모션·통일 ===== */
+:root{--spring:cubic-bezier(.32,.72,0,1);--ease:cubic-bezier(.25,.1,.25,1)}
+.phead{background:var(--ac)!important;border-radius:99px!important;font-weight:700;letter-spacing:-.01em}
+.pn{box-shadow:0 6px 16px -4px color-mix(in srgb,var(--c) 55%,transparent)!important;transition:transform .35s var(--spring),box-shadow .35s var(--spring)}
+.pn:active{transform:scale(.92)!important;box-shadow:0 2px 6px -2px color-mix(in srgb,var(--c) 50%,transparent)!important}
+.pn.lock{background:rgba(120,120,128,.2)!important;box-shadow:none!important}
+.pn.cur{animation:pulse 2.4s var(--ease) infinite}
+@keyframes pulse{0%,100%{box-shadow:0 6px 16px -4px color-mix(in srgb,var(--c) 55%,transparent),0 0 0 0 color-mix(in srgb,var(--c) 40%,transparent)}60%{box-shadow:0 6px 16px -4px color-mix(in srgb,var(--c) 55%,transparent),0 0 0 14px transparent}}
+.pn0{background:var(--ac)!important}
+.pnode.weak .pn0{background:var(--ac)!important}
+.pill{background:var(--ac)!important}
+.gbar i,.bar i{transition:width .7s var(--spring)}
+button,.btn,.gh,.seg button,nav button,.item,.hrow,.chip{transition:transform .35s var(--spring),background-color .25s var(--ease),opacity .25s var(--ease),box-shadow .35s var(--spring)}
+button:active:not(:disabled),.btn:active,.gh:active{transform:scale(.95)}
+.hrow:active,.pnode:active,.item[role=button]:active{transform:scale(.985)}
+.seg button[aria-selected=true]{transition:background-color .3s var(--ease)}
+[id^="p-"]:not([hidden]){animation:pgin .5s var(--spring) both}
+@keyframes pgin{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+.hrow,.vcard,.pn-row,.pnode{animation:rowin .5s var(--spring) both}
+.hrow:nth-child(n+2),.vcard:nth-child(n+2),.pn-row:nth-child(n+2){animation-delay:calc(min(var(--i,0),12)*28ms)}
+.hrow:nth-child(2),.vcard:nth-child(2){--i:1}.hrow:nth-child(3),.vcard:nth-child(3){--i:2}.hrow:nth-child(4),.vcard:nth-child(4){--i:3}.hrow:nth-child(5),.vcard:nth-child(5){--i:4}.hrow:nth-child(6),.vcard:nth-child(6){--i:5}.hrow:nth-child(7){--i:6}.hrow:nth-child(8){--i:7}
+@keyframes rowin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#modal:not([hidden]){animation:mfade .3s var(--ease) both}
+#modal:not([hidden]) #mc{animation:msheet .55s var(--spring) both}
+@keyframes mfade{from{opacity:0}to{opacity:1}}
+@keyframes msheet{from{opacity:0;transform:translateY(40px) scale(.94)}to{opacity:1;transform:none}}
+#mch .ch button.right{animation:okpop .5s var(--spring)}
+@keyframes okpop{0%{transform:scale(1)}40%{transform:scale(1.05)}100%{transform:scale(1)}}
+nav button[aria-selected=true] svg{animation:tabpop .5s var(--spring)}
+@keyframes tabpop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -946,7 +978,7 @@ nav button[aria-selected=true]{color:var(--ac)!important}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-8000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-8100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3803,11 +3835,11 @@ function renderPath(){
  const P=pathGet(),lv=Math.floor(P.xp/100)+1;
  let h=`<div class="pst"><span class="pill">Lv ${lv}</span><div class="gbar" style="flex:1;margin:0"><i style="width:${P.xp%100}%"></i></div><span class="sm">${P.xp%100}/100 XP</span></div>`;
  const wm=wmGet(),wk=allWords().filter(v=>wm[kkey(v)]!==undefined&&wm[kkey(v)]<=2).sort((a,b)=>wm[kkey(a)]-wm[kkey(b)]);
- h+=`<div class="pnode weak ${wk.length?"":"off"}" id="pweak"><button class="pn0" style="background:#ff9f0a" aria-label="약한 단어">💪</button><div><b>약한 단어 복습</b><div class="sm">${wk.length?`틀리기 쉬운 단어 ${Math.min(8,wk.length)}개로 연습해요`:"레슨을 하다 보면 약한 단어가 여기 모여요"}</div></div></div>`;
+ h+=`<div class="pnode weak ${wk.length?"":"off"}" id="pweak"><button class="pn0" aria-label="약한 단어">💪</button><div><b>약한 단어 복습</b><div class="sm">${wk.length?`틀리기 쉬운 단어 ${Math.min(8,wk.length)}개로 연습해요`:"레슨을 하다 보면 약한 단어가 여기 모여요"}</div></div></div>`;
  h+=`<div class="pnode kana" id="pkana"><button class="pn0" aria-label="가나 익히기">あ</button><div><b>히라가나·가타카나 익히기</b><div class="sm">글자부터 차근차근 — 가나 연습으로 이동</div></div></div>`;
- [...SEL].sort((a,b)=>a-b).forEach(u=>{const U=UNITS[u-1];h+=secHTML(P,`${u}과 · ${U.t||""}`,U.color,lessonsOf(u))});
- h+=secHTML(P,"🔤 동사 활용 (학습지)","#8e7cc3",verbLessons());
- h+=secHTML(P,"🔢 수 표현 (인원·시간·날짜·엔)","#ff9f0a",numLessons());
+ [...SEL].sort((a,b)=>a-b).forEach(u=>{const U=UNITS[u-1];h+=secHTML(P,`${u}과 · ${U.t||""}`,"var(--ac)",lessonsOf(u))});
+ h+=secHTML(P,"🔤 동사 활용 (학습지)","var(--ac)",verbLessons());
+ h+=secHTML(P,"🔢 수 표현 (인원·시간·날짜·엔)","var(--ac)",numLessons());
  root.innerHTML=h;
  $("pkana").onclick=()=>showTab("kana");
  $("pweak").onclick=()=>{if(wk.length)runLesson({id:"weak",kind:"k",title:"약한 단어",words:wk.slice(0,8)})};
