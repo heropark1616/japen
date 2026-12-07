@@ -546,6 +546,15 @@ body.nofuri #lyr .ln .jp{line-height:1.45!important}
 #stage.usr .ln{filter:none!important;opacity:.7!important;transform:none!important}
 #stage.usr .ln.on{opacity:1!important}
 #lyr .ln.sync:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+/* 가사 줄 간격 통일 */
+#lyr .ln{margin:0 0 4px}
+#lyr .ln .jp{line-height:1.5!important}
+#lyr .ln .jp rt{line-height:1}
+#lyr .ln .jp:not(:has(ruby)){padding-top:var(--rbx,.37em)}
+body.nofuri #lyr .ln .jp{padding-top:0!important}
+#lyr .ln .ko{min-height:1.5em;line-height:1.5}
+#lyr .ln .nt:empty,#lyr .ln>div:empty{display:none}
+#lyr .ln.blank{padding:0!important;height:30px;min-height:0;margin:0}
 </style>
 </head>
 <body>
@@ -636,7 +645,7 @@ body.nofuri #lyr .ln .jp{line-height:1.45!important}
      <button class="gh sb" id="relyr">🔁 다른 가사</button>
      <details class="mini sb2"><summary>⚙️ 싱크</summary>
       <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
-      <div class="opts">싱크 보정 <button class="gh" id="offm">−0.5</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.5</button></div>
+      <div class="opts">싱크 보정 (마이너스 = 가사가 더 일찍) <button class="gh" id="offm">−0.1</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.1</button></div>
      </details>
     </div>
     <div id="yterr" class="note"></div>
@@ -761,7 +770,7 @@ body.nofuri #lyr .ln .jp{line-height:1.45!important}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-5300</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1133,7 +1142,8 @@ function plainLines(text){return text.split(/\r?\n/).map(s=>s.trim()).filter(Boo
 
 /* ---------- 곡 검색 ---------- */
 let ANCH=[],ANCHMODE=false,PASTED=false;
-let LINES=[],STITLE="",SQUERY="",OFF=0,CUR=-1,FREE=false,ART="";
+let GOFF=(()=>{try{const v=localStorage.getItem("ut_off");return v==null?-0.4:+v||0}catch(e){return -0.4}})();
+let LINES=[],STITLE="",SQUERY="",OFF=GOFF,CUR=-1,FREE=false,ART="";
 /* (Spotify 검색은 아래 Spotify 구역에 있어요) */
 /* 일본어·발음·해석이 섞인 붙여넣기에서 일본어 줄과 해석만 골라내기 */
 const HAN=/[\uAC00-\uD7A3]/;
@@ -1213,7 +1223,7 @@ function startSong(title,lines,kos,nts){
  STITLE=title;
  LINES=lines.map((l,i)=>({t:l.t,t0:l.t,text:l.text,ko:kos?kos[i]:"",nt:nts?nts[i]:"",hits:[],ph:[]}));
  analyzeLines();
- ANCH=[];ANCHMODE=false;CUR=-1;OFF=0;$("offv").textContent="0.0초";$("stage").classList.remove("playing");
+ ANCH=[];ANCHMODE=false;CUR=-1;OFF=GOFF;$("offv").textContent=(OFF>0?"+":"")+OFF.toFixed(1)+"초";$("stage").classList.remove("playing");
  $("songarea").hidden=false;setStitle(title);SONGON=true;pickCollapse(true);syncMood();syncNopl();streakTouch();
  NTAB="words";document.querySelectorAll("#ntabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.n===NTAB));
  renderLyrics();renderNotes();
@@ -1230,7 +1240,7 @@ function renderLyrics(){
  $("cover").style.backgroundImage=ART?`url(${ART})`:"";$("cover").style.backgroundSize="cover";if(ART)$("cover").textContent="";
  const box=$("lyr");box.innerHTML="";
  LINES.forEach((l,i)=>{
-  const d=document.createElement("div");d.className="ln"+(l.t!=null?" sync":"");d.dataset.i=i;
+  const d=document.createElement("div");d.className="ln"+(l.t!=null?" sync":"")+(String(l.text).trim()?"":" blank");d.dataset.i=i;
   const chips=l.ph.map(p=>{const P=PATS[p.pi];return `<span class="pc" style="--c:${UC(P.u)}" data-pi="${p.pi}" title="${esc(P.ja)}">📘 ${P.u}과 ${esc(P.fn)}</span>`}).join("");
   d.innerHTML=`<div class="jp">${markHTML(l.text,l.hits)}</div><div class="ko">${esc(l.ko)}</div><div class="nt">${esc(l.nt)}</div><div>${chips}</div>`;
   box.appendChild(d);
@@ -1354,8 +1364,8 @@ async function translateAll(){
  try{localStorage.setItem(ck,JSON.stringify(LINES.map(l=>[l.ko,l.nt])))}catch(e){}
  $("tstat").textContent=FREE?"무료 기계번역이라 어색할 수 있어요 (해석을 직접 붙여 넣으면 더 정확해요)":"";
 }
-$("offm").onclick=()=>setOff(-0.5);$("offp").onclick=()=>setOff(0.5);
-function setOff(d){OFF=Math.round((OFF+d)*10)/10;$("offv").textContent=(OFF>0?"+":"")+OFF.toFixed(1)+"초"}
+$("offm").onclick=()=>setOff(-0.1);$("offp").onclick=()=>setOff(0.1);
+function setOff(d){OFF=Math.round((OFF+d)*10)/10;GOFF=OFF;try{localStorage.setItem("ut_off",OFF)}catch(e){}$("offv").textContent=(OFF>0?"+":"")+OFF.toFixed(1)+"초"}
 
 /* ---------- 노트 ---------- */
 let NTAB="words";
@@ -2224,7 +2234,7 @@ setInterval(()=>{
  const prevC=CUR;CUR=idx;$("stage").classList.toggle("playing",idx>=0);
  if(idx>=0&&kids[idx]){kids[idx].classList.add("on");lyrGo(idx,prevC<0)}
  lyrDist(idx);
-},200);
+},80);
 spInit();
 
 /* ---------- 교과서 회화·문법·문제 ---------- */
