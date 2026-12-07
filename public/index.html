@@ -676,7 +676,7 @@ body.mood .res img,body.mood .cover{box-shadow:0 6px 24px rgba(0,0,0,.45)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2900</span></footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-2930</span></footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2161,7 +2161,10 @@ function segsOf(text){
   out.push({s,e,surf,read:rd,base:t.basic_form&&t.basic_form!=="*"?t.basic_form:surf,pos:t.pos,parts:rd?alignRuby(surf,rd):[[surf,null]]});
  });
  const nr=nmRuns(text);
- if(nr.length){out=out.filter(g=>!nr.some(r=>g.s<r.e&&g.e>r.s));nr.forEach(r=>out.push({s:r.s,e:r.e,surf:r.text,read:r.read,base:r.text,pos:"名詞",parts:[[r.text,r.read]]}));out.sort((a,b)=>a.s-b.s)}
+ if(nr.length){const keep=[];out.forEach(g=>{const ov=nr.filter(r=>g.s<r.e&&g.e>r.s);if(!ov.length){keep.push(g);return}
+   const cuts=[[g.s,Math.min(...ov.map(r=>r.s))],[Math.max(...ov.map(r=>r.e)),g.e]];
+   cuts.forEach(([a,b])=>{if(b>a){const sub=text.slice(a,b);if(KJ.test(sub))KURO.tokenize(sub).forEach(t=>{const sf=t.surface_form;if(!KJ.test(sf))return;const st=a+t.word_position-1,rd=t.reading&&t.reading!=="*"?toHira(t.reading):"";keep.push({s:st,e:st+sf.length,surf:sf,read:rd,base:t.basic_form&&t.basic_form!=="*"?t.basic_form:sf,pos:t.pos,parts:rd?alignRuby(sf,rd):[[sf,null]]})})}})});
+  out=keep;nr.forEach(r=>out.push({s:r.s,e:r.e,surf:r.text,read:r.read,base:r.text,pos:"名詞",parts:[[r.text,r.read]]}));out.sort((a,b)=>a.s-b.s)}
  return out;
 }
 function makeKw(g){
@@ -2180,7 +2183,10 @@ function furiEl(el){
  const rng=[];{let o=0;nodes.forEach(nd=>{rng.push([o,o+nd.nodeValue.length]);o+=nd.nodeValue.length})}
  const fits=g=>rng.some(r=>g.s>=r[0]&&g.e<=r[1]);
  const sg2=[];segs.forEach(g=>{if(fits(g)){sg2.push(g);return}
-  let o=g.s;g.parts.forEach(([t,r])=>{if(r){const sub={...g,s:o,e:o+t.length,parts:[[t,r]]};if(fits(sub))sg2.push(sub)}o+=t.length})});
+  let o=g.s;g.parts.forEach(([t,r])=>{if(r){const sub={...g,s:o,e:o+t.length,parts:[[t,r]]};
+    if(fits(sub))sg2.push(sub);
+    else{const ks=[...t];if(ks.length>1&&r.length>=ks.length&&ks.every(c=>KJ.test(c))){const per=Math.floor(r.length/ks.length);let ri=0;ks.forEach((c,i)=>{const rr=i===ks.length-1?r.slice(ri):r.slice(ri,ri+per);ri+=per;const one={...g,s:o+i,e:o+i+1,parts:[[c,rr]]};if(fits(one))sg2.push(one)})}}}
+   o+=t.length})});
  segs.length=0;sg2.forEach(x=>segs.push(x));
  let off=0;
  nodes.forEach(nd=>{
