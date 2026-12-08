@@ -1376,6 +1376,7 @@ button,.gh{font-weight:600}
   </div>
  </section>
 
+ <section class="card" id="homecard" hidden></section>
  <div id="songarea" class="sv-play" hidden>
   <div class="seg" id="songseg"><button data-sv="play" aria-selected="true">🎧 재생</button><button data-sv="notes" aria-selected="false">📘 노트·퀴즈</button></div>
   <div class="player">
@@ -1410,7 +1411,6 @@ button,.gh{font-weight:600}
     <div id="furistat" class="sm"></div>
     <div id="nopl" class="row" hidden><button class="gh sb" id="ytfind" hidden>🔎 YouTube에서 찾아 재생</button><button class="gh sb" id="ytmfind" hidden>🎵 YouTube Music에서 찾기</button><button class="gh sb" id="ytclip">📋 복사한 링크로 재생</button></div>
    </aside>
- <section class="card" id="homecard" hidden></section>
    <section class="stage" id="stage"><div id="lyr"></div><button id="lback" type="button">↓ 현재 가사로</button><div id="curvoc" hidden></div><div class="lsz" aria-label="가사 글자 크기"><button id="lsm" aria-label="가사 작게">−</button><button id="lsp" aria-label="가사 크게">+</button></div></section>
   </div>
   <div id="serr" class="err" hidden></div>
@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2750</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2810</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5319,10 +5319,12 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   const h=document.getElementById("homecard");if(!h)return;
   const rec=(typeof recGet==="function"?recGet():[]),al=albs();
   if(!rec.length&&!al.length){h.hidden=true;return}
-  let html='<h2 style="margin:0 0 8px">🏠 홈</h2>';
-  if(rec.length){const T=rec[0];html+=`<div class="hmrow" id="hmcont"><span class="who">${T.art?`<img src="${esc2(T.art)}" alt="">`:""}<span><span class="sm">이어서 듣기</span><br><b>${esc2(T.name)}</b><br><span class="sm">${esc2((T.artists||[]).join(", "))}</span></span></span><button class="btn">▶</button></div>`}
-  if(rec.length>1){html+='<div class="sm" style="margin:10px 2px 4px;display:flex;justify-content:space-between;align-items:center"><b>🕘 최근 공부한 곡</b><button class="gh" id="hmrclr" style="padding:2px 10px;font-size:12px">비우기</button></div><div class="hmal">'+rec.slice(1,9).map((T,i)=>`<button class="hmac hmrc" data-r="${i+1}">${T.art?`<img src="${esc2(T.art)}" alt="">`:'<span class="ph">♪</span>'}<b>${esc2(T.name)}</b><span class="sm">${esc2((T.artists||[])[0]||"")}</span></button>`).join("")+'</div>'}
-  if(al.length){html+='<div class="sm" style="margin:10px 2px 4px"><b>💿 앨범 진행도</b></div><div class="hmal">'+al.slice(0,6).map(A=>{const s=albStat(A),pct=s.n?Math.round(s.done/s.n*100):0;return `<button class="hmac" data-a="${esc2(A.id)}">${A.art?`<img src="${esc2(A.art)}" alt="">`:'<span class="ph">💿</span>'}<b>${esc2(A.name)}</b><span class="albbar"><i style="width:${pct}%"></i></span><span class="sm">${s.done}/${s.n}${s.n&&s.done===s.n?" 🏆":""}</span></button>`}).join("")+'</div>'}
+  const cv=(src,ph)=>src?`<img class="hmi" src="${esc2(src)}" alt="">`:`<span class="hmi ph">${ph}</span>`;
+  const grp=(title,rows,act)=>`<div class="hmh"><span>${title}</span>${act||""}</div><div class="hmg">${rows}</div>`;
+  let html="";
+  if(rec.length){const T=rec[0];html+=grp("이어서 듣기",`<button class="hmr" id="hmcont">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmp" aria-hidden="true">▶</span></button>`)}
+  if(rec.length>1){html+=grp("최근",rec.slice(1,5).map((T,i)=>`<button class="hmr hmrc" data-r="${i+1}">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmc" aria-hidden="true">›</span></button>`).join(""),'<button class="hmlk" id="hmrclr">비우기</button>')}
+  if(al.length){html+=grp("앨범",al.slice(0,3).map(A=>{const s=albStat(A),pct=s.n?Math.round(s.done/s.n*100):0;return `<button class="hmr hmac" data-a="${esc2(A.id)}">${cv(A.art,"💿")}<span class="hmt"><b>${esc2(A.name)}</b><span class="hmb"><i style="width:${pct}%"></i></span></span><span class="hmn">${s.done}/${s.n}${s.n&&s.done===s.n?" 🏆":""}</span></button>`}).join(""))}
   h.innerHTML=html;h.hidden=false;
   const c=h.querySelector("#hmcont");if(c)c.onclick=()=>playT(rec[0]);
   const rc=h.querySelector("#hmrclr");if(rc)rc.onclick=()=>{try{recSet([])}catch(e){}window.homeRender()};
@@ -5637,7 +5639,26 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 .rt td,.rt th{white-space:nowrap}.rt{font-size:13px}.rt th,.rt td{padding:6px 3px!important}.rt thead th{font-size:12px}
 #resume{display:none!important}
 .hmac{width:96px!important}.hmac img,.hmac .ph{width:80px!important;height:80px!important}
-@media (min-width:1000px){#scopebox #scopedet,#scopebox #progdet{flex-basis:auto!important;width:auto!important;display:inline-block!important;vertical-align:top;margin-right:8px}#scopebox{align-items:center}}
+/* 홈: 애플 설정앱 같은 묶음 리스트 — 한 줄에 하나씩 */
+#homecard{background:transparent!important;box-shadow:none!important;border:0!important;padding:0 2px!important;margin:6px 0 14px!important}
+#homecard .hmh{display:flex;justify-content:space-between;align-items:center;margin:14px 12px 6px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.01em}
+#homecard .hmh:first-child{margin-top:2px}
+#homecard .hmlk{background:none;border:0;color:var(--ac);font-size:13px;font-weight:600;padding:0;cursor:pointer}
+#homecard .hmg{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 0 0 .5px var(--line)}
+#homecard .hmr{display:flex;align-items:center;gap:12px;width:100%;padding:9px 14px 9px 12px;border:0;background:transparent;color:var(--ink);text-align:left;cursor:pointer;min-height:60px;position:relative}
+#homecard .hmr+.hmr::before{content:"";position:absolute;left:68px;right:0;top:0;border-top:.5px solid var(--line)}
+#homecard .hmr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+#homecard .hmi{width:42px;height:42px;border-radius:9px;object-fit:cover;flex:none;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#homecard .hmi.ph{display:flex;align-items:center;justify-content:center;font-size:18px}
+#homecard .hmt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#homecard .hmt b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homecard .hmt>span{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homecard .hmp{width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--acx);display:flex;align-items:center;justify-content:center;font-size:13px;padding-left:2px;flex:none}
+#homecard .hmc{color:var(--mute);font-size:22px;flex:none;line-height:1}
+#homecard .hmn{font-size:13px;color:var(--mute);flex:none}
+#homecard .hmb{display:block!important;height:4px;border-radius:4px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:4px}
+#homecard .hmb i{display:block;height:100%;background:var(--ac);border-radius:4px}
+#scopetog{display:inline-block!important;margin-left:auto}#scopebox:not(.open) #goalbar,#scopebox:not(.open) #scopedet{display:none!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
