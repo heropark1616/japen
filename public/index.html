@@ -1073,10 +1073,6 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
 #lyr .ln .ko{opacity:.7}
 #stage .lsz,#stage [id^=ls]{opacity:.55}
 
-/* ---- 노래방식 채우기 ---- */
-body.karaoke #stage.playing #lyr .ln.on .jp{background:linear-gradient(90deg,var(--ink) var(--kp,0%),color-mix(in srgb,var(--ink) 40%,transparent) var(--kp,0%));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-body.karaoke #stage.playing #lyr .ln.on .jp rt{-webkit-text-fill-color:transparent}
-body.karaoke #stage.playing #lyr .ln.on .jp mark{-webkit-text-fill-color:transparent}
 </style>
 </head>
 <body>
@@ -1175,7 +1171,7 @@ body.karaoke #stage.playing #lyr .ln.on .jp mark{-webkit-text-fill-color:transpa
      <button class="ib" id="b5p" aria-label="5초 앞으로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 0 7.1 5.1"/><path d="M12 1.5 15.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button><button class="ib plusb" id="plplus" aria-label="플레이리스트에 담기" title="플레이리스트에 담기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
     <div class="ctl">
-     <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button><button class="gh" id="furitog" aria-pressed="true">후리가나 ON</button><button class="gh" id="kjtog" aria-label="한자 표시 전환">한자 ON</button><button class="gh" id="kartog" aria-pressed="false">노래방 OFF</button>
+     <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button><button class="gh" id="furitog" aria-pressed="true">후리가나 ON</button><button class="gh" id="kjtog" aria-label="한자 표시 전환">한자 ON</button>
     </div>
     <div class="sub">
      <button class="gh sb" id="relyr">🔁 다른 가사</button>
@@ -1309,7 +1305,7 @@ body.karaoke #stage.playing #lyr .ln.on .jp mark{-webkit-text-fill-color:transpa
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1645</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4668,22 +4664,5 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 })();
 </script>
 <script>(function(){const k=document.getElementById('seek');if(!k)return;const f=()=>{k.style.setProperty('--p',(k.value/(k.max||1000)*100)+'%')};setInterval(f,200);k.addEventListener('input',f)})()</script>
-<script>(function(){
- let ON=false;try{ON=localStorage.getItem("ut_kar2")==="1"}catch(e){}
- const b=document.getElementById("kartog");
- const ap=()=>{document.body.classList.toggle("karaoke",ON);b.setAttribute("aria-pressed",ON);b.textContent="노래방 "+(ON?"ON":"OFF");try{localStorage.setItem("ut_kar2",ON?"1":"0")}catch(e){}};
- b.onclick=()=>{ON=!ON;ap();if(!ON){const e=document.querySelector("#lyr .ln.on .jp");if(e)e.style.removeProperty("--kp")}};ap();
- let last=null;
- function loop(){requestAnimationFrame(loop);if(!ON)return;
-  const el=document.querySelector("#lyr .ln.on .jp");
-  if(last&&last!==el)last.style.removeProperty("--kp");last=el;if(!el)return;
-  const ln=el.closest(".ln"),i=+ln.dataset.i,L=LINES[i];if(!L||L.t==null||!CURTRACK)return;
-  const n=LINES.slice(i+1).find(x=>x.t!=null&&String(x.text).trim()),gap=n?n.t-L.t:6,len=[...String(L.text)].length;
-  const dur=Math.max(1,Math.min(gap,Math.max(1.5,len*.32)));
-  const p=Math.max(0,Math.min(1,(pTime()-(L.t+OFF))/dur));
-  el.style.setProperty("--kp",(p*100).toFixed(1)+"%");
- }
- loop();
-})()</script>
 </body>
 </html>
