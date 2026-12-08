@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2910</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2920</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4245,6 +4245,17 @@ function vocabQ(i,kind,U){
  if(kind==="vk")return{vi:i,q:v.m,ko:"알맞은 일본어를 고르세요",choices:c,answer:c.indexOf(ans),why,u:v.u,t:"vk"};
  return{vi:i,q:"🎧 듣고 뜻을 고르세요 (🔊를 눌러요)",ko:"들은 단어의 뜻은?",choices:c,answer:c.indexOf(ans),why,say:rd,u:v.u,t:"vl"};
 }
+let EXAI=(()=>{try{return localStorage.getItem("ut_exai")!=="0"}catch(e){return true}})();
+async function aiQs(U,n){
+ const seeds=[];try{const P=(await (await fetch("patterns.json")).json()).patterns||[],D=(await (await fetch("dialogs.json")).json()).dialogs||[];
+  P.filter(p=>U.has(p.u)).forEach(p=>seeds.push({ja:p.ja,ko:p.ko}));
+  D.filter(d=>U.has(d.u)).forEach(d=>(d.lines||[]).forEach(l=>seeds.push({ja:l.ja,ko:l.ko})))}catch(e){}
+ const pick=shuf(seeds).slice(0,20);if(!pick.length)return[];
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
+ try{let h={"content-type":"application/json"};try{const c=localStorage.getItem("ut_code");if(c)h["x-access-code"]=c}catch(e){}
+  const r=await fetch("/api/genq",{method:"POST",headers:h,body:JSON.stringify({seeds:pick,n:n}),signal:ctl.signal});if(!r.ok)return[];
+  const j=await r.json();return(j.questions||[]).map(x=>({...x,why:"✨ AI 문제 · "+x.why}))}finally{clearTimeout(t)}
+}
 let QBANK=[];fetch("qbank.json").then(r=>r.json()).then(j=>{QBANK=j}).catch(()=>{});
 function bankQs(U,n){return shuf(QBANK.filter(x=>U.has(x.u))).slice(0,n).map(x=>{const a=x.c[0],c=shuf(x.c);return{q:x.q,ko:x.ko,choices:c,answer:c.indexOf(a),why:x.why}})}
 function makeMock(U,N){
@@ -4264,14 +4275,21 @@ function renderExamHome(){
  let h=`<h2>📝 모의시험</h2><p class="note" style="margin-top:0">고른 단원에서 단어·표현·문법·듣기 문제를 섞어서 내요. 시험처럼 풀고 나서 한꺼번에 채점해요. 80점 이상이면 합격!</p>`;
  h+=`<div class="sm" style="margin:8px 0 4px">시험 범위</div><div class="sc" id="exunits"></div>`;
  h+=`<div class="row" style="margin-top:10px"><label class="sm">문제 수 <select id="exn" style="width:auto">${[10,20,30].map(n=>`<option${n===EXN?" selected":""}>${n}</option>`).join("")}</select></label><label class="sm"><input type="checkbox" id="extime"${EXTIME?" checked":""}> 제한 시간 (문제당 30초)</label></div>`;
+ h+=`<div class="row" id="exaibox" hidden style="margin-top:8px"><label class="sm"><input type="checkbox" id="exai"${EXAI?" checked":""}> ✨ AI가 새 문제 만들어 섞기 <span class="sm">(Gemini)</span></label></div>`;
  h+=`<div class="row" style="margin-top:12px"><button class="btn" id="exgo">시험 시작</button><button class="gh" id="exwr"${wn?"":" disabled"}>오답 노트로 시험 (${wn})</button></div>`;
  if(hist.length)h+=`<div class="sm" style="margin:16px 0 4px">최근 성적</div>`+hist.map(r=>`<div class="exh"><span>${esc(r.date)}</span><b>${r.s}점</b><span class="sm">${r.c}/${r.n}문제 · ${esc(r.units)}과 · ${Math.floor(r.sec/60)}분 ${r.sec%60}초</span></div>`).join("");
  $("exhome").innerHTML=h;
  const U=$("exunits");
  UNITS.forEach((u,i)=>{const b=document.createElement("button");b.textContent=i+1;b.style.setProperty("--c",u.color);b.setAttribute("aria-pressed",EXU.has(i+1));
   b.onclick=()=>{if(EXU.has(i+1)){if(EXU.size>1)EXU.delete(i+1)}else EXU.add(i+1);b.setAttribute("aria-pressed",EXU.has(i+1))};U.appendChild(b)});
+ try{CFG.then(c=>{if(c&&c.hasGemini&&$("exaibox"))$("exaibox").hidden=false})}catch(e){}
+ if($("exai"))$("exai").onchange=e=>{EXAI=e.target.checked;try{localStorage.setItem("ut_exai",EXAI?"1":"0")}catch(e2){}};
  $("exn").onchange=e=>{EXN=+e.target.value};$("extime").onchange=e=>{EXTIME=e.target.checked};
- $("exgo").onclick=()=>{const qs=makeMock(EXU,EXN);if(!qs.length){alert("문제를 만들 수 없어요. 범위를 확인해 주세요.");return}examRun(qs,[...EXU].sort().join("·"))};
+ $("exgo").onclick=async()=>{const go=$("exgo");let qs=makeMock(EXU,EXN);if(!qs.length){alert("문제를 만들 수 없어요. 범위를 확인해 주세요.");return}
+  if(EXAI&&!$("exaibox").hidden){go.disabled=true;go.textContent="✨ AI가 문제 만드는 중…";
+   try{const ai=await aiQs(EXU,Math.max(3,Math.round(EXN*.3)));if(ai.length){qs=shuf(qs.slice(0,Math.max(0,EXN-ai.length)).concat(ai))}}catch(e){}
+   go.disabled=false;go.textContent="시험 시작"}
+  examRun(qs,[...EXU].sort().join("·"))};
  $("exwr").onclick=()=>{const w=loadWrong();if(!w.length)return;examRun(shuf(w).slice(0,EXN).map(q=>{const a=q.choices[q.answer],c=shuf(q.choices);return{...q,choices:c,answer:c.indexOf(a)}}),"오답")};
 }
 function examRun(qs,unitsLabel){
