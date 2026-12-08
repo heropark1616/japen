@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3140</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3150</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5339,7 +5339,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   let html="";
   if(rec.length){const T=rec[0];html+=grp("c","이어서 듣기",`<button class="hmr" id="hmcont">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmp" aria-hidden="true">▶</span></button>`)}
   if(rec.length>1){html+=grp("r","최근",rec.slice(1,5).map((T,i)=>`<button class="hmr hmrc" data-r="${i+1}">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmc" aria-hidden="true">›</span></button>`).join(""),'<button class="hmlk" id="hmrclr">비우기</button>')}
-  if(al.length){html+=grp("a","앨범",al.slice(0,3).map(A=>{const s=albStat(A),pct=s.n?Math.round(s.done/s.n*100):0;return `<button class="hmr hmra" data-a="${esc2(A.id)}">${cv(A.art,"💿")}<span class="hmt"><b>${esc2(A.name)}</b><span class="hmb"><i style="width:${pct}%"></i></span></span><span class="hmn">${s.done}/${s.n}${s.n&&s.done===s.n?" 🏆":""}</span></button>`}).join(""))}
+  if(al.length){html+=grp("a","앨범",al.slice(0,3).map(A=>`<button class="hmra hmcv" data-a="${esc2(A.id)}" aria-label="${esc2(A.name)}" title="${esc2(A.name)}">${A.art?`<img src="${esc2(A.art)}" alt="">`:`<span class="ph">💿</span>`}</button>`).join(""))}
   h.innerHTML=html;h.hidden=false;
   const c=h.querySelector("#hmcont");if(c)c.onclick=()=>playT(rec[0]);
   const rc=h.querySelector("#hmrclr");if(rc)rc.onclick=e=>{e.preventDefault();e.stopPropagation();try{recSet([])}catch(e2){}window.homeRender()};
@@ -5783,6 +5783,11 @@ h2{font-size:19px!important}
 .card:not(.card .card),#homecard{-webkit-backdrop-filter:saturate(1.5) blur(16px)!important;backdrop-filter:saturate(1.5) blur(16px)!important;background:color-mix(in srgb,var(--card) 62%,transparent)!important}
 body.mood .card:not(.card .card),body.mood #homecard{background:rgba(30,30,34,.5)!important}
 .card .card,.card #homecard{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#homecard details[data-k=a]>.hmg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:transparent!important;box-shadow:none!important;overflow:visible;padding:2px 0 4px}
+#homecard .hmcv{aspect-ratio:1;width:100%;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--glx2);cursor:pointer;box-shadow:0 6px 16px -8px rgba(0,0,0,.4);position:relative;min-height:0}
+#homecard .hmcv img{width:100%;height:100%;object-fit:cover;display:block}
+#homecard .hmcv .ph{display:flex;align-items:center;justify-content:center;height:100%;font-size:30px}
+#homecard .hmcv:active{transform:scale(.97)}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
