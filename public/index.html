@@ -1164,6 +1164,34 @@ footer{color:var(--mute)}
 #npf #lyr{height:66vh!important;min-height:340px;padding:8vh 4px 30vh!important}
 #npf .lsz{display:none}
 #npf #lback{bottom:14px}
+
+/* ===== 터치 모션 (Apple Music 느낌: 누르면 쏙, 떼면 탱) ===== */
+:root{--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.32,.72,0,1)}
+.btn,.gh,.chip,.ib,#pp,#mpp,#mini,#cover,.kcell,.res li,.uc,.seg button,.tabs2 button,.pills button,nav button,.mini>summary,#curvoc button,.ln.sync,.kw,#nppp,#npsp,#npb,#npf5,#npx{transition:transform .5s var(--spring),opacity .25s ease,background-color .3s ease,box-shadow .3s ease!important;will-change:transform}
+.btn:active,.gh:active,.chip:active,.ib:active,.kcell:active,.uc:active,.seg button:active,.tabs2 button:active,.pills button:active,#curvoc button:active,.mini>summary:active,#npx:active{transform:scale(.93);transition-duration:.12s,.12s,.3s,.3s!important}
+#pp:active,#nppp:active{transform:scale(.88);transition-duration:.12s!important}
+#mpp:active,#npsp:active,#npb:active,#npf5:active{transform:scale(.86);transition-duration:.12s!important}
+#mini:active{transform:scale(.965);transition-duration:.14s!important}
+.res li:active,.ln.sync:active{transform:scale(.975);transition-duration:.12s!important}
+#cover:active{transform:scale(.94);transition-duration:.14s!important}
+nav button:active{transform:scale(.9);transition-duration:.12s!important}
+nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
+@keyframes navpop{0%{transform:scale(.78)}100%{transform:scale(1)}}
+#pp svg,#mpp svg,#nppp svg,#npsp svg{animation:ppop .38s var(--spring)}
+@keyframes ppop{from{transform:scale(.55);opacity:.4}to{transform:none;opacity:1}}
+[role=tabpanel]:not([hidden]){animation:tabin .42s var(--ease) both}
+@keyframes tabin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#mini.show{animation:minipop .6s var(--spring)}
+@keyframes minipop{from{transform:translateY(24px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+#npf{transition:transform .62s var(--ease)!important;transform-origin:50% 100%}
+#npf.show .cv{animation:cvpop .8s var(--spring) both}
+@keyframes cvpop{from{transform:scale(.72);opacity:.2}to{transform:none;opacity:1}}
+#npf.show.paused .cv{animation:none}
+#npf .nl{transition:opacity .5s,transform .6s var(--spring),filter .5s}
+.card,.scope{transition:transform .5s var(--spring),box-shadow .3s}
+.res li,.chip{animation:rowin .45s var(--ease) both}
+@keyframes rowin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -1396,7 +1424,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1710</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1740</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
