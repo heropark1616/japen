@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   try {
     const s = await fetch("https://www.googleapis.com/youtube/v3/search?" + new URLSearchParams({
       part: "snippet", type: "video", maxResults: "12", q, key,
-      videoEmbeddable: "true", videoSyndicated: "true", regionCode: "JP", relevanceLanguage: "ja",
+      videoEmbeddable: "true", videoSyndicated: "true", videoCategoryId: "10", regionCode: "JP", relevanceLanguage: "ja",
     }));
     const sj = await s.json();
     if (!s.ok) { res.setHeader("Cache-Control", "no-store"); return res.status(s.status).json({ error: (sj.error && sj.error.message) || "yt_error" }); }
@@ -28,16 +28,22 @@ module.exports = async (req, res) => {
     let items = base.map((x) => {
       const d = det[x.id.videoId] || {};
       const title = dec(x.snippet.title), channel = dec(x.snippet.channelTitle);
-      const official = /- Topic$/.test(channel) || /official|公式|MV|Music Video|lyric/i.test(title) || /VEVO|Records|Music|公式/i.test(channel);
+      const topic = /- Topic$/.test(channel);
+      const audio = topic || /official audio|\(audio\)|\[audio\]|オーディオ|full audio/i.test(title);
+      const mv = /official (music )?video|\bMV\b|公式.*(MV|ミュージックビデオ)|music video/i.test(title);
+      const bad = /cover|カバー|歌ってみた|弾いてみた|叩いてみた|reaction|リアクション|nightcore|slowed|sped up|8d|1 ?hour|loop|instrumental|karaoke|カラオケ|ピアノ|piano ver|live|ライブ|fancam|short|ASMR|remix|MAD|AMV/i.test(title);
+      const lyricv = /lyric|歌詞|가사|kan\/rom|rom\/eng/i.test(title);
+      const official = topic || audio || mv || /VEVO|Records|Music|公式|official/i.test(channel + " " + title);
+      const kind = audio ? "audio" : mv ? "mv" : lyricv ? "lyric" : "video";
       return {
-        id: x.id.videoId, title, channel, dur: d.dur || 0, views: d.views || 0, official,
+        id: x.id.videoId, title, channel: channel.replace(/ - Topic$/, ""), dur: d.dur || 0, views: d.views || 0, official, kind, bad, topic,
         thumb: x.snippet.thumbnails && ((x.snippet.thumbnails.medium || x.snippet.thumbnails.default) || {}).url,
       };
     }).filter((x) => x.dur === 0 || (x.dur >= 60 && x.dur <= 900)); // 쇼츠·1시간짜리 모음 제외
-    const score = (x) => (want && x.dur ? -Math.min(Math.abs(x.dur - want), 60) * 3 : 0) + (x.official ? 40 : 0) + Math.log10(1 + x.views) * 6;
+    const score = (x) => (want && x.dur ? -Math.min(Math.abs(x.dur - want), 60) * 3 : 0) + (x.topic ? 120 : 0) + (x.kind === "audio" ? 70 : x.kind === "mv" ? 55 : x.kind === "lyric" ? -15 : 0) + (x.official ? 25 : 0) + (x.bad ? -120 : 0) + Math.log10(1 + x.views) * 6;
     items.sort((a, b) => score(b) - score(a));
     res.setHeader("Cache-Control", "public, s-maxage=21600, stale-while-revalidate=86400");
-    res.json({ items: items.slice(0, 8) });
+    res.json({ items: items.slice(0, 8).map(({ bad, topic, ...r }) => r) });
   } catch (e) {
     res.setHeader("Cache-Control", "no-store");
     res.status(500).json({ error: String(e.message || e) });

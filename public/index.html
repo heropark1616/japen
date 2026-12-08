@@ -1287,6 +1287,7 @@ body{font-weight:500;-webkit-font-smoothing:antialiased;text-rendering:optimizeL
 #lyr .ln .ko{font-weight:600}
 .card h2{font-weight:800}
 button,.gh{font-weight:600}
+.ytof.au{background:#2563eb}.ytof.ly{background:#8b8b94}
 </style>
 </head>
 <body>
@@ -1354,7 +1355,7 @@ button,.gh{font-weight:600}
    <details id="recent" hidden style="margin-top:10px"><summary class="note" style="cursor:pointer"><b>🕘 최근 공부한 곡</b> <span id="reccount" class="sm"></span></summary><ul class="res" id="recentlist"></ul><div class="row" style="justify-content:flex-end;margin-top:4px"><button class="gh" id="recclear">전체 삭제</button></div></details>
   </div>
   <div class="minis">
-  <details class="mini" id="ytbox"><summary>▶ YouTube로 재생</summary>
+  <details class="mini" id="ytbox" hidden><summary>▶ YouTube로 재생</summary>
    <div class="row"><input type="text" id="yturl" placeholder="곡 제목으로 검색하거나 링크 붙여넣기"><button class="gh" id="ytgo">검색·재생</button></div>
   </details>
   <details class="mini" id="pastebox"><summary>📝 가사 직접 넣기</summary>
@@ -1521,7 +1522,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2320</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2340</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2949,12 +2950,13 @@ $("qgo").onclick=doSearch;
 let SRCM="lyr";try{SRCM=localStorage.getItem("ut_srcm")==="yt"?"yt":"lyr"}catch(e){}
 function setSrcm(m){SRCM=m;try{localStorage.setItem("ut_srcm",m)}catch(e){}
  document.querySelectorAll("#srcmode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
- $("q").placeholder=m==="yt"?"YouTube에서 찾을 곡 제목, 가수 (Enter로 검색)":"곡 제목, 가수 검색 (로그인 없이 가사 찾기)";
+ $("q").placeholder=m==="yt"?"YouTube(음원)에서 찾을 곡 제목, 가수 · 링크를 붙여 넣어도 돼요":"곡 제목, 가수 검색 (로그인 없이 가사 찾기)";
  const yr=$("ytres");if(m==="yt"){$("reslist").innerHTML=""}else if(yr)yr.innerHTML=""}
 document.querySelectorAll("#srcmode button").forEach(b=>b.onclick=()=>{setSrcm(b.dataset.m);if(b.dataset.m==="yt"&&$("q").value.trim())doSearch()});
 setSrcm(SRCM);
 async function doSearch(){
  const q=$("q").value.trim();if(!q)return;
+ if(/youtu/i.test(q)&&ytId(q)){$("qerr").hidden=true;spMsg("");try{await mountYT(ytId(q))}catch(e){spMsg(e.message)}return}
  if(SRCM==="yt"){$("qerr").hidden=true;$("reslist").innerHTML="";return ytSearchRun(q,$("srcmode"))}
  if(!SPTOK)return doLyricSearch(q);
  $("qerr").hidden=true;$("reslist").innerHTML="<li class='sm'>검색 중…</li>";
@@ -3019,13 +3021,13 @@ async function ytSearchRun(q,after,dur){
  (after||$("nopl")).after(box);
  box.innerHTML="<p class='sm'>검색 중…</p>";
  try{
-  const r=await fetch("/api/ytsearch?q="+encodeURIComponent(q+" 歌詞")+(dur?"&dur="+Math.round(dur):""));
+  const r=await fetch("/api/ytsearch?q="+encodeURIComponent(q)+(dur?"&dur="+Math.round(dur):""));
   if(r.status===501){box.innerHTML="";fb();return}
   const j=await r.json();if(!r.ok||!j.items||!j.items.length){box.innerHTML="<p class='sm'>검색 결과가 없어요. 다른 검색어로 해 보세요.</p>";return}
   box.innerHTML="";
   j.items.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="ytitem";
    const meta=[x.channel,fmtDur(x.dur),fmtViews(x.views)].filter(Boolean).join(" · ");
-   b.innerHTML=`<img src="${esc(x.thumb||"")}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>${x.official?'<i class="ytof">공식</i> ':''}${esc(meta)}</small></span>`;
+   b.innerHTML=`<img src="${esc(x.thumb||"")}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>${x.kind==="audio"?'<i class="ytof au">음원</i> ':x.kind==="mv"?'<i class="ytof">MV</i> ':x.kind==="lyric"?'<i class="ytof ly">가사</i> ':''}${esc(meta)}</small></span>`;
    b.onclick=async()=>{box.innerHTML="";try{await mountYT(x.id)}catch(e){spMsg(e.message)}};box.appendChild(b)});
  }catch(e){box.innerHTML="";fb()}
 }
