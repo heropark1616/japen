@@ -19,7 +19,7 @@ async function models(key) {
 
 async function gem(prompt, schema, temperature = 0.6, only) {
   const key = process.env.GEMINI_API_KEY;
-  let err = "gemini_error";
+  let err = "gemini_error";const trail = [];
   const list = only ? [only] : await models(key);
   if (!list.length) throw new Error("no_models");
   for (const m of list.slice(0, 4)) {
@@ -33,14 +33,14 @@ async function gem(prompt, schema, temperature = 0.6, only) {
         generationConfig: Object.assign({ temperature }, schema ? { responseMimeType: "application/json", responseSchema: schema } : {}),
       }),
       signal: ctl.signal,
-    }); } catch (e) { clearTimeout(to); err = "timeout_" + m; continue; }
+    }); } catch (e) { clearTimeout(to); err = "timeout_" + m; trail.push(m + ":timeout"); continue; }
     clearTimeout(to);
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) { err = ((j.error && j.error.message) || "gemini_" + r.status).slice(0, 100); if (r.status === 429) break; continue; }
+    if (!r.ok) { err = ((j.error && j.error.message) || "gemini_" + r.status).slice(0, 100); trail.push(m + ":" + r.status); if (r.status === 429) break; continue; }
     const parts = (((j.candidates || [])[0] || {}).content || {}).parts || [];
     const t = parts.map((p) => p.text || "").join("").trim();
     if (t) return t;
   }
-  throw new Error(err);
+  throw new Error(err.slice(0, 60) + " [" + trail.join(", ") + "]");
 }
 module.exports = { gem, models };
