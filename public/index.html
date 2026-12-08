@@ -1313,7 +1313,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2140</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2157,13 +2157,18 @@ function notesPats(b,pg){
 function highlightPat(pi){setTimeout(()=>{const e=$("pat"+pi);if(e){e.scrollIntoView({block:"center",behavior:"smooth"});e.style.outline="3px solid "+UC(PATS[pi].u);setTimeout(()=>e.style.outline="",1600)}},50)}
 function scrollToLine(li){const el=$("lyr").children[li];if(!el)return;$("lyr").scrollTop=el.offsetTop-$("lyr").clientHeight/2+el.clientHeight/2;$("stage").scrollIntoView({block:"center",behavior:"smooth"})}
 function notesQuest(b,ids,pg){
- const kn=ids.filter(i=>KNOWN.has(i)).length,pct=ids.length?Math.round(kn/ids.length*100):0;
+ const mst=i=>{const k=kkey(VOCAB[i]);if(KNOWN.has(k))return 1;const e=SRS[k];return e?Math.min(.75,(e.b||0)*.25):0};
+ const kn=ids.filter(i=>KNOWN.has(kkey(VOCAB[i]))).length,lrn=ids.filter(i=>!KNOWN.has(kkey(VOCAB[i]))&&SRS[kkey(VOCAB[i])]).length,nw=ids.length-kn-lrn;
+ const pct=ids.length?Math.round(ids.reduce((a,i)=>a+mst(i),0)/ids.length*100):0;
+ const weak=ids.filter(i=>!KNOWN.has(kkey(VOCAB[i]))).sort((x,y)=>mst(x)-mst(y));
  const key="ut_sq_"+(STITLE||"x"),best=+(localStorage.getItem(key)||0);
  const lvl=pct>=80?["🏆","마스터"]:pct>=50?["🥇","고수"]:pct>=20?["🥈","중급"]:["🌱","새싹"];
- b.innerHTML=`<div class="item"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:40px">${lvl[0]}</div><div style="flex:1"><b>이 곡 이해도: ${lvl[1]}</b><div class="sm">아는 단어 ${kn} / ${ids.length} · 최고 기록 ${best?best+"점":"아직 없음"}</div><div style="height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:#34c759"></div></div></div></div></div>
+ b.innerHTML=`<div class="item"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:40px">${lvl[0]}</div><div style="flex:1"><b>이 곡 이해도: ${lvl[1]}</b><div class="sm">이해도 ${pct}% · ✔ 외움 ${kn} · 📖 학습 중 ${lrn} · 🆕 아직 ${nw}</div><div class="sm">최고 기록 ${best?best+"점":"아직 없음"}</div><div style="height:8px;border-radius:99px;background:var(--soft);margin-top:6px;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--ac)"></div></div></div></div>${weak.length?`<div class="sm" style="margin-top:10px">🎯 먼저 익힐 단어</div><div class="chips" id="weakchips"></div><button class="btn" id="weakgo" style="margin-top:8px">🎯 약한 단어 집중 학습<small>${Math.min(weak.length,10)}개 · 풀면 이해도가 올라가요</small></button>`:`<div class="sm" style="margin-top:8px">🎉 이 곡의 단어를 모두 외웠어요!</div>`}</div>
  ${(()=>{const tu=topUnits();return tu.length?`<div class="item"><b>이 곡 한눈에</b><div class="exp">교과서 표현이 가장 많은 단원은 <b>${tu[0]}과 「${esc(UNITS[tu[0]-1].t)}」</b>. 어휘 ${ids.length}개(동사 ${ids.filter(i=>VOCAB[i].g).length}개), 문형 ${pg.size}개가 들어 있어요.</div><div class="exp">💡 ${esc(UNITS[tu[0]-1].tip)}</div></div>`:""})()}
- <p class="note">가사 속 문장으로 퀘스트를 풀어요. 맞히면 점수가 쌓이고, 만점이면 🏅 배지!</p>
+ <p class="note">가사 속 문장으로 퀘스트를 풀어요. 아직 약한 단어가 먼저 나오고, 맞히면 이해도가 올라가요. 만점이면 🏅 배지!</p>
  <div class="item" id="clrcond"></div>`;
+ {const wc=$("weakchips");if(wc){weak.slice(0,8).forEach(i=>{const c=chipEl(i);c.onclick=()=>openCards(weak,weak.indexOf(i));wc.appendChild(c)});
+  $("weakgo").onclick=()=>{const ws=weak.slice(0,10).map(i=>VOCAB[i]);if(ws.length>=4)runLesson({id:"song-weak",kind:"k",title:"이 곡 약한 단어",words:ws});else openCards(weak,0)}}}
  if(window.mlCond)window.mlCond($("clrcond"));
  const btn=document.createElement("button");btn.className="btn";btn.innerHTML="🎮 퀘스트 시작<small>풀 때마다 바로 채점</small>";const btn2=document.createElement("button");btn2.className="btn";btn2.innerHTML="📝 시험 모드<small>10문제 · 마지막에 채점</small>";const box=document.createElement("div");box.className="quiz";
  const cand=[];LINES.forEach((l,li)=>l.hits.forEach(h=>{if(VOCAB[h.i]&&SEL.has(VOCAB[h.i].u))cand.push({li,h})}));
@@ -2173,7 +2178,7 @@ function notesQuest(b,ids,pg){
   const noisy=t=>t.replace(/\s/g,"").length<5||/(\S{1,4})(\s*\1){2,}/.test(t)||/[（(][ぁ-んァ-ンー・ぃぇっ\s!！]*[）)]/.test(t);
   const shuf=a=>[...a].sort(()=>Math.random()-.5);
   const goodC=cand.filter(c=>!noisy(LINES[c.li].text));
-  const pickC=(f)=>{const a=shuf(goodC).find(c=>!used.has(c.li)&&!usedW.has(VOCAB[c.h.i].r+"|"+VOCAB[c.h.i].u)&&(!f||f(c)));if(a){used.add(a.li);usedW.add(VOCAB[a.h.i].r+"|"+VOCAB[a.h.i].u)}return a};
+  const pickC=(f)=>{const a=shuf(goodC).sort((x,y)=>mst(x.h.i)-mst(y.h.i)+(Math.random()-.5)*.9).find(c=>!used.has(c.li)&&!usedW.has(VOCAB[c.h.i].r+"|"+VOCAB[c.h.i].u)&&(!f||f(c)));if(a){used.add(a.li);usedW.add(VOCAB[a.h.i].r+"|"+VOCAB[a.h.i].u)}return a};
   const okM=m=>m&&!/[~～]/.test(m)&&m.length<=18;
   const clean=f=>String(f).replace(/[①②③④⑤⑥⑦⑧⑨]/g,"").trim();
   const mkWord=()=>{const c=pickC(c=>okM(VOCAB[c.h.i].m));if(!c)return false;const v=VOCAB[c.h.i],L=LINES[c.li];
