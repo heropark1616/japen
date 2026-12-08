@@ -1047,6 +1047,24 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
 #mlclear[aria-pressed=true],#mladd[aria-pressed=true]{background:var(--ac)!important;color:#fff!important}
 #mllist{margin-top:6px}
 #mlf{width:auto}#mlf button{white-space:nowrap;padding:6px 14px}
+
+/* ---- Apple Music 스타일 마감 ---- */
+.chips .chip{border:0!important;border-left:0!important;background:var(--soft);border-radius:10px;padding:10px 12px;font-weight:600}
+#samples,.chips{gap:8px}
+.res li{border-top:.5px solid color-mix(in srgb,var(--ink) 14%,transparent)!important;padding:10px 0!important}
+.res li:first-child{border-top:0!important}
+.res li .who img,.res img{border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.18)}
+input[type=text],input:not([type]),input.field,select{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;border:0!important;border-radius:10px!important;box-shadow:none!important;font-size:16px}
+#q{border-radius:10px!important}
+.gh{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;color:#fa2d48!important;font-weight:600}
+.btn{background:#fa2d48!important;color:#fff!important;box-shadow:none!important}
+.np .gh[aria-pressed=true]{background:#fa2d48!important;color:#fff!important}
+.np .gh{color:var(--ink)!important}
+.np .gh[aria-pressed=true]{color:#fff!important}
+.np h2#stitle{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.np .cover{border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
+details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
+.np,.card,.scope{box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -1096,15 +1114,18 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
   <div id="spbox"></div>
   <div id="spsearch" hidden>
    <div class="row"><input type="text" id="q" placeholder="곡 제목, 가수 검색 (로그인 없이 가사 찾기)"><button class="btn" id="qgo">검색</button></div>
-   <p class="note" id="autohint" style="margin:6px 0 0"></p>
+   <p class="note" id="autohint" style="margin:6px 0 0" hidden></p>
    <div class="chips" id="samples" hidden></div>
    <ul class="res" id="reslist"></ul>
    <details id="mylist" style="margin-top:10px"><summary class="note" style="cursor:pointer"><b>🎼 내 플레이리스트</b> <span id="mlcount" class="sm"></span></summary>
-   <div class="note" style="margin:6px 0">재생바 옆 <b>＋</b>로 플레이리스트에 담고, Spotify에도 저장해요. <b>곡 퀘스트 만점 + 시험 모드 100점</b>이면 자동으로 ✅ 클리어돼요. 체크한 곡들로 퀴즈·카드를 만들 수 있어요.</div>
-   <div class="row" style="gap:6px;flex-wrap:wrap"><select id="mlf" aria-label="플레이리스트 선택" style="width:auto;max-width:60%"></select><button class="gh" id="plnew">＋ 새 목록</button><button class="gh" id="plsync">🎧 Spotify에 저장</button><button class="gh" id="pldel" hidden>🗑 삭제</button><button class="gh" id="mlchain" aria-pressed="false">🔁 연속 재생 OFF</button></div>
+   <div class="row" style="gap:8px;margin-top:8px"><select id="mlf" aria-label="플레이리스트 선택" style="flex:1;min-width:0"></select><button class="gh" id="plnew" aria-label="새 플레이리스트">＋</button></div>
    <ul class="res" id="mllist"></ul>
-   <div class="sm" id="mlsel" style="margin:4px 0"></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="mlplay">▶ 이어서 재생</button><button class="gh" id="mlquiz">🧠 모은 곡 퀴즈</button><button class="gh" id="mlcards">🃏 단어 카드</button></div>
-   <div id="mlimp" class="row" style="gap:6px;margin-top:8px" hidden><input id="mlurl" class="field" placeholder="Spotify 플레이리스트 링크" style="flex:1;min-width:0"><button class="gh" id="mlgo">불러오기</button></div>
+   <div class="sm" id="mlsel" hidden></div>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="mlplay">▶ 재생</button><button class="gh" id="mlquiz">🧠 퀴즈</button><button class="gh" id="mlcards">🃏 카드</button></div>
+   <details class="mini" style="margin-top:8px"><summary>⋯ 더보기</summary>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px"><button class="gh" id="plsync">🎧 Spotify에 저장</button><button class="gh" id="mlchain" aria-pressed="false">🔁 연속 재생 OFF</button><button class="gh" id="pldel" hidden>🗑 삭제</button></div>
+    <div id="mlimp" class="row" style="gap:6px;margin-top:8px" hidden><input id="mlurl" class="field" placeholder="Spotify 플레이리스트 링크" style="flex:1;min-width:0"><button class="gh" id="mlgo">불러오기</button></div>
+   </details>
    <div id="mlmsg" class="sm" style="margin-top:6px"></div><div id="mlqbox"></div>
   </details>
    <details id="recent" hidden style="margin-top:10px"><summary class="note" style="cursor:pointer"><b>🕘 최근 공부한 곡</b> <span id="reccount" class="sm"></span></summary><ul class="res" id="recentlist"></ul><div class="row" style="justify-content:flex-end;margin-top:4px"><button class="gh" id="recclear">전체 삭제</button></div></details>
@@ -1276,7 +1297,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1410</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1450</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4530,7 +4551,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   $("mlchain").setAttribute("aria-pressed",CHAIN);$("mlchain").textContent=CHAIN?"🔁 연속 재생 ON":"🔁 연속 재생 OFF"}
  function fillSel(){const s=$("mlf"),a=get(),v=FILT;s.innerHTML=`<option value="all">전체 (${a.length})</option><option value="clear">✅ 클리어한 곡 (${a.filter(x=>x.cleared).length})</option>`+PLS().map(p=>`<option value="${p.id}">🎵 ${esc(p.name)} (${p.songs.length})</option>`).join("");
   if(![...s.options].some(o=>o.value===v))FILT="all";s.value=FILT;$("pldel").hidden=FILT==="all"||FILT==="clear"}
- function selmsg(){const n=[...SELS].filter(id=>get().some(x=>x.id===id)).length;const e=$("mlsel");if(e)e.textContent=n?`선택한 ${n}곡으로 문제를 만들어요`:"곡을 체크하면 그 곡들로만 문제를 만들어요 (선택 없으면 목록 전체)"}
+ function selmsg(){const n=[...SELS].filter(id=>get().some(x=>x.id===id)).length;const e=$("mlsel");if(e)e.hidden=!n;e.textContent=n?`선택한 ${n}곡으로 문제를 만들어요`:""}
  function render(){
   const a=get(),L=listOf(a),ul=$("mllist");if(!ul)return;fillSel();
   $("mlcount").textContent=a.length?`(${a.length}곡 · 클리어 ${a.filter(x=>x.cleared).length})`:"";
