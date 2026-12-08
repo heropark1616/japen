@@ -884,7 +884,7 @@ body.navhide #mini{bottom:calc(14px + env(safe-area-inset-bottom))!important}
 @keyframes navIn{0%{transform:translateY(calc(100% + 40px)) scale(.96,1.04);opacity:0}55%{transform:translateY(-12px) scale(1.02,.97);opacity:1}78%{transform:translateY(3px) scale(.995,1.01)}100%{transform:translateY(0) scale(1,1);opacity:1}}
 @media (max-width:760px){
 body.navhide nav[role=tablist]{transform:none;opacity:0;pointer-events:none;animation:navOut .55s cubic-bezier(.4,0,.6,1) both!important}
-body.navshow:not(.navhide) nav[role=tablist]{animation:navIn .65s cubic-bezier(.3,.7,.3,1) both}
+body.navshow:not(.navhide) nav[role=tablist]{animation:navIn .4s cubic-bezier(.32,.72,0,1) both}
 #minihandle{bottom:calc(3px + env(safe-area-inset-bottom))!important;transition:opacity .3s}
 body.navhide #minihandle{opacity:.6}
 }
@@ -948,6 +948,27 @@ nav button[aria-selected=true] svg{animation:tabpop .6s var(--sp2)}
  #ulist .chip .tag:last-of-type{display:none}
  #ulist .chip .kjs{font-size:11px}
 }
+
+/* ===== motion: calm / Apple-like (overrides) ===== */
+:root{--sp2:cubic-bezier(.32,.72,0,1);--ap:cubic-bezier(.2,.8,.2,1)}
+[id^="p-"]:not([hidden]){animation:pgin3 .32s var(--ap) both!important}
+@keyframes pgin3{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.hrow,.vcard,.pn-row,.pnode{animation:rowin3 .28s var(--ap) both!important;animation-delay:0s!important}
+@keyframes rowin3{from{opacity:0}to{opacity:1}}
+#p-unit .card,#p-vocab .card,#p-verb .card,#p-path .card,#p-exam .card,#p-kana .card,#p-book .card{animation:none!important}
+@media (hover:hover){.vcard:hover,.hrow:hover,.item[role=button]:hover{transform:none;box-shadow:none}}
+button:active:not(:disabled),.btn:active,.gh:active{transform:scale(.97)}
+.hrow:active,.pnode:active,.item[role=button]:active,.vcard:active{transform:scale(.99)}
+button,.btn,.gh,.seg button,nav button,.item,.hrow,.chip{transition:transform .25s var(--ap),background-color .2s var(--ap),opacity .2s var(--ap),box-shadow .25s var(--ap)}
+#learnseg::before{transition:transform .38s var(--sp2)}
+#modal:not([hidden]){animation:mfade .25s var(--ap) both!important}
+#modal:not([hidden]) #mc{animation:msheet3 .35s var(--ap) both!important}
+@keyframes msheet3{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
+nav button[aria-selected=true] svg{animation:none!important}
+.bar i,.gbar i{transition:width .5s var(--ap)}
+@keyframes navOut{from{transform:none;opacity:1}to{transform:translateY(calc(100% + 30px));opacity:0}}
+@keyframes navIn{from{transform:translateY(calc(100% + 30px));opacity:0}to{transform:none;opacity:1}}
+body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) both!important}
 </style>
 </head>
 <body>
@@ -1168,7 +1189,7 @@ nav button[aria-selected=true] svg{animation:tabpop .6s var(--sp2)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1030</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1045</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1234,7 +1255,7 @@ let LSEG="path";try{const x=localStorage.getItem("ut_lseg");if(["path","unit","v
 function showTab(n){
  if(n==="learn")n=LSEG;
  if(n==="book")n=LSEG;
- try{const O=["song","path","unit","vocab","verb","kana","book","exam"];const cur=O.findIndex(t=>$("p-"+t)&&!$("p-"+t).hidden);const ni=O.indexOf(n);const dx=(cur<0||ni<0||cur===ni)?0:(ni>cur?26:-26);const el=$("p-"+n);if(el)el.style.setProperty("--dx",dx+"px")}catch(e){}
+ try{const O=["song","path","unit","vocab","verb","kana","book","exam"];const cur=O.findIndex(t=>$("p-"+t)&&!$("p-"+t).hidden);const ni=O.indexOf(n);const dx=(cur<0||ni<0||cur===ni)?0:0;const el=$("p-"+n);if(el)el.style.setProperty("--dx",dx+"px")}catch(e){}
  const learn=["path","unit","vocab","verb","kana","book"].includes(n);
  if(learn){LSEG=n;try{localStorage.setItem("ut_lseg",n)}catch(e){}}
  const grp=learn?"learn":n;
@@ -2696,8 +2717,8 @@ const fmt=s=>Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
 /* 애플 뮤직식 가사 이동: 위쪽 줄이 먼저, 아래 줄은 차례로 따라 올라오는 연쇄 애니메이션 */
 let LYR_USER=0,LYR_TOK=0,LYR_T=null,SNAP=false;
 const LYR_LIN=!!(window.CSS&&CSS.supports&&CSS.supports("transition-timing-function","linear(0,1)"));
-const LYR_SPRING=LYR_LIN?"linear(0,.1,.34,.62,.83,.96,1.03,1.045,1.04,1.025,1.012,1.004,1)":"cubic-bezier(.22,1.1,.36,1)";
-const LYR_SPRING2=LYR_LIN?"linear(0,.18,.5,.78,.95,1.03,1.04,1.02,1.005,1)":"cubic-bezier(.3,1.15,.4,1)";
+const LYR_SPRING=LYR_LIN?"linear(0,.14,.42,.7,.88,.97,1.006,1.01,1.004,1)":"cubic-bezier(.25,1,.35,1)";
+const LYR_SPRING2=LYR_LIN?"linear(0,.2,.55,.82,.96,1.01,1.005,1)":"cubic-bezier(.3,1,.4,1)";
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){SNAP=true;try{pollState()}catch(e){}try{ytTick()}catch(e){}}});
 const LYR_ANCH=.3;
 let LYR_AT=0;
