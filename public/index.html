@@ -1531,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3460</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3470</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4668,7 +4668,7 @@ function hubWords(){
  const wm=wmGet();let L=allWords().filter(v=>SEL.has(v.u));
  if(VHF==="new")L=L.filter(v=>!KNOWN.has(kkey(v)));
  else if(VHF==="weak")L=L.filter(v=>wm[kkey(v)]!==undefined&&wm[kkey(v)]<=2);
- else if(VHF==="ws")L=L.filter(v=>v.ws||v.wk);
+ 
  if(VHQ){const q=VHQ.trim();L=L.filter(v=>(v.w0||v.w).includes(q)||v.r.includes(q)||v.m.includes(q))}
  L=VSORT==="aiueo"?gSort(L):uSort(L);
  return L}
@@ -4679,7 +4679,7 @@ function hubRow(v,onTog){const k=kkey(v),on=KNOWN.has(k);const d=document.create
 function renderVocabHub(){
  const box=$("vhub");if(!box||!VOCAB.length)return;
  const base=allWords().filter(v=>SEL.has(v.u)),kn=base.filter(v=>KNOWN.has(kkey(v))).length,L=hubWords(),pct=base.length?Math.round(kn/base.length*100):0;
- const fl=[["all","전체"],["new","아직 안 외움"],["weak","약한 단어"],["ws","학습지"]];
+ const fl=[["all","전체"],["new","아직 안 외움"],["weak","약한 단어"]];
  box.innerHTML=`<h2>📚 단어 모아서 외우기</h2><p class="note" style="margin-top:0">단원 상관없이 선택한 범위(${[...SEL].sort().join("·")}과)의 모든 단어를 한꺼번에 외워요.</p>
  <div class="item"><b>외운 단어 ${kn} / ${base.length}</b> <span class="sm">(${pct}%)</span><div class="bar"><i style="width:${pct}%"></i></div></div>
  <div class="seg" id="vhf">${fl.map(([k,t])=>`<button data-f="${k}" aria-selected="${VHF===k}">${t}</button>`).join("")}</div>
