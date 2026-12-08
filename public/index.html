@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2420</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2520</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1951,7 +1951,7 @@ function drawCard(){
  $("mshow").hidden=CSHOW;
  $("mknow").textContent=KNOWN.has(kkey(v))?"✔ 외웠어요 (취소)":"외웠어요";
  const W=$("mwhere");W.innerHTML="";
- try{window.wsrcShow&&window.wsrcShow(W,CL[CI])}catch(e){}
+ try{window.cardExtra?window.cardExtra(W,CL[CI]):(window.wsrcShow&&window.wsrcShow(W,CL[CI]))}catch(e){}
  const oc=LINES.length?occ(CL[CI]):[];
  if(oc.length){
   const t=document.createElement("div");t.className="sm";t.textContent="이 곡에서 나오는 구간 (누르면 그 부분으로 이동)";W.appendChild(t);
@@ -5352,11 +5352,11 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
    b.onclick=()=>{if(x.lyric&&!x.uri){try{closeModal()}catch(e){}pickLyric({id:x.lyric,title:x.name,artist:(x.artists||[])[0]||""});return}playT(x,x.t!=null?Math.max(0,x.t+(typeof OFF==="number"?OFF:0)):0)};W.appendChild(b)});
  };
  /* ---- 훅 ---- */
- setInterval(()=>{try{albBtn();home()}catch(e){}},4000);
+ setInterval(()=>{try{albBtn();window.homeRender()}catch(e){}},4000);
  let lastLen=-1,lastId=null;setInterval(()=>{try{const id=window.CURT&&window.CURT.id;if(LINES.length&&(LINES.length!==lastLen||id!==lastId)){lastLen=LINES.length;lastId=id;if(id)recordWords()}}catch(e){}},1500);
- setTimeout(()=>{try{home();albBtn()}catch(e){}},1200);
+ setTimeout(()=>{try{window.homeRender();albBtn()}catch(e){}},1200);
  /* 클리어 갱신 시 홈 즉시 갱신 */
- const _mp=window.mlProgress;if(_mp)window.mlProgress=function(){const r=_mp.apply(this,arguments);try{home()}catch(e){}return r};
+ const _mp=window.mlProgress;if(_mp)window.mlProgress=function(){const r=_mp.apply(this,arguments);try{window.homeRender()}catch(e){}return r};
 })();
 </script>
 <style>
@@ -5371,6 +5371,131 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 .hmal{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.hmal::-webkit-scrollbar{display:none}
 .hmac{flex:none;width:112px;text-align:left;background:color-mix(in srgb,var(--ink) 5%,transparent);border:0;border-radius:14px;padding:8px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px}.hmac img,.hmac .ph{width:96px;height:96px;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:30px;background:color-mix(in srgb,var(--ink) 8%,transparent)}.hmac b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #albopen{margin:6px 0 0}
+</style>
+
+<script>
+/* 오늘의 단어(시험 D-day 플랜) · 교과서 예문 · 마이크 말하기 · 한자 분해 */
+(function(){
+ const jget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}};
+ const jset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const e2=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ const dkey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+ const parse=k=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(k||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+ /* ---- 교과서 예문 ---- */
+ let IDX=null,IDXN=-1;
+ function buildIdx(){
+  const L=[];
+  (PATS||[]).forEach(p=>{if(p&&p.ja)L.push({ja:p.ja,ko:p.ko||"",u:p.u,src:p.u+"과 교과서 문형"})});
+  (DLG||[]).forEach((d,di)=>{(d.lines||[]).forEach(l=>{if(l&&l.ja)L.push({ja:l.ja,ko:l.ko||"",u:d.u||di+1,src:(d.u||di+1)+"과 회화"+(l.sp?" · "+l.sp:"")})})});
+  IDX=L;IDXN=(PATS||[]).length+(DLG?DLG.length:0)+(VOCAB||[]).length;
+ }
+ const clean=w=>String(w||"").replace(/[〜~～()（）\[\]【】「」]/g,"").replace(/[\s　]/g,"");
+ function keysOf(v){const k=new Set();[v.w,v.r,v.w0].concat(Array.isArray(v.pat)?v.pat:[]).forEach(x=>{const c=clean(x);if(c&&c.length>=1)k.add(c)});return [...k]}
+ function exSent(vid){
+  const v=VOCAB[vid];if(!v)return null;
+  if(!IDX||IDXN!==(PATS||[]).length+(DLG?DLG.length:0)+(VOCAB||[]).length)buildIdx();
+  const ks=keysOf(v).filter(k=>k.length>=2||/[一-龥]/.test(k));if(!ks.length)return null;
+  let best=null,bs=1e9;
+  IDX.forEach(x=>{const t=x.ja.replace(/[\s　]/g,"");const hit=ks.find(k=>t.includes(k));if(!hit)return;
+   const sc=(x.u===v.u?0:300)+t.length+(hit===clean(v.w)||hit===clean(v.r)?0:40);if(sc<bs){bs=sc;best={ja:x.ja,ko:x.ko,src:x.src,hit}}});
+  if(best)return best;
+  try{const w=clean(v.w);if(w&&/^[ぁ-んァ-ヶ一-龥ー]+$/.test(w)){
+   if(v.g){const f=vforms(v.w,v.g).find(q=>/^ます형/.test(q[1]));if(f)return{ja:f[0]+"。",ko:"",src:"교과서 문형(～ます)으로 만든 예문",hit:clean(f[0]).slice(0,Math.max(1,clean(f[0]).length-2)),gen:true}}
+   if(v.pos==="い형"&&w.endsWith("い"))return{ja:"これは"+w+"です。",ko:"",src:"교과서 문형(これは～です)으로 만든 예문",hit:w,gen:true}}}catch(e){}
+  const m=jget("ut_wsrc",{})[vid];if(m&&m[0])return{ja:m[0].tx,ko:"",src:"노래 「"+m[0].name+"」 가사",song:true};
+  return null;
+ }
+ window.exSent=exSent;
+ function hl(ja,hit){const t=e2(ja),h=e2(hit);const i=t.replace(/[\s　]/g,"").indexOf(h);if(!hit)return t;
+  const re=new RegExp(h.split("").map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("[\\s　]*"));return t.replace(re,m=>"<b class='exh'>"+m+"</b>")}
+ /* ---- 말하기 비교 ---- */
+ const hira=s=>String(s||"").replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+ const norm=s=>hira(s).replace(/[\s　、。,.!?！？～~・()（）「」\-]/g,"").toLowerCase();
+ function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;let p=Array.from({length:n+1},(_,i)=>i);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(c[j-1]+1,p[j]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+ function judge(v,heard){
+  const h=norm(heard);if(!h)return false;
+  const ks=keysOf(v).map(norm).filter(Boolean);
+  return ks.some(k=>h.includes(k)||k.includes(h)&&h.length>=Math.max(2,k.length-1)||(k.length>=4&&lev(h,k)<=1));
+ }
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ function listen(){return new Promise((res,rej)=>{if(!SR)return rej(new Error("nosr"));const r=new SR();r.lang="ja-JP";r.interimResults=false;r.maxAlternatives=5;let done=false;
+  r.onresult=e=>{done=true;const a=[];for(const x of e.results[0])a.push(x.transcript);res(a)};
+  r.onerror=e=>{if(!done){done=true;rej(new Error(e.error||"err"))}};r.onend=()=>{if(!done){done=true;rej(new Error("nospeech"))}};
+  try{r.start()}catch(e){rej(e)}})}
+ /* ---- 카드 확장 ---- */
+ window.cardExtra=function(W,vid){
+  const v=VOCAB[vid];if(!v)return;
+  const ex=exSent(vid);
+  if(ex){const d=document.createElement("div");d.className="exbox";
+   d.innerHTML=`<div class="sm">예문 · ${e2(ex.src)}</div><div class="exja">${hl(ex.ja,ex.hit)} <button class="gh exsp" aria-label="예문 듣기">🔊</button></div>${ex.ko&&(typeof CSHOW!=="undefined"&&CSHOW||typeof REV!=="undefined"&&REV)?`<div class="sm exko">${e2(ex.ko)}</div>`:""}`;
+   d.querySelector(".exsp").onclick=()=>{try{say([ex.ja])}catch(e){}};W.appendChild(d)}
+  if(/[一-龥]/.test(v.w)){const g=typeof kanjiGloss==="function"?kanjiGloss(v.w):"";if(g){const d=document.createElement("div");d.className="sm";d.style.marginTop="6px";d.textContent="한자 · "+g;W.appendChild(d)}}
+  const mb=document.createElement("div");mb.className="micbox";
+  mb.innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center"><button class="gh micb">🎤 말해 보기</button><button class="gh keyb">⌨ 직접 입력</button></div><div class="micres sm" aria-live="polite"></div><div class="row keyrow" style="gap:6px;margin-top:6px" hidden><input class="field keyin" placeholder="읽는 법이나 단어를 입력" style="flex:1;min-width:0"><button class="btn keyok">확인</button></div>`;
+  const out=mb.querySelector(".micres"),show=(ok,h)=>{out.innerHTML=ok?`<span style="color:var(--ok);font-weight:800">✅ 좋아요! 정확해요</span>${h?` <span class="sm">(들린 말: ${e2(h)})</span>`:""}`:`<span style="color:var(--bad);font-weight:800">다시 해 볼까요?</span>${h?` <span class="sm">(들린 말: ${e2(h)})</span>`:""} <span class="sm">정답: ${e2(v.r)}${v.r!==v.w?" · "+e2(v.w):""}</span>`;if(ok){try{const mk=document.getElementById("mknow");}catch(e){}}};
+  const mic=mb.querySelector(".micb");
+  if(!SR){mic.hidden=true;mb.querySelector(".keyrow").hidden=false;mb.querySelector(".keyb").hidden=true}
+  mic.onclick=async()=>{out.textContent="듣는 중… 말해 주세요";mic.disabled=true;try{const a=await listen();show(a.some(x=>judge(v,x)),a[0])}catch(e){out.textContent=e.message==="not-allowed"||e.message==="service-not-allowed"?"마이크 권한을 허용해 주세요. 아니면 ⌨ 직접 입력을 써 보세요.":"잘 못 들었어요. 한 번 더 말해 주세요."}mic.disabled=false};
+  mb.querySelector(".keyb").onclick=()=>{mb.querySelector(".keyrow").hidden=false;mb.querySelector(".keyin").focus()};
+  const ok=()=>{const t=mb.querySelector(".keyin").value;show(judge(v,t),t)};mb.querySelector(".keyok").onclick=ok;mb.querySelector(".keyin").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)ok()});
+  W.appendChild(mb);
+  try{window.wsrcShow&&window.wsrcShow(W,vid)}catch(e){}
+ };
+ /* ---- 시험 D-day 플랜 · 오늘의 단어 ---- */
+ const EX="ut_exam",TD="ut_today";
+ const exam=()=>{const e=jget(EX,null);return e&&parse(e.date)?e:null};
+ function daysLeft(){const e=exam();if(!e)return 0;const t=parse(dkey()),x=parse(e.date);return Math.round((x-t)/864e5)}
+ function unknownIds(){const r=[];VOCAB.forEach((v,i)=>{if(SEL.has(v.u)&&!KNOWN.has(kkey(v)))r.push(i)});return r}
+ function todayList(){
+  const e=exam();if(!e||!VOCAB.length)return null;
+  let t=jget(TD,null);const k=dkey();
+  if(t&&t.d===k&&Array.isArray(t.ids)&&t.ids.length)return t;
+  const unk=unknownIds();if(!unk.length)return{d:k,ids:[],n:0};
+  const dl=Math.max(1,daysLeft()),n=Math.min(60,Math.max(3,Math.ceil(unk.length/dl)));
+  const src=jget("ut_wsrc",{}),carry=t&&Array.isArray(t.ids)?t.ids.filter(i=>unk.includes(i)):[];
+  const rest=unk.filter(i=>!carry.includes(i)).sort((a,b)=>{const sa=src[a]?0:1,sb=src[b]?0:1;if(sa!==sb)return sa-sb;const A=VOCAB[a],B=VOCAB[b];return (A.u-B.u)||((A.p||0)-(B.p||0))});
+  t={d:k,ids:carry.concat(rest).slice(0,n),n};jset(TD,t);return t;
+ }
+ function planHtml(){
+  const e=exam();
+  if(!VOCAB.length)return "";
+  if(!e)return `<div class="plan"><div class="sm"><b>📅 시험 플랜</b> · 시험일을 정하면 하루에 외울 단어를 자동으로 나눠 줘요.</div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn" id="pl7">7일 완성 플랜 시작</button><input type="date" id="pldate" class="field" style="max-width:160px"><button class="gh" id="plset">날짜로 설정</button></div></div>`;
+  const dl=daysLeft(),t=todayList()||{ids:[]},ids=t.ids||[],done=ids.filter(i=>KNOWN.has(kkey(VOCAB[i]))).length;
+  const all=VOCAB.filter(v=>SEL.has(v.u)),kn=all.filter(v=>KNOWN.has(kkey(v))).length,pct=all.length?Math.round(kn/all.length*100):0;
+  const dd=dl>0?"D-"+dl:dl===0?"D-DAY":"D+"+(-dl);
+  return `<div class="plan"><div class="row" style="justify-content:space-between;align-items:center"><b>📅 시험 ${dd}</b><button class="gh" id="plcfg" aria-label="시험일 변경">⚙</button></div>
+  <div class="sm" style="margin:6px 0 2px">전체 ${all.length}개 중 ${kn}개 외웠어요 (${pct}%)</div><div class="albbar"><i style="width:${pct}%"></i></div>
+  ${ids.length?`<div class="hmrow" id="pltoday" style="margin-top:6px"><span><span class="sm">오늘의 단어</span><br><b>${done}/${ids.length}개 외움</b> <span class="sm">· 노래에서 만난 단어 먼저</span></span><button class="btn">${done>=ids.length?"다시 보기":"▶ 시작"}</button></div>`:`<div class="sm" style="margin-top:6px">🎉 범위 안의 단어를 모두 외웠어요! 공부 범위를 넓혀 보세요.</div>`}
+  <div class="row keyrow" id="plform" style="gap:6px;margin-top:6px" hidden><input type="date" id="pldate" class="field" value="${e.date}" style="max-width:160px"><button class="gh" id="plset">저장</button><button class="gh" id="plreset">플랜 끄기</button></div></div>`;
+ }
+ function bind(h){
+  const set=d=>{if(!parse(d))return;jset(EX,{date:d,start:dkey()});try{localStorage.removeItem(TD)}catch(e){}window.homeRender()};
+  const b7=h.querySelector("#pl7");if(b7)b7.onclick=()=>{const d=new Date();d.setDate(d.getDate()+7);set(dkey(d))};
+  const bs=h.querySelector("#plset");if(bs)bs.onclick=()=>{const v=h.querySelector("#pldate").value;set(v)};
+  const bc=h.querySelector("#plcfg");if(bc)bc.onclick=()=>{const f=h.querySelector("#plform");f.hidden=!f.hidden};
+  const br=h.querySelector("#plreset");if(br)br.onclick=()=>{try{localStorage.removeItem(EX);localStorage.removeItem(TD)}catch(e){}window.homeRender()};
+  const bt=h.querySelector("#pltoday");if(bt)bt.onclick=()=>{const t=todayList();if(!t||!t.ids.length)return;const open=t.ids.filter(i=>!KNOWN.has(kkey(VOCAB[i])));const L=open.length?open:t.ids;try{REV=false;HQ=false}catch(e){}openCards(L,0)};
+ }
+ const _home=window.homeRender;
+ window.homeRender=function(){
+  try{_home&&_home()}catch(e){}
+  const h=document.getElementById("homecard");if(!h)return;
+  const ph=planHtml();if(!ph){return}
+  if(h.hidden){h.innerHTML='<h2 style="margin:0 0 8px">🏠 홈</h2>';h.hidden=false}
+  const old=h.querySelector(".plan");if(old)old.remove();
+  const w=document.createElement("div");w.innerHTML=ph;const el=w.firstElementChild;
+  const hd=h.querySelector("h2");hd?hd.after(el):h.prepend(el);bind(h);
+ };
+ setTimeout(()=>{try{window.homeRender()}catch(e){}},1600);
+ /* 외웠어요 눌렀을 때 홈 갱신 */
+ document.addEventListener("click",e=>{if(e.target&&e.target.id==="mknow")setTimeout(()=>{try{window.homeRender()}catch(x){}},200)});
+})();
+</script>
+<style>
+.exbox{margin-top:10px;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,transparent);text-align:left}
+.exja{font-size:18px;font-weight:700;line-height:1.5;margin:2px 0}.exja .exh{color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:5px;padding:0 2px}
+.exko{margin-top:2px}.micbox{margin-top:10px;text-align:center}.micres{min-height:20px;margin-top:6px}
+#homecard .plan{margin:2px 0 8px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--ac) 9%,transparent)}
 </style>
 </body>
 </html>
