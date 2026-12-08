@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3110</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2792,7 +2792,7 @@ function palVars(dark){
 }
 const LIGHT={"--bg":"#f5f5f7","--card":"#fff","--ink":"#1d1d1f","--mute":"#55555b","--line":"rgba(60,60,67,.14)","--soft":"#f2f2f7","--ac":"#0071e3","--acx":"#fff","--stage":"#fff","--tb":"#fff0b8","--g1":"#d6e9ff","--g2":"#d8f3de","--g3":"#f3dcf5","--ok":"#248a3d","--bad":"#d70015","--shd":"rgba(0,0,0,.08)"};
 function syncMood(){
- const EXPL=localStorage.getItem("ut_mood")==="1",on=MOOD&&(SONGON||EXPL),fx=on||(SONGON&&!!TH);
+ const EXPL=window.__moodOn===true,on=MOOD&&(SONGON||EXPL),fx=on||(SONGON&&!!TH);
  document.body.classList.toggle("mood",on);document.body.classList.toggle("fx",fx);
  const r=document.documentElement.style;
  // 가장 선명한 색을 강조색으로
@@ -3053,7 +3053,7 @@ function pickCollapse(on){
  if(on){$("reslist").innerHTML=""}
 }
 $("pickbtn").onclick=()=>pickCollapse(!$("pickbody").hidden);
-$("moodtop").onclick=()=>{MOOD=!document.body.classList.contains("mood");try{localStorage.setItem("ut_mood",MOOD?"1":"0")}catch(e){}syncMood()};
+$("moodtop").onclick=()=>{MOOD=!document.body.classList.contains("mood");window.__moodOn=MOOD;try{localStorage.setItem("ut_mood",MOOD?"":"0")}catch(e){}syncMood()};
 
 function recGet(){try{const v=JSON.parse(localStorage.getItem("ut_recent")||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
 function recAdd(T){
@@ -5739,10 +5739,9 @@ button.pn.pr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)!impo
 #homecard details[open]>summary .hmx i{transform:rotate(90deg)}
 #homecard details:not([open])>summary.hmh{margin-bottom:0}
 /* 통일된 글라스(애플 뮤직 스타일): 카드·홈·학습 묶음이 모두 같은 유리 재질 */
-:root{--glx:rgba(255,255,255,.66);--glx2:rgba(255,255,255,.55);--glxl:rgba(255,255,255,.7)}
-@media (prefers-color-scheme:dark){:root{--glx:rgba(44,44,48,.6);--glx2:rgba(255,255,255,.09);--glxl:rgba(255,255,255,.16)}}
-body.mood{--glx:rgba(30,30,34,.58);--glx2:rgba(255,255,255,.09);--glxl:rgba(255,255,255,.16)}
-.card,body:not(.fx) .card,body.mood .card,body.mood .scope,#homecard{background:var(--glx)!important;-webkit-backdrop-filter:saturate(1.8) blur(30px)!important;backdrop-filter:saturate(1.8) blur(30px)!important;border:.5px solid var(--glxl)!important;box-shadow:0 10px 34px -14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35)!important}
+:root{--glx:color-mix(in srgb,var(--card) 80%,transparent);--glx2:color-mix(in srgb,var(--ink) 6%,transparent);--glxl:color-mix(in srgb,var(--ink) 10%,transparent)}
+body.mood{--glx:rgba(30,30,34,.62);--glx2:rgba(255,255,255,.09);--glxl:rgba(255,255,255,.16)}
+.card,body:not(.fx) .card,body.mood .card,body.mood .scope,#homecard{background:var(--glx)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:.5px solid var(--glxl)!important;box-shadow:0 8px 24px -14px rgba(0,0,0,.25)!important}
 #homecard{border-radius:22px!important;padding:6px 10px 10px!important;margin:0 0 12px!important}
 #homecard .hmg,.pgrp{background:var(--glx2)!important;box-shadow:none!important}
 #homecard .hmh,.psec>summary{color:var(--mute)}
