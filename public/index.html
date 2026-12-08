@@ -1531,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3310</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3320</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1953,9 +1953,18 @@ function drawCard(){
  $("mknow").textContent=KNOWN.has(kkey(v))?"✔ 외웠어요 (취소)":"외웠어요";
  const W=$("mwhere");W.innerHTML="";
  try{window.cardExtra&&window.cardExtra(W,CL[CI])}catch(e){}
+ const oc=LINES.length?occ(CL[CI]):[];
+ if(oc.length){
+  const t=document.createElement("div");t.className="sm";t.textContent="이 곡에서 나오는 구간 (누르면 그 부분으로 이동)";W.appendChild(t);
+  oc.slice(0,6).forEach(li=>{const a=document.createElement("button");a.className="gh";a.style.margin="3px 3px 0 0";
+   const L=LINES[li];a.textContent=(L.t!=null?"▶ "+fmt(Math.max(0,L.t+OFF))+" ":"")+"「"+L.text.slice(0,16)+"」";
+   a.onclick=()=>{closeModal();jumpLine(li)};W.appendChild(a)});
+ }
 }
 function occ(i){const r=[];LINES.forEach((l,li)=>{if(l.hits.some(h=>h.i===i))r.push(li)});return r}
 function jumpLine(li){
+ try{const b=document.querySelector('#songseg [data-sv=play]');if(b&&b.getAttribute("aria-selected")!=="true")b.click()}catch(e){}
+ try{if(typeof showTab==="function"&&$("p-song").hidden)showTab("song")}catch(e){}
  scrollToLine(li);const L=LINES[li];
  if(CURTRACK&&L&&L.t!=null){pSeek(Math.max(0,L.t+OFF));pPlay()}
 }
