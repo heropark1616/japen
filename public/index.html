@@ -1391,9 +1391,9 @@ button,.gh{font-weight:600}
      <span class="sm" id="tm1">0:00</span>
     </div>
     <div class="tport">
-     <button class="ib" id="b5m" aria-label="5초 뒤로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 1-7.1 5.1"/><path d="M12 1.5 8.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button>
+     <button class="ib" id="b5m" aria-label="5초 뒤로"><svg viewBox="0 0 28 20" width="34" height="24" fill="currentColor" aria-hidden="true"><g transform="translate(28 0) scale(-1 1)"><path d="M1 3.1C1 1.8 2.4 1 3.5 1.7l9.2 5.9c.9.6.9 1.9 0 2.5l-9.2 5.9C2.4 16.7 1 15.9 1 14.6z" transform="translate(0 1.2)"/><path d="M14 3.1c0-1.3 1.4-2.1 2.5-1.4l9.2 5.9c.9.6.9 1.9 0 2.5l-9.2 5.9c-1.1.7-2.5-.1-2.5-1.4z" transform="translate(0 1.2)"/></g></svg></button>
      <button class="pp" id="pp" aria-label="재생/일시정지" disabled></button>
-     <button class="ib" id="b5p" aria-label="5초 앞으로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 0 7.1 5.1"/><path d="M12 1.5 15.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button><button class="ib plusb" id="plplus" aria-label="플레이리스트에 담기" title="플레이리스트에 담기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+     <button class="ib" id="b5p" aria-label="5초 앞으로"><svg viewBox="0 0 28 20" width="34" height="24" fill="currentColor" aria-hidden="true"><path d="M1 3.1C1 1.8 2.4 1 3.5 1.7l9.2 5.9c.9.6.9 1.9 0 2.5l-9.2 5.9C2.4 16.7 1 15.9 1 14.6z" transform="translate(0 1.2)"/><path d="M14 3.1c0-1.3 1.4-2.1 2.5-1.4l9.2 5.9c.9.6.9 1.9 0 2.5l-9.2 5.9c-1.1.7-2.5-.1-2.5-1.4z" transform="translate(0 1.2)"/></svg></button><button class="ib plusb" id="plplus" aria-label="플레이리스트에 담기" title="플레이리스트에 담기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
     <div class="ctl">
      <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button><button class="gh" id="furitog" aria-pressed="true">후리가나 ON</button><button class="gh" id="kjtog" aria-label="한자 표시 전환">한자 ON</button>
@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3750</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3760</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2874,7 +2874,7 @@ const REDIR=location.origin+"/";
 const SCOPES="streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-modify-private playlist-modify-public ugc-image-upload";
 let SPCID=localStorage.getItem(SPK.cid)||"",SPENV=false,SPTOK=null,SPME=null;
 try{SPTOK=JSON.parse(localStorage.getItem(SPK.tok)||"null")}catch(e){}
-const PP_PLAY='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M7 4.9c0-1.2 1.3-1.9 2.3-1.3l11 6.6c1 .6 1 2.1 0 2.7l-11 6.6c-1 .6-2.3-.1-2.3-1.3z" transform="translate(-.8 0)"/></svg>',PP_PAUSE='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><rect x="5" y="3.6" width="5.2" height="16.8" rx="1.9"/><rect x="13.8" y="3.6" width="5.2" height="16.8" rx="1.9"/></svg>';
+const PP_PLAY='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M7 4.9c0-1.2 1.3-1.9 2.3-1.3l11 6.6c1 .6 1 2.1 0 2.7l-11 6.6c-1 .6-2.3-.1-2.3-1.3z" transform="translate(-.8 0)"/></svg>',PP_PAUSE='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><rect x="4.4" y="3.2" width="6.2" height="17.6" rx="2.1"/><rect x="13.4" y="3.2" width="6.2" height="17.6" rx="2.1"/></svg>';
 function ppIcon(el,paused){if(!el)return;const k=paused?"p":"s";if(el.dataset.ic===k)return;el.dataset.ic=k;el.innerHTML=paused?PP_PLAY:PP_PAUSE}
 ppIcon(document.getElementById("pp"),true);
 let SPP=null,DEVID=null,ACTSDK=false,CURTRACK=null,SEEKING=false,LTOKEN=0,POLL=null,SDKTRY=false;
@@ -5923,6 +5923,7 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
 #pp svg{width:46px;height:46px}
 #npf .cs #nppp{width:84px;height:84px}
 #npf .cs #nppp svg{width:58px;height:58px}
+#npf .cs #npb svg,#npf .cs #npf5 svg{width:40px;height:28px}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
