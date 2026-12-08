@@ -1433,7 +1433,7 @@ nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1820</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1840</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2973,7 +2973,10 @@ async function pickTrack(t){
 function playErr(e){
  if(e.status===404)return "켜져 있는 Spotify 기기를 못 찾았어요. 폰에서 Spotify 앱을 열어 아무 곡이나 1초만 재생한 뒤, 이 화면으로 돌아와 다시 눌러 주세요.";
  if(e.status===403)return "이 계정으로는 재생을 시작할 수 없어요(Premium이 필요해요). Spotify 앱에서 직접 재생하면 가사는 따라와요.";
- return e.message;
+ if(e.status===429)return "Spotify가 요청이 많다며 잠시 쉬라고 해요(429). 1~2분 뒤 다시 눌러 주세요.";
+ if(e.status===401)return "Spotify 로그인이 풀렸어요(401). 로그아웃 후 다시 로그인해 주세요.";
+ if(e.status===502||e.status===503)return "Spotify 서버가 잠시 불안정해요("+e.status+"). 잠시 뒤 다시 눌러 주세요.";
+ return (e.message||"재생 오류")+(e.status?" (코드 "+e.status+")":"");
 }
 let PLAYSEQ=0;
 async function playUri(uri){
