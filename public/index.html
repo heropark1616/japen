@@ -1079,10 +1079,10 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
    <div class="chips" id="samples" hidden></div>
    <ul class="res" id="reslist"></ul>
    <details id="mylist" style="margin-top:10px"><summary class="note" style="cursor:pointer"><b>🎼 내 플레이리스트</b> <span id="mlcount" class="sm"></span></summary>
-   <div class="note" style="margin:6px 0">곡 화면의 <b>➕ 내 목록</b>으로 담아요. <b>곡 퀘스트 만점 + 시험 모드 80점 이상</b>이면 자동으로 ✅ 클리어돼요.</div>
+   <div class="note" style="margin:6px 0">곡 화면의 <b>➕ 내 목록</b>으로 담아요. <b>곡 퀘스트 만점 + 시험 모드 100점</b>이면 자동으로 ✅ 클리어돼요. 체크한 곡들로 퀴즈·카드를 만들 수 있어요.</div>
    <div class="row" style="gap:6px;flex-wrap:wrap"><div class="seg" id="mlf"><button data-f="all" aria-selected="true">전체</button><button data-f="clear" aria-selected="false">클리어</button></div><button class="gh" id="mlchain" aria-pressed="false">🔁 연속 재생 OFF</button></div>
    <ul class="res" id="mllist"></ul>
-   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="mlplay">▶ 이어서 재생</button><button class="gh" id="mlquiz">🧠 모은 곡 퀴즈</button><button class="gh" id="mlcards">🃏 단어 카드</button></div>
+   <div class="sm" id="mlsel" style="margin:4px 0"></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="mlplay">▶ 이어서 재생</button><button class="gh" id="mlquiz">🧠 모은 곡 퀴즈</button><button class="gh" id="mlcards">🃏 단어 카드</button></div>
    <div id="mlimp" class="row" style="gap:6px;margin-top:8px" hidden><input id="mlurl" class="field" placeholder="Spotify 플레이리스트 링크" style="flex:1;min-width:0"><button class="gh" id="mlgo">불러오기</button></div>
    <div id="mlmsg" class="sm" style="margin-top:6px"></div><div id="mlqbox"></div>
   </details>
@@ -1255,7 +1255,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1250</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1310</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2139,8 +2139,8 @@ function notesQuest(b,ids,pg){
   if(!qs.length){box.innerHTML="<p class='note'>퀘스트를 만들 재료가 부족해요. 공부 범위를 넓혀 보세요.</p>";return}
   let sc=0,dn=0;const t=qs.length;
   const fin=()=>{const pts=Math.round(sc/t*100),nb=pts>(+(localStorage.getItem(key)||0));if(nb)try{localStorage.setItem(key,pts)}catch(e){}
-    const pass=exam?pts>=80:pts===100,cs=window.mlProgress?window.mlProgress(exam?"exam":"quest",pass,pts):null;
-    const extra=cs&&cs.cleared?(cs.now?"🎉 곡 클리어! 내 플레이리스트에 담겼어요":"✅ 이미 클리어한 곡이에요"):cs&&pass?(exam?"👍 시험 통과! 이제 퀘스트 만점에 도전해요":"👍 퀘스트 만점! 이제 시험 모드 80점 이상에 도전해요"):(cs?(exam?"시험 통과는 80점 이상이에요":"퀘스트는 만점이어야 해요"):"");
+    const pass=pts===100,cs=window.mlProgress?window.mlProgress(exam?"exam":"quest",pass,pts):null;
+    const extra=cs&&cs.cleared?(cs.now?"🎉 곡 클리어! 내 플레이리스트에 담겼어요":"✅ 이미 클리어한 곡이에요"):cs&&pass?(exam?"👍 시험 100점! 이제 퀘스트 만점에 도전해요":"👍 퀘스트 만점! 이제 시험 모드 100점에 도전해요"):(cs?(exam?"시험은 100점이어야 클리어돼요":"퀘스트는 만점이어야 해요"):"");
     const m=document.createElement("div");m.className="item";m.innerHTML=`<div style="text-align:center;font-size:20px;padding:6px">${pts===100?"🏅 완벽해요! 배지 획득":pts>=60?"👏 잘했어요":"💪 한 번 더 도전!"}<div class="sm">${sc} / ${t}문제 · ${pts}점${nb?" · 새 최고 기록!":""}</div>${extra?`<div style="margin-top:6px;font-size:15px;font-weight:700">${extra}</div>`:""}</div>`;return m};
   qs.sort(()=>Math.random()-.5);
   if(exam)renderExam(box,qs,(oks)=>{oks.forEach(o=>{if(o)sc++;dailyAdd(!!o)});return fin()});
@@ -4504,6 +4504,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   d.setAttribute("aria-pressed",!!it);d.textContent=it?"✔ 목록에 있음":"➕ 내 목록";
   c.disabled=d.disabled=!T;$("mlnext").hidden=!QUEUE;
   $("mlchain").setAttribute("aria-pressed",CHAIN);$("mlchain").textContent=CHAIN?"🔁 연속 재생 ON":"🔁 연속 재생 OFF"}
+ function selmsg(){const n=[...SELS].filter(id=>get().some(x=>x.id===id)).length;const e=$("mlsel");if(e)e.textContent=n?`선택한 ${n}곡으로 문제를 만들어요`:"곡을 체크하면 그 곡들로만 문제를 만들어요 (선택 없으면 목록 전체)"}
  function render(){
   const a=get(),L=FILT==="clear"?a.filter(x=>x.cleared):a,ul=$("mllist");if(!ul)return;
   $("mlcount").textContent=a.length?`(${a.length}곡 · 클리어 ${a.filter(x=>x.cleared).length})`:"";
@@ -4511,10 +4512,11 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   ul.innerHTML="";
   if(!L.length){const li=document.createElement("li");li.className="sm";li.style.padding="10px";li.textContent=FILT==="clear"?"아직 클리어한 곡이 없어요.":"담은 곡이 없어요.";ul.appendChild(li)}
   L.forEach(it=>{const li=document.createElement("li");li.style.cursor="pointer";
-   li.innerHTML=`<span class="who">${it.art?`<img src="${esc(it.art)}" alt="">`:""}<span><b>${it.cleared?"✅ ":""}${esc(it.name)}</b><br><span class="sm">${esc((it.artists||[]).join(", "))}</span></span></span><span class="row" style="gap:6px;flex:none"><button class="btn" aria-label="재생">▶</button><button class="gh" aria-label="삭제">✕</button></span>`;
+   li.innerHTML=`<input type="checkbox" class="mlck" aria-label="문제에 쓸 곡 선택" ${SELS.has(it.id)?"checked":""} style="flex:none;width:20px;height:20px;margin-right:8px"><span class="who">${it.art?`<img src="${esc(it.art)}" alt="">`:""}<span><b>${it.cleared?"✅ ":""}${esc(it.name)}</b><br><span class="sm">${esc((it.artists||[]).join(", "))}</span></span></span><span class="row" style="gap:6px;flex:none"><button class="btn" aria-label="재생">▶</button><button class="gh" aria-label="삭제">✕</button></span>`;
    li.querySelector(".gh").onclick=e=>{e.stopPropagation();save(get().filter(x=>x.id!==it.id))};
+   const ck=li.querySelector(".mlck");ck.onclick=e=>{e.stopPropagation();ck.checked?SELS.add(it.id):SELS.delete(it.id);selmsg()};
    li.onclick=()=>playFrom(it,L);ul.appendChild(li)});
-  upd()}
+  selmsg();upd()}
  async function playItem(it){
   try{
    if(it.yt){showTab("song");pickCollapse(true);spMsg("");await mountYT(it.yt);return}
@@ -4537,7 +4539,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   else{if(!SPS.paused){lastT=pTime();lastId=id}else if(lastId===id&&lastT>=dur-2.5)ended=true;if(!SPS.paused&&pTime()>=dur-0.6)ended=true}
   if(ended&&fired!==id){fired=id;lastT=0;next()}
   if(!ended&&fired===id&&pTime()<dur-6)fired=null},400);
- const prog=id=>{try{return JSON.parse(localStorage.getItem("ut_cq_"+id)||"{}")||{}}catch(e){return{}}};
+ let SELS=new Set();const prog=id=>{try{return JSON.parse(localStorage.getItem("ut_cq_"+id)||"{}")||{}}catch(e){return{}}};
  window.mlProgress=(kind,pass,pts)=>{const T=cur();if(!T||!T.id)return null;const pr=prog(T.id);
   if(pass)pr[kind]=true;pr[kind+"Best"]=Math.max(pr[kind+"Best"]||0,pts||0);try{localStorage.setItem("ut_cq_"+T.id,JSON.stringify(pr))}catch(e){}
   let now=false,a=get(),it=a.find(x=>x.id===T.id);
@@ -4545,14 +4547,14 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   upd();return{cleared:!!(pr.quest&&pr.exam),now}};
  window.mlCond=box=>{const T=cur();if(!T){box.innerHTML="<div class='sm'>곡을 재생하면 클리어 기록이 쌓여요.</div>";return}
   const pr=prog(T.id),it=get().find(x=>x.id===T.id),done=it&&it.cleared;
-  box.innerHTML=`<b>🎯 이 곡 클리어 조건</b><div class="exp">${pr.quest?"✅":"⬜"} 곡 퀘스트 <b>만점</b>${pr.questBest?` <span class="sm">(최고 ${pr.questBest}점)</span>`:""}</div><div class="exp">${pr.exam?"✅":"⬜"} 시험 모드 <b>80점 이상</b>${pr.examBest?` <span class="sm">(최고 ${pr.examBest}점)</span>`:""}</div><div class="sm">${done?"🎉 클리어한 곡이에요!":"두 가지를 모두 채우면 자동으로 클리어돼요."}</div>`};
+  box.innerHTML=`<b>🎯 이 곡 클리어 조건</b><div class="exp">${pr.quest?"✅":"⬜"} 곡 퀘스트 <b>만점</b>${pr.questBest?` <span class="sm">(최고 ${pr.questBest}점)</span>`:""}</div><div class="exp">${pr.exam?"✅":"⬜"} 시험 모드 <b>100점</b>${pr.examBest?` <span class="sm">(최고 ${pr.examBest}점)</span>`:""}</div><div class="sm">${done?"🎉 클리어한 곡이에요!":"두 가지를 모두 채우면 자동으로 클리어돼요."}</div>`};
  $("mlclear").onclick=()=>{const q=document.querySelector('#ntabs [data-n=quest]');if(q)q.click();const n=$("notescard");if(n)n.scrollIntoView({behavior:"smooth",block:"start"})};
  $("mladd").onclick=()=>{const T=cur();if(!T)return;let a=get();if(a.some(x=>x.id===T.id))a=a.filter(x=>x.id!==T.id);else a.unshift(itemOf(T));save(a)};
  $("mlnext").onclick=next;
  $("mlchain").onclick=()=>{CHAIN=!CHAIN;try{localStorage.setItem("ut_chain",CHAIN?"1":"0")}catch(e){}upd()};
  document.querySelectorAll("#mlf button").forEach(b=>b.onclick=()=>{FILT=b.dataset.f;document.querySelectorAll("#mlf button").forEach(x=>x.setAttribute("aria-selected",x===b));render()});
  $("mlplay").onclick=()=>{const a=get(),L=FILT==="clear"?a.filter(x=>x.cleared):a,f=L.find(playable);if(!f){msg("재생할 곡이 없어요.");return}CHAIN=true;try{localStorage.setItem("ut_chain","1")}catch(e){}playFrom(f,L)};
- function poolOf(){const a=get(),L=FILT==="clear"?a.filter(x=>x.cleared):a;const keep=[...SEL];for(let u=1;u<=8;u++)SEL.add(u);const S=new Set();let have=0;
+ function poolOf(){const a=get();let L=FILT==="clear"?a.filter(x=>x.cleared):a;const ch=a.filter(x=>SELS.has(x.id));if(ch.length)L=ch;const keep=[...SEL];for(let u=1;u<=8;u++)SEL.add(u);const S=new Set();let have=0;
   try{L.forEach(it=>{let sv=null;try{sv=JSON.parse(localStorage.getItem("ut_pl_"+it.id)||"null")}catch(e){}if(!sv||!sv.lines)return;have++;
    findVocab(sv.lines.map(l=>l.text).join("\n")).forEach(h=>{if(VOCAB[h.i]&&VOCAB[h.i].m.length<22)S.add(h.i)})})}finally{SEL.clear();keep.forEach(u=>SEL.add(u))}
   return{pool:[...S],have,total:L.length}}
