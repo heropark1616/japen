@@ -1158,6 +1158,12 @@ footer{color:var(--mute)}
  body.mood .card::before,body.mood #stage::before{opacity:.18}
  body.mood #tcard,body.mood #npf{--x:0}
 }
+
+#npf #stage{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}
+#npf #stage::before{display:none}
+#npf #lyr{height:66vh!important;min-height:340px;padding:8vh 4px 30vh!important}
+#npf .lsz{display:none}
+#npf #lback{bottom:14px}
 </style>
 </head>
 <body>
@@ -1390,7 +1396,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1650</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1710</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4908,7 +4914,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  <div class="meta"><div class="mc" id="npmc"></div><div class="tt"><b id="npt"></b><span id="npa"></span></div><button class="xb" id="npx" aria-label="닫기">⌄</button></div>
  <div class="sk"><input type="range" id="nps" min="0" max="1000" value="0" aria-label="재생 위치"><div class="t"><span id="npt0">0:00</span><span id="npt1">0:00</span></div></div>
  <div class="cs"><button id="npb" aria-label="5초 뒤로"></button><button id="nppp" aria-label="재생/일시정지"></button><button id="npf5" aria-label="5초 앞으로"></button></div>
- <div class="lw"><div id="npl"></div></div>
+ <div class="lw" id="nplw"></div>
 </div></div>
 <script>
 (function(){
@@ -4917,7 +4923,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  let open=false,built="",TM=0,userScroll=0,lastOn=-2;
  const cp=(a,b)=>{const x=$(a),y=$(b);if(x&&y)x.innerHTML=y.innerHTML};
  cp("npb","b5m");cp("npf5","b5p");
- const build=()=>{const key=(typeof STITLE!=="undefined"?STITLE:"")+"|"+LINES.length;if(key===built)return;built=key;lastOn=-2;
+ const build=()=>{return;const key=(typeof STITLE!=="undefined"?STITLE:"")+"|"+LINES.length;if(key===built)return;built=key;lastOn=-2;
   const box=$("npl");box.innerHTML="";
   if(!LINES.length){box.innerHTML='<div class="empty">가사를 불러오면 여기에 나와요.</div>';return}
   LINES.forEach((l,i)=>{if(!String(l.text).trim())return;const d=document.createElement("div");d.className="nl";d.dataset.i=i;
@@ -4930,10 +4936,10 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   F.classList.toggle("paused",!!SPS.paused);ppIcon($("nppp"),SPS.paused);ppIcon($("npsp"),SPS.paused);$("npst").textContent=$("npt").textContent;$("npsa").textContent=$("npa").textContent;
   const d=pDur(),t=pTime();const sk=$("nps");if(document.activeElement!==sk&&d>0)sk.value=Math.round(t/d*1000);
   $("npt0").textContent=fmt(t);$("npt1").textContent="-"+fmt(Math.max(0,d-t));
-  if(CUR!==lastOn){lastOn=CUR;const box=$("npl");[...box.children].forEach(c=>{const i=+c.dataset.i;c.classList.toggle("on",i===CUR);c.classList.toggle("past",i<CUR)});
-   const sc=$("npin"),el=CUR>=0&&box.querySelector('.nl[data-i="'+CUR+'"]');if(el&&Date.now()>userScroll&&sc.scrollTop>40){const top=sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-sc.clientHeight*.3;sc.scrollTo({top,behavior:"smooth"})}}};
- const show=()=>{if(!CURTRACK&&!LINES.length)return;open=true;built="";F.setAttribute("aria-hidden","false");F.style.display="block";void F.offsetWidth;F.classList.add("show");upd();clearInterval(TM);TM=setInterval(upd,250)};
- const hide=()=>{open=false;F.classList.remove("show");F.setAttribute("aria-hidden","true");clearInterval(TM);setTimeout(()=>{if(!open){F.style.display="none";$("npin").scrollTop=0;F.classList.remove("scrolled")}},600)};
+};
+ let home=null,homeNext=null;
+ const show=()=>{if(!CURTRACK&&!LINES.length)return;open=true;{const st=$("stage");if(st&&st.parentNode!==$("nplw")){home=st.parentNode;homeNext=st.nextSibling;$("nplw").appendChild(st);st.classList.add("innp");setTimeout(()=>{try{lyrFix()}catch(e){}},120)}}built="";F.setAttribute("aria-hidden","false");F.style.display="block";void F.offsetWidth;F.classList.add("show");upd();clearInterval(TM);TM=setInterval(upd,250)};
+ const hide=()=>{open=false;F.classList.remove("show");F.setAttribute("aria-hidden","true");clearInterval(TM);setTimeout(()=>{if(!open){{const st=$("stage");if(st&&home&&st.parentNode===$("nplw")){home.insertBefore(st,homeNext&&homeNext.parentNode===home?homeNext:null);st.classList.remove("innp");setTimeout(()=>{try{lyrFix()}catch(e){}},120)}}F.style.display="none";$("npin").scrollTop=0;F.classList.remove("scrolled")}},600)};
  F.style.display="none";
  window.openNowPlaying=show;
  $("npx").onclick=hide;
