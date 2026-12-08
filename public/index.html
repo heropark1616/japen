@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2990</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5736,11 +5736,16 @@ button.pn.pr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)!impo
 #homecard .hmx i{font-style:normal;font-size:18px;transition:transform .2s}
 #homecard details[open]>summary .hmx i{transform:rotate(90deg)}
 #homecard details:not([open])>summary.hmh{margin-bottom:0}
-/* 노래 배경(무드)에서도 카드가 흐려 보이지 않게 거의 불투명하게 */
-.card,body.mood .card,body.mood .scope,body:not(.fx) .card{background:color-mix(in srgb,var(--card) 96%,transparent)!important}
-#homecard{background:color-mix(in srgb,var(--card) 96%,transparent)!important;border-radius:20px!important;padding:6px 10px 10px!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.18)!important;margin:0 0 12px!important}
-#homecard .hmg{background:var(--soft)!important;box-shadow:none!important}
-#homecard .hmh{color:var(--mute)}
+/* 통일된 글라스(애플 뮤직 스타일): 카드·홈·학습 묶음이 모두 같은 유리 재질 */
+:root{--glx:rgba(255,255,255,.66);--glx2:rgba(255,255,255,.55);--glxl:rgba(255,255,255,.7)}
+@media (prefers-color-scheme:dark){:root{--glx:rgba(44,44,48,.6);--glx2:rgba(255,255,255,.09);--glxl:rgba(255,255,255,.16)}}
+body.mood{--glx:rgba(30,30,34,.58);--glx2:rgba(255,255,255,.09);--glxl:rgba(255,255,255,.16)}
+.card,body:not(.fx) .card,body.mood .card,body.mood .scope,#homecard{background:var(--glx)!important;-webkit-backdrop-filter:saturate(1.8) blur(30px)!important;backdrop-filter:saturate(1.8) blur(30px)!important;border:.5px solid var(--glxl)!important;box-shadow:0 10px 34px -14px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.35)!important}
+#homecard{border-radius:22px!important;padding:6px 10px 10px!important;margin:0 0 12px!important}
+#homecard .hmg,.pgrp{background:var(--glx2)!important;box-shadow:none!important}
+#homecard .hmh,.psec>summary{color:var(--mute)}
+body.mood .card,body.mood #homecard{color:#f5f5f7}
+body.mood .card .sm,body.mood #homecard .hmt>span{color:rgba(245,245,247,.72)}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
