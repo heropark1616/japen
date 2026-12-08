@@ -1019,6 +1019,9 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
 #onb .ondots i{width:7px;height:7px;border-radius:99px;background:rgba(120,120,128,.3);transition:width .3s var(--ap,ease),background-color .3s}
 #onb .ondots i.on{width:20px;background:var(--ac)}
 #onb .onnext{width:100%;padding:13px;font-size:16px;border-radius:14px}
+
+.vso{margin:0 0 10px}
+.gjh{position:sticky;top:0;z-index:2;margin:12px 0 6px;padding:5px 12px;width:max-content;border-radius:99px;font-size:13px;font-weight:800;color:var(--ac);background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 </style>
 </head>
 <body>
@@ -1239,7 +1242,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1020</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1040</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4175,12 +4178,20 @@ function numSteps(L){
 
 /* ---------- 단어 · 동사 모아서 외우기 (단원과 별도) ---------- */
 let VHF="all",VHQ="",VBG=0;
+let VSORT="unit";try{VSORT=localStorage.getItem("ut_vsort")==="aiueo"?"aiueo":"unit"}catch(e){}
+const kHira=t=>String(t||"").replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).replace(/[~～〜\s・]/g,"");
+const SMALLK={"ぁ":"あ","ぃ":"い","ぅ":"う","ぇ":"え","ぉ":"お","ゃ":"や","ゅ":"ゆ","ょ":"よ","っ":"つ","ゎ":"わ"};
+const gKey=v=>{let h=kHira(v.r);return h.replace(/[ぁぃぅぇぉゃゅょっゎ]/g,c=>SMALLK[c]).replace(/ー/g,"")};
+const GROW=[["あ","あいうえお"],["か","かきくけこがぎぐげご"],["さ","さしすせそざじずぜぞ"],["た","たちつてとだぢづでど"],["な","なにぬねの"],["は","はひふへほばびぶべぼぱぴぷぺぽ"],["ま","まみむめも"],["や","やゆよ"],["ら","らりるれろ"],["わ","わをん"]];
+const gRow=v=>{const c=gKey(v)[0]||"";const r=GROW.find(([,cs])=>cs.includes(c));return r?r[0]+"행":"기타"};
+const gSort=a=>a.slice().sort((x,y)=>gKey(x).localeCompare(gKey(y),"ja"));
 function hubWords(){
  const wm=wmGet();let L=allWords().filter(v=>SEL.has(v.u));
  if(VHF==="new")L=L.filter(v=>!KNOWN.has(kkey(v)));
  else if(VHF==="weak")L=L.filter(v=>wm[kkey(v)]!==undefined&&wm[kkey(v)]<=2);
  else if(VHF==="ws")L=L.filter(v=>v.ws||v.wk);
  if(VHQ){const q=VHQ.trim();L=L.filter(v=>(v.w0||v.w).includes(q)||v.r.includes(q)||v.m.includes(q))}
+ if(VSORT==="aiueo")L=gSort(L);
  return L}
 function hubRow(v,onTog){const k=kkey(v),on=KNOWN.has(k);const d=document.createElement("div");d.className="hrow"+(on?" done":"");
  d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(v.w)}</b>${v.w!==v.r?`<span class="hr">${esc(v.r)}</span>`:""}${(v.w0||v.w)!==v.r&&!KJON&&(v.w0||v.w)!==v.w?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}</div><div class="hm">${esc(v.m)}</div></div><span class="hu">${v.ws?"학습지":v.u+"과"+(v.wk?" 📝":"")}</span><button class="gh hs" aria-label="듣기">🔊</button>`;
@@ -4194,10 +4205,12 @@ function renderVocabHub(){
  <div class="item"><b>외운 단어 ${kn} / ${base.length}</b> <span class="sm">(${pct}%)</span><div class="bar"><i style="width:${pct}%"></i></div></div>
  <div class="seg" id="vhf">${fl.map(([k,t])=>`<button data-f="${k}" aria-selected="${VHF===k}">${t}</button>`).join("")}</div>
  <div class="row bhgrid" style="margin:10px 0"><button class="btn" id="vhcard">🎯 고르며 외우기</button><button class="gh" id="vhflip">📇 카드로 넘겨 보기</button><button class="btn" id="vhles">✏️ 10개 집중 레슨</button><button class="gh" id="vhtype">⌨️ 타자로 외우기</button></div>
+ <div class="seg vso" id="vso1">${[["unit","단원순"],["aiueo","あいうえお순"]].map(([k,t])=>`<button data-s="${k}" aria-selected="${VSORT===k}">${t}</button>`).join("")}</div>
  <input id="vhq" class="field" placeholder="🔍 단어·뜻 검색" value="${esc(VHQ)}" style="width:100%;margin-bottom:8px"><div class="sm" style="margin-bottom:6px">${L.length}개 · ○를 누르면 외운 걸로 표시돼요</div><div id="vhl"></div>`;
  box.querySelectorAll("#vhf button").forEach(b=>b.onclick=()=>{VHF=b.dataset.f;renderVocabHub()});
+ box.querySelectorAll("#vso1 button").forEach(b=>b.onclick=()=>{VSORT=b.dataset.s;try{localStorage.setItem("ut_vsort",VSORT)}catch(e){}renderVocabHub()});
  $("vhq").oninput=e=>{VHQ=e.target.value;fillV()};
- const fillV=()=>{const l=hubWords(),w=$("vhl");w.innerHTML="";l.slice(0,200).forEach(v=>w.appendChild(hubRow(v,renderVocabHub)));if(l.length>200){const m=document.createElement("div");m.className="sm";m.textContent=`…외 ${l.length-200}개 (검색이나 필터로 좁혀 보세요)`;w.appendChild(m)}if(!l.length)w.innerHTML="<p class='note'>해당하는 단어가 없어요.</p>"};fillV();
+ const fillV=()=>{const l=hubWords(),w=$("vhl");w.innerHTML="";let gr="";l.slice(0,200).forEach(v=>{if(VSORT==="aiueo"){const g=gRow(v);if(g!==gr){gr=g;const h=document.createElement("div");h.className="gjh";h.textContent=g;w.appendChild(h)}}w.appendChild(hubRow(v,renderVocabHub))});if(l.length>200){const m=document.createElement("div");m.className="sm";m.textContent=`…외 ${l.length-200}개 (검색이나 필터로 좁혀 보세요)`;w.appendChild(m)}if(!l.length)w.innerHTML="<p class='note'>해당하는 단어가 없어요.</p>"};fillV();
  const hl_=()=>hubWords().filter(v=>!v.ws).map(v=>VOCAB.indexOf(v)).filter(i=>i>=0);
  $("vhcard").onclick=()=>{const l=hl_();if(l.length>=4){REV=true;HQ=true;REQ=new Set();openCards(shuf(l),0)}else alert("고르기로 볼 수 있는 단어가 너무 적어요. 레슨으로 해 보세요.")};
  $("vhflip").onclick=()=>{const l=hl_();if(l.length)openCards(shuf(l),0);else alert("카드로 볼 수 있는 단어가 없어요.")};
@@ -4205,16 +4218,18 @@ function renderVocabHub(){
  $("vhles").onclick=()=>{const l=shuf(hubWords().filter(v=>!KNOWN.has(kkey(v)))).slice(0,10);const ws=l.length>=4?l:shuf(hubWords()).slice(0,10);if(ws.length>=4)runLesson({id:"hub-w",kind:"k",title:"단어 집중",words:ws});else alert("단어가 너무 적어요. 범위나 필터를 바꿔 보세요.")}}
 function renderVerbHub(){
  const box=$("bhub");if(!box||!VOCAB.length)return;
- const all=VOCAB.filter(v=>v.g&&vconj(v)&&SEL.has(v.u)),L=all.filter(v=>!VBG||v.g===VBG),kn=all.filter(v=>KNOWN.has(kkey(v))).length;
+ const all=VOCAB.filter(v=>v.g&&vconj(v)&&SEL.has(v.u)),L=(VSORT==="aiueo"?gSort:(a=>a))(all.filter(v=>!VBG||v.g===VBG)),kn=all.filter(v=>KNOWN.has(kkey(v))).length;
  box.innerHTML=`<h2>🔤 동사 모아서 외우기</h2><p class="note" style="margin-top:0">동사만 따로 모아, 뜻과 활용(ます·ない·て형)을 같이 외워요.</p>
  <div class="item"><b>외운 동사 ${kn} / ${all.length}</b><div class="bar"><i style="width:${all.length?Math.round(kn/all.length*100):0}%"></i></div></div>
  <div class="seg" id="bhg">${[[0,"전체"],[1,"1류"],[2,"2류"],[3,"3류"]].map(([g,t])=>`<button data-g="${g}" aria-selected="${VBG===g}">${t}</button>`).join("")}</div>
+ <div class="seg vso" id="vso2">${[["unit","단원순"],["aiueo","あいうえお순"]].map(([k,t])=>`<button data-s="${k}" aria-selected="${VSORT===k}">${t}</button>`).join("")}</div>
  <div class="row bhgrid" style="margin:10px 0"><button class="btn" id="bhcard">🎯 고르며 외우기</button><button class="btn" id="bhles">✏️ 활용 집중 레슨</button><button class="gh" id="bhtype">⌨️ 활용 타자</button><button class="gh" id="bhrule">📐 활용 규칙표</button></div>
  <p class="note" style="margin:4px 0 8px">🔹 <b style="color:var(--ac)">색 글자</b>가 사전형에서 바뀌는 부분이에요. 먼저 이 부분만 눈으로 외워 보세요.</p><div id="bhl"></div>`;
  box.querySelectorAll("#bhg button").forEach(b=>b.onclick=()=>{VBG=+b.dataset.g;renderVerbHub()});
+ box.querySelectorAll("#vso2 button").forEach(b=>b.onclick=()=>{VSORT=b.dataset.s;try{localStorage.setItem("ut_vsort",VSORT)}catch(e){}renderVerbHub()});
  const w=$("bhl");
  const hl=(base,f)=>{if(!f||f==="–")return "–";let n=0;while(n<base.length&&n<f.length&&base[n]===f[n])n++;if(n>=f.length)return esc(f);return esc(f.slice(0,n))+"<em>"+esc(f.slice(n))+"</em>"};
- L.forEach(v=>{const c=vconj(v),k=kkey(v),on=KNOWN.has(k),d=document.createElement("div");d.className="item vcard";
+ let gr2="";L.forEach(v=>{if(VSORT==="aiueo"){const g=gRow(v);if(g!==gr2){gr2=g;const h=document.createElement("div");h.className="gjh";h.textContent=g;w.appendChild(h)}}const c=vconj(v),k=kkey(v),on=KNOWN.has(k),d=document.createElement("div");d.className="item vcard";
   const cell=(lab,sub,f)=>`<div class="vc"><i>${lab} <span>${sub}</span></i><b>${hl(v.r,f)}</b></div>`;
   d.innerHTML=`<div class="vh"><button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="vt"><div><b class="vk">${esc(v.w)}</b>${v.w!==v.r?`<span class="vr">${esc(v.r)}</span>`:""}<span class="tag t${v.g}">${v.g}류</span></div><div class="vm">${esc(v.m)} <span class="sm">· ${v.u}과</span></div></div><button class="gh hs" aria-label="듣기">🔊</button></div>
   <div class="vgrid">${cell("ます형","정중",c.masu)}${cell("ない형","부정",c.nai)}${cell("て형","~하고·~해서",c.te)}${cell("たい형","~하고 싶다",c.tai)}</div>`;
