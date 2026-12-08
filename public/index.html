@@ -2863,7 +2863,7 @@ async function pickTrack(t){
  try{await playUri(T.uri)}catch(e){PEND=null;spMsg(playErr(e))}
 }
 function playErr(e){
- if(e.status===404)return "재생할 기기를 못 찾았어요. 잠시 뒤 다시 누르거나, Spotify 앱에서 아무 곡이나 한 번 재생한 뒤 시도해 주세요.";
+ if(e.status===404)return "켜져 있는 Spotify 기기를 못 찾았어요. 폰에서 Spotify 앱을 열어 아무 곡이나 1초만 재생한 뒤, 이 화면으로 돌아와 다시 눌러 주세요.";
  if(e.status===403)return "이 계정으로는 재생을 시작할 수 없어요(Premium이 필요해요). Spotify 앱에서 직접 재생하면 가사는 따라와요.";
  return e.message;
 }
@@ -2872,7 +2872,15 @@ async function playUri(uri){
  const my=++PLAYSEQ,body=JSON.stringify({uris:[uri]}),id=String(uri).split(":").pop();
  const send=async dev=>{
   if(dev){try{await spApi("/me/player/play?device_id="+dev,{method:"PUT",body});return}catch(e){if(e.status!==404)throw e}}
-  await spApi("/me/player/play",{method:"PUT",body})};
+  try{await spApi("/me/player/play",{method:"PUT",body});return}
+  catch(e){if(e.status!==404)throw e}
+  /* 활성 기기가 없을 때: 켜져 있는 Spotify 기기를 찾아 그 기기로 바로 보내요 */
+  const dl=await spApi("/me/player/devices");const ds=(dl&&dl.devices||[]).filter(d=>!d.is_restricted&&d.id);
+  const d=ds.find(x=>x.is_active)||ds.find(x=>/smartphone|tablet/i.test(x.type))||ds.find(x=>x.id!==DEVID)||ds[0];
+  if(!d){const er=new Error("no device");er.status=404;throw er}
+  try{await spApi("/me/player",{method:"PUT",body:JSON.stringify({device_ids:[d.id],play:false})})}catch(e){}
+  await new Promise(r=>setTimeout(r,500));
+  await spApi("/me/player/play?device_id="+d.id,{method:"PUT",body})};
  await send(DEVID);
  /* 재생 상태가 새 곡으로 확인되는지만 조용히 지켜봐요. 확인되지 않을 때만 한 번 다시 보내요 */
  (async()=>{
