@@ -4493,7 +4493,7 @@ function nmRuns(text){const out=[];let m;NM_RE.lastIndex=0;
  return out}
 function nmInfo(str){const m=/^(何|[0-9０-９]+|[一二三四五六七八九十百千万]+)(人|円|時|分|月|日|歳|階|本|枚|個|回|番)$/.exec(str);if(!m)return null;
  const n=m[1]==="何"?null:nmParse(m[1]);if(n===null&&m[1]!=="何")return null;const rd=nmRead(n,m[2]),nv=nmNaive(n,m[2]);
- return{src:"교과서 수 표현",ko:`${n===null?"몇 ":n}${NM_KO[m[2]]}${nv!==rd&&n!==null?`  — 규칙대로 「${nv}」가 아니라 「${rd}」로 읽어요`:""}`,read:rd}}
+ return{src:"교과서 수 표현",ko:`${n===null?"몇 ":n}${NM_KO[m[2]]}${nv!==rd&&n!==null?`  — 특별한 읽기예요 (「${rd}」)`:""}`,read:rd}}
 const NM_WK=()=>VOCAB.filter(v=>/曜日$/.test(v.w0));
 function nmWrite(n,cnt,i){return n===null?"何"+cnt:(i%2?String(n):nmKanji(n))+cnt}
 const NM_CFG={
