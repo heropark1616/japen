@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2860</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2880</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3805,6 +3805,8 @@ function tokPass(){
 }
 {const _rl=renderLyrics;renderLyrics=function(){_rl.apply(this,arguments);const pr=(FURI||KURO)?furiRun($("lyr")):null;Promise.resolve(pr).then(()=>tokPass()).catch(()=>{})}}
 {const _rd=renderDialog;renderDialog=function(){_rd.apply(this,arguments);if(FURI||KURO)furiRun($("dlg"))}}
+{const _rq=renderQuiz;renderQuiz=function(box){_rq.apply(this,arguments);if(FURI||KURO)furiRun(box)}}
+{const _re=renderExam;renderExam=function(box){_re.apply(this,arguments);if(FURI||KURO)furiRun(box)}}
 
 /* 한자 단어를 누르면: 교재 뜻 → 사전(영어) → 한국어 기계번역 */
 const KWC=new Map();let KWSURF="";
@@ -5555,13 +5557,13 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
    const ans=it.querySelector(".sumans"),pool=it.querySelector(".sumpool"),res=it.querySelector(".sumres");
    let cur=[],order=shuf(chunks.map((c,k)=>({c,k})));if(order.every((x,k)=>x.k===k)&&order.length>1)order.reverse();
    const draw=()=>{ans.innerHTML="";pool.innerHTML="";
-    cur.forEach((x,idx)=>{const b=document.createElement("button");b.className="chip on";b.textContent=x.c;b.onclick=()=>{if(it.classList.contains("ok"))return;cur.splice(idx,1);res.textContent="";draw()};ans.appendChild(b)});
-    order.filter(x=>!cur.includes(x)).forEach(x=>{const b=document.createElement("button");b.className="chip";b.textContent=x.c;b.onclick=()=>{if(it.classList.contains("ok"))return;cur.push(x);draw();check()};pool.appendChild(b)});};
+    cur.forEach((x,idx)=>{const b=document.createElement("button");b.className="chip on jp";b.textContent=x.c;b.onclick=()=>{if(it.classList.contains("ok"))return;cur.splice(idx,1);res.textContent="";draw()};ans.appendChild(b)});
+    order.filter(x=>!cur.includes(x)).forEach(x=>{const b=document.createElement("button");b.className="chip jp";b.textContent=x.c;b.onclick=()=>{if(it.classList.contains("ok"))return;cur.push(x);draw();check()};pool.appendChild(b)});try{if(window.furiRun&&(FURI||KURO))furiRun(it)}catch(e){}};
    const check=()=>{if(cur.length!==chunks.length)return;const mine=cur.map(x=>x.c).join("");
-    if(cmp(mine)===cmp(chunks.join(""))&&cur.every((x,k)=>x.k===k)){it.classList.add("ok");res.innerHTML=`✅ 정답! <b>${e2(ja)}</b>`;sayJ(ja);const d=jget(key,[]);d[i]=true;jset(key,d);upd()}
+    if(cmp(mine)===cmp(chunks.join(""))&&cur.every((x,k)=>x.k===k)){it.classList.add("ok");res.innerHTML=`✅ 정답! <b class="jp">${e2(ja)}</b>`;sayJ(ja);const d=jget(key,[]);d[i]=true;jset(key,d);upd()}
     else{res.innerHTML='<span style="color:var(--bad)">순서가 달라요. 낱말을 눌러 빼고 다시 해 보세요.</span>';it.classList.add("shake");setTimeout(()=>it.classList.remove("shake"),400)}};
    it.querySelector(".sumsp").onclick=()=>sayJ(ja);
-   if(done[i]){cur=chunks.map((c,k)=>({c,k}));order=cur.slice();it.classList.add("ok");res.innerHTML=`✅ <b>${e2(ja)}</b>`}
+   if(done[i]){cur=chunks.map((c,k)=>({c,k}));order=cur.slice();it.classList.add("ok");res.innerHTML=`✅ <b class="jp">${e2(ja)}</b>`}
    draw();
   });
   upd();
@@ -5708,6 +5710,8 @@ button.pn.pr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)!impo
 .pr.lock{opacity:.45}
 .toc button[aria-selected=true]{background:var(--card)!important;color:var(--ink)!important;font-weight:700;box-shadow:0 0 0 1.5px var(--ac) inset!important}
 .toc button[aria-selected=true] *{color:inherit!important}
+.sumans .chip,.sumpool .chip{padding-top:12px;line-height:1.7}
+.sumans,.sumpool{align-items:flex-end}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
