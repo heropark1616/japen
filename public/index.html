@@ -1531,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3380</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4851,7 +4851,8 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  const g=$("shguide");if(g)g.onclick=()=>{$("sharesheet").hidden=true;open()};
  window.openGuide=open;
  let seen=false;try{seen=localStorage.getItem("ut_onb")==="1"}catch(e){}
- if(!seen&&!location.search)setTimeout(()=>window.startTour?window.startTour():open(),900);
+ try{if(!seen&&(localStorage.getItem("ut_recent")||localStorage.getItem("ut_sp_tok")||localStorage.getItem("ut_mylist"))){seen=true;localStorage.setItem("ut_onb","1")}}catch(e){}
+ if(!seen&&!location.search)setTimeout(()=>{try{if(typeof CURTRACK!=="undefined"&&CURTRACK){localStorage.setItem("ut_onb","1");return}}catch(e){}window.startTour?window.startTour():open()},900);
 })();
 </script>
 <script>
@@ -5037,7 +5038,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 (function(){
  const $=id=>document.getElementById(id);let demo=false,k=0,spot,blk,card;
  const DEMO=["はじめまして、韓国から来ました。","アニメが好きです、毎日見ています","一緒に海へ行きたいです","日本語を勉強しています","また明日会いましょう"];
- const loadDemo=()=>{if(demo)return;demo=true;try{startSong("체험용 샘플곡 · 노래로 배우는 일본어",DEMO.map(t=>({t:null,text:t})))}catch(e){}};
+ const loadDemo=()=>{if(demo)return;try{if(typeof CURTRACK!=="undefined"&&CURTRACK)return}catch(e){}demo=true;try{startSong("체험용 샘플곡 · 노래로 배우는 일본어",DEMO.map(t=>({t:null,text:t})))}catch(e){}};
  const selTab=n=>{const b=document.querySelector('nav button[data-tab="'+n+'"]');if(b)b.click()};
  const seg=v=>{const b=document.querySelector('#songseg [data-sv="'+v+'"]');if(b)b.click()};
  const S=[
@@ -5812,11 +5813,6 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
 /* tidy player: secondary controls tucked behind 설정 at every width */
 #npmore{display:inline-flex!important;background:none!important;border:0!important;box-shadow:none!important;padding:4px 2px!important;min-height:0!important;height:auto!important;width:auto!important;font-size:13px!important;color:var(--mute)!important;align-self:flex-start}
 .np:not(.more) .ctl,.np:not(.more) .sub,.np:not(.more) #nopl,.np:not(.more) #furistat,.np:not(.more) #tstat{display:none!important}
-/* perf: glass stays, but the layers under it no longer animate/blend every frame (iOS freeze/black) */
-#bgfx i{animation:none!important;will-change:auto!important}
-#bggrain{display:none!important}
-#bgart{filter:blur(26px) saturate(1.6)!important;transform:none!important}
-#npf .bg{inset:-8%!important;filter:blur(28px) saturate(1.7) brightness(.55)!important;transform:none!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
