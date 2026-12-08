@@ -1305,7 +1305,7 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1800</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1815</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4633,7 +4633,8 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   try{
    for(let t=0;t<2;t++){
     let sp=getSp();
-    if(!sp){const j=await spApi("/me/playlists",{method:"POST",body:JSON.stringify({name:"🎌 일본어 · "+name,public:false,description:"노래로 배우는 일본어에서 만든 플레이리스트"})});sp=j.id;setSp(sp)}
+    if(!sp){const j=await spApi("/me/playlists",{method:"POST",body:JSON.stringify({name:"노본어 "+name,public:false,description:"노래로 배우는 일본어(노본어)에서 만든 플레이리스트"})});sp=j.id;setSp(sp)}
+    else{try{await spApi(`/playlists/${sp}`,{method:"PUT",body:JSON.stringify({name:"노본어 "+name})})}catch(e){}}
     try{await spApi(`/playlists/${sp}/tracks`,{method:"PUT",body:JSON.stringify({uris})});break}
     catch(e){if(e.status===404&&t===0){setSp("");pl&&(pl.sp="");continue}throw e}}
    if(!quiet)msg(`Spotify에 저장했어요 (${uris.length}곡${skip?` · Spotify 곡이 아닌 ${skip}곡은 제외`:""})`);return true
