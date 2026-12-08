@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3790</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3810</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5184,7 +5184,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   F.classList.toggle("paused",!!SPS.paused);ppIcon($("nppp"),SPS.paused);
   const d=pDur(),t=pTime();const sk=$("nps");if(document.activeElement!==sk&&d>0)sk.value=Math.round(t/d*1000);
   $("npt0").textContent=fmt(t);$("npt1").textContent="-"+fmt(Math.max(0,d-t))};
- const setMode=lm=>{const go=()=>{F.classList.toggle("lm",lm);lyrFx()};if(window.__vt)window.__vt(go);else go()};
+ const setMode=lm=>{const go=()=>{F.classList.toggle("lm",lm);lyrFx()};if(window.__vt)window.__vt(go,"#npf .in");else go()};
  const show=()=>{if(!CURTRACK&&!LINES.length)return;open=true;
   {const st=$("stage");if(st&&st.parentNode!==$("nplw")){home=st.parentNode;homeNext=st.nextSibling;$("nplw").appendChild(st)}}
   setMode(LINES.length>0);
@@ -5953,6 +5953,9 @@ details>*:not(summary){animation:dtin .35s cubic-bezier(.22,1,.36,1) backwards}
 #lyr .gdots i{box-shadow:0 0 12px rgba(255,255,255,.25)}
 .gdots,.gdots.pop{animation:none!important;transform:none!important}
 .gdots i{transform:none!important;opacity:calc(.22 + .78*var(--f))!important;transition:opacity .25s linear}
+.gdots i{animation:gwave 1.5s ease-in-out infinite!important;animation-delay:calc(var(--k,0)*.2s)!important}
+@keyframes gwave{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.gdots i{animation:none!important}}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
@@ -6015,7 +6018,12 @@ setInterval(()=>{try{
 }catch(e){}},120)})()</script>
 <script>(function(){
 const red=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-window.__vt=function(fn){if(!document.startViewTransition||red()){fn();return}
+window.__vt=function(fn,sel){if(red()){fn();return}
+ if(!document.startViewTransition){const el=document.querySelector(sel||"main");if(!el||!el.animate){fn();return}
+  let ran=false;const run=()=>{if(ran)return;ran=true;fn()};
+  try{const o=el.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(8px) scale(.985)"}],{duration:150,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"});
+   const inn=()=>{run();try{o.cancel()}catch(e){}el.animate([{opacity:0,transform:"translateY(18px) scale(.985)"},{opacity:1,transform:"none"}],{duration:420,easing:"cubic-bezier(.22,1,.36,1)"})};
+   o.finished.then(inn,inn)}catch(e){run()}return}
  let done=false;const run=()=>{if(done)return;done=true;fn()};
  try{const t=document.startViewTransition(run);t.finished.catch(()=>{});setTimeout(run,800)}catch(e){run()}};
 try{const _s=window.showTab;if(typeof _s==="function"){window.showTab=showTab=function(n){
@@ -6023,6 +6031,15 @@ try{const _s=window.showTab;if(typeof _s==="function"){window.showTab=showTab=fu
   const tgt=(n==="learn"||n==="book")?null:n;
   if(!cur||cur===tgt||tgt===null){return _s.apply(this,arguments)}
   const a=arguments,self=this;window.__vt(()=>_s.apply(self,a))}}}catch(e){}
+})()</script>
+<script>(function(){
+if(typeof closeModal!=="function")return;const _c=closeModal;let busy=false;
+window.closeModal=closeModal=function(){const m=document.getElementById("modal"),mc=document.getElementById("mc");
+ if(busy)return;if(!m||m.hidden||!mc||!mc.animate||matchMedia("(prefers-reduced-motion:reduce)").matches)return _c.apply(this,arguments);
+ busy=true;const a=arguments,self=this;
+ const done=()=>{busy=false;_c.apply(self,a);try{m.style.opacity="";mc.getAnimations().forEach(x=>x.cancel())}catch(e){}};
+ try{m.animate([{opacity:1},{opacity:0}],{duration:200,easing:"ease-in",fill:"forwards"});
+  mc.animate([{transform:"none",opacity:1},{transform:"translateY(40px) scale(.96)",opacity:0}],{duration:220,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}).finished.then(()=>{done();m.getAnimations().forEach(x=>x.cancel())},done)}catch(e){done()}};
 })()</script>
 </body>
 </html>
