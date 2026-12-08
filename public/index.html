@@ -1334,7 +1334,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1520</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1535</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2932,7 +2932,7 @@ async function loadLyricsFor(T){
   const tc=P?P.titles.map(nz).filter(x=>x.length>=2):[];
   const sim=r=>{const a=nz(r.title),b=nz(r.title+r.artist);return tc.some(c=>a.includes(c)||(a.length>=3&&c.includes(a))||b.includes(c))};
   const dd=r=>Math.abs((r.duration||0)-T.dur);
-  const score=r=>dd(r)+(r.hasSync?0:1000)-(P&&sim(r)?5000:0);
+  const score=r=>dd(r)+(r.hasSync?0:1000)+(r.hasKanji===false?800:0)-(P&&sim(r)?5000:0);
   res.sort((a,b)=>score(a)-score(b));
   const best=res[0];
   if(!best){noLyrics(T);return}
@@ -3555,6 +3555,15 @@ function tokPass(){
   if(!String(l.text).trim())return;
   if(!l.tk)l.tk=KURO.tokenize(l.text);
   if(!l.wh)l.wh=[];
+  {/* 히라가나만 있는 가사에서 글자 일부만 잘라 엉뚱하게 잡힌 단어(せかい→せ, きょうかしょ→きょう)를 형태소 경계로 걸러내요 */
+   const HIRA=/^[ぁ-ゟー]+$/,NOUNY=/^(名詞|副詞|連体詞|接続詞|感動詞)$/;
+   const bad=h=>{const sub=l.text.slice(h.s,h.e);if(!HIRA.test(sub))return false;
+    const ov=l.tk.filter(t=>{const a=t.word_position-1,b=a+t.surface_form.length;return a<h.e&&b>h.s});
+    if(!ov.length)return false;
+    if(sub.length===1)return !/[一-鿿]/.test(l.text)||!ov.some(t=>t.word_position-1===h.s&&t.surface_form.length===1);
+    return ov.some(t=>{const a=t.word_position-1,b=a+t.surface_form.length;return NOUNY.test(t.pos)&&(h.s>a||h.e<b)&&(b-a)>(h.e-h.s)})};
+   const n0=l.hits.length+l.wh.length;l.hits=l.hits.filter(h=>!bad(h));l.wh=l.wh.filter(h=>!bad(h));
+   if(l.hits.length+l.wh.length!==n0)ch=true}
   l.tk.forEach(t=>{
    if(!/^(名詞|動詞|形容詞|副詞|連体詞|接続詞|感動詞|フィラー)$/.test(t.pos))return;
    if(t.pos==="動詞"&&t.pos_detail_1==="非自立")return;

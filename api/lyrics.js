@@ -23,7 +23,7 @@ module.exports = async (req, res) => {
       results: (Array.isArray(list) ? list : [])
         .filter((x) => !x.instrumental && (x.syncedLyrics || x.plainLyrics))
         .slice(0, 8)
-        .map((x) => ({ id: x.id, title: x.trackName, artist: x.artistName, duration: x.duration, hasSync: !!x.syncedLyrics })),
+        .map((x) => ({ id: x.id, title: x.trackName, artist: x.artistName, duration: x.duration, hasSync: !!x.syncedLyrics, hasKanji: /[\u4e00-\u9fff]/.test(String(x.syncedLyrics || x.plainLyrics || "")) })),
     });
   } catch (e) {
     res.status(500).json({ error: String(e.message || e) });
