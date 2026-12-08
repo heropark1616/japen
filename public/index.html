@@ -1313,7 +1313,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2110</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2140</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4629,6 +4629,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   let now=false,a=get(),it=a.find(x=>x.id===T.id);
   if(pr.quest&&pr.exam){if(!it){it=itemOf(T);a.unshift(it)}if(!it.cleared){it.cleared=true;it.at=Date.now();now=true}save(a);if(now)window.mlAutoSyncClear()}
   upd();return{cleared:!!(pr.quest&&pr.exam),now}};
+ try{if(!localStorage.getItem('ut_clfix')){const m=get();let ch=false;m.forEach(x=>{if(x.cleared){const pr=prog(x.id);if(!(pr.quest&&pr.exam)){x.cleared=false;ch=true}}});localStorage.setItem('ut_clfix','1');if(ch){localStorage.setItem(LS,JSON.stringify(m));setTimeout(()=>{try{window.mlAutoSyncClear&&window.mlAutoSyncClear()}catch(e){}},3000)}}}catch(e){}
  window.mlCond=box=>{const T=cur();if(!T){box.innerHTML="<div class='sm'>곡을 재생하면 클리어 기록이 쌓여요.</div>";return}
   const pr=prog(T.id),it=get().find(x=>x.id===T.id),done=it&&it.cleared;
   box.innerHTML=`<b>🎯 이 곡 클리어 조건</b><div class="exp">${pr.quest?"✅":"⬜"} 곡 퀘스트 <b>만점</b>${pr.questBest?` <span class="sm">(최고 ${pr.questBest}점)</span>`:""}</div><div class="exp">${pr.exam?"✅":"⬜"} 시험 모드 <b>100점</b>${pr.examBest?` <span class="sm">(최고 ${pr.examBest}점)</span>`:""}</div><div class="sm">${done?"🎉 클리어한 곡이에요!":"두 가지를 모두 채우면 자동으로 클리어돼요."}</div>`};
@@ -4690,8 +4691,8 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
    d.onclick=()=>{const Q=PLS(),q=Q.find(x=>x.id===p.id);if(!q)return;if(q.songs.includes(T.id))q.songs=q.songs.filter(i=>i!==T.id);else{q.songs.push(T.id);const m=get();if(!m.some(x=>x.id===T.id)){m.unshift(itemOf(T));try{localStorage.setItem(LS,JSON.stringify(m))}catch(e){}}}
     PSAVE(Q);render();drawSheet();autoSync(p.id)};box.appendChild(d)});
   {const it=get().find(x=>x.id===T.id),on=!!(it&&it.cleared),d=document.createElement("div");d.className="plr"+(on?" on":"");
-   d.innerHTML=`<span class="ck">${on?"✓":""}</span><span style="flex:1"><b>✅ 클리어한 곡</b><br><span class="sm">${on?"클리어한 곡이에요 · 눌러서 빼기":"눌러서 직접 담기 · 퀘스트 만점+시험 100점이면 자동으로 담겨요"}</span></span>`;
-   d.onclick=()=>{const m=get();let x=m.find(y=>y.id===T.id);if(!x){x=itemOf(T);m.unshift(x)}x.cleared=!x.cleared;x.at=Date.now();save(m);drawSheet();autoSync("clear")};box.appendChild(d)}
+   d.innerHTML=`<span class="ck">${on?"✓":""}</span><span style="flex:1"><b>✅ 클리어한 곡</b><br><span class="sm">${on?"클리어한 곡이에요 · 눌러서 빼기":(prog(T.id).quest&&prog(T.id).exam?"눌러서 다시 담기":"🔒 퀘스트 만점 + 시험 100점이면 자동으로 담겨요")}</span></span>`;
+   d.onclick=()=>{const m=get();let x=m.find(y=>y.id===T.id);const pr=prog(T.id),earned=!!(pr.quest&&pr.exam);if(!(x&&x.cleared)&&!earned){toast("퀘스트 만점 + 시험 100점을 먼저 달성해야 담을 수 있어요");return}if(!x){x=itemOf(T);m.unshift(x)}x.cleared=!x.cleared;x.at=Date.now();save(m);drawSheet();autoSync("clear")};box.appendChild(d)}
   $("plspst").innerHTML=!SPTOK?"🎧 Spotify에 로그인하면 만든 플레이리스트가 Spotify에도 저장돼요.":hasScope()?"🎧 Spotify에 자동으로 저장돼요 (Spotify 곡만).":'🎧 Spotify 저장 권한이 필요해요. <button class="gh" id="plre">권한 받기 (다시 로그인)</button>';
   const r=$("plre");if(r)r.onclick=()=>spLogin()}
  $("plplus").onclick=openSheet;$("plx").onclick=$("plbg").onclick=()=>{$("plsheet").hidden=true};
