@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3610</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3620</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4347,7 +4347,7 @@ function updHome(){
  }}
 }
 {const _rr=renderRecent;renderRecent=function(){_rr();updHome()}}
-$("resume").onclick=()=>{showTab("song");const f=$("recentlist").firstElementChild;if(f)f.click()};
+$("resume").onclick=()=>{showTab("song");const T=recGet()[0];if(T&&window.playRecTrack)window.playRecTrack(T);else{const f=$("recentlist").firstElementChild;if(f)f.click()}};
 updHome();
 
 /* 다른 기기로 옮기기: 기록을 담은 링크 */
@@ -5358,12 +5358,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  function ago(ts){const d=Math.floor((Date.now()-ts)/864e5);return d<=0?"오늘":d===1?"어제":d+"일 전"}
  function home(){
   const h=document.getElementById("homecard");if(!h)return;
-  const rec=(typeof recGet==="function"?recGet():[]);
-  if(!rec.length){h.hidden=true;h.innerHTML="";return}
-  const cv=(src,ph)=>src?`<img class="hmi" src="${esc2(src)}" alt="">`:`<span class="hmi ph">${ph}</span>`;
-  const T=rec[0];
-  h.innerHTML=`<section class="hms2" data-k="c"><div class="hmh2"><span>이어서 듣기</span></div><div class="hmg"><button class="hmr" id="hmcont">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmp" aria-hidden="true">▶</span></button></div></section>`;h.hidden=false;
-  const c=h.querySelector("#hmcont");if(c)c.onclick=()=>playT(rec[0]);
+  h.hidden=true;h.innerHTML="";
  }
  window.homeRender=home;
  /* ---- 지금 곡 영역: 앨범 버튼 ---- */
@@ -5662,7 +5657,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 .ygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}.ybtn{display:flex;flex-direction:column;align-items:center;padding:6px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);cursor:pointer;font-size:12px}.ybtn b{font-size:20px}
 #recent{display:none!important}
 .rt td,.rt th{white-space:nowrap}.rt{font-size:13px}.rt th,.rt td{padding:6px 3px!important}.rt thead th{font-size:12px}
-#resume{display:none!important}
+
 /* 홈: 애플 설정앱 같은 묶음 리스트 — 한 줄에 하나씩 */
 #homecard{background:transparent!important;box-shadow:none!important;border:0!important;padding:0 2px!important;margin:6px 0 14px!important}
 #homecard .hmh{display:flex;justify-content:space-between;align-items:center;margin:14px 12px 6px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.01em}
