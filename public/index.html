@@ -1414,6 +1414,7 @@ button,.gh{font-weight:600}
    </aside>
    <section class="stage" id="stage"><div id="lyr"></div><button id="lback" type="button">↓ 현재 가사로</button><div id="curvoc" hidden></div><div class="lsz" aria-label="가사 글자 크기"><button id="lsm" aria-label="가사 작게">−</button><button id="lsp" aria-label="가사 크게">+</button></div></section>
   </div>
+  <div id="hlgd" aria-label="형광펜 색 안내"><i style="--c:rgba(255,214,70,.8)"></i>단어<i style="--c:rgba(110,180,255,.8)"></i>1류 동사<i style="--c:rgba(110,225,130,.8)"></i>2류 동사<i style="--c:rgba(255,150,225,.8)"></i>3류 동사</div>
   <div id="serr" class="err" hidden></div>
 
   <div id="exprow" class="exprow" hidden></div>
@@ -1531,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3520</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3530</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5848,6 +5849,9 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
 .cxm>.cxc{width:100%;text-align:left}
 #mc .cxm{max-height:none;overflow:visible}
 #mc .cxc{max-height:34vh;overflow:auto}
+#hlgd{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;margin:2px 0 12px;font-size:11px;color:var(--mute);opacity:.8}
+#hlgd i{display:inline-block;width:14px;height:6px;border-radius:3px;background:var(--c);margin-right:4px;vertical-align:middle}
+#songarea.sv-notes #hlgd{display:none}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
