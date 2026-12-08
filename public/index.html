@@ -1413,6 +1413,7 @@ button,.btn,summary,.pills button,.chip,#mini #mpp{min-height:40px}
  </section>
  <section class="card" id="bbackup">
   <h2>💾 백업 · 기기 옮기기</h2>
+  <div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)"><b>☁️ 자동 동기화</b><p class="note" style="margin:4px 0 8px">같은 Spotify 계정으로 로그인한 폰·PC끼리 복습 기록, 외운 단어, 클리어 진도가 자동으로 합쳐져요.</p><div class="row"><button class="btn" id="syncnow">지금 동기화</button></div><div id="syncstat" class="note"></div></div>
   <p class="note" style="margin-top:0">복습 기록, 외운 단어, 저장한 가사·번역, 내 교과서가 이 기기 브라우저에만 저장돼 있어요. 폰을 바꾸거나 다른 기기에서 이어 하려면 내보내기 → 가져오기를 해 주세요. (Spotify 로그인 정보는 포함되지 않아요.)</p>
   <div class="row"><button class="btn" id="bkout">파일로 내보내기</button><button class="gh" id="bkcopy">복사하기</button><button class="gh" id="bklink">🔗 옮기기 링크 만들기</button></div>
   <div class="row"><input type="file" id="bkfile" accept="application/json,.json"><button class="gh" id="bkin" disabled>가져오기</button></div>
@@ -1439,7 +1440,7 @@ button,.btn,summary,.pills button,.chip,#mini #mpp{min-height:40px}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2140</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5036,6 +5037,99 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   box.textContent="⚠ 오류: "+String(m).slice(0,160);box.style.display="block";clearTimeout(t);t=setTimeout(()=>{box.style.display="none"},7000)}
  window.addEventListener("error",e=>{if(e&&e.message&&!/ResizeObserver|Script error/.test(e.message))show(e.message+(e.lineno?" (줄 "+e.lineno+")":""))});
  window.addEventListener("unhandledrejection",e=>{const m=e&&e.reason&&(e.reason.message||e.reason);if(m&&!/AbortError|Load failed|fetch/i.test(String(m)))show(m)});
+})();
+</script>
+<script>
+/* ---------- 기기 간 자동 동기화 (같은 Spotify 계정) ---------- */
+(function(){
+ const MTK="ut_sync_mt",LK="ut_sync_last",BOOT=Date.now();
+ const EX=/^(ut_sp_|ut_onb$|ut_hap|ut_code$|ut_clfix$|ut_fz$|ut_kj$|ut_mood|ut_sync_|ut_tr_|ut_tt_|ut_cov_|ut_pl_)/;
+ const raw={set:Storage.prototype.setItem,rem:Storage.prototype.removeItem,get:Storage.prototype.getItem};
+ const rget=k=>raw.get.call(localStorage,k);
+ let MT={};try{MT=JSON.parse(rget(MTK)||"{}")||{}}catch(e){}
+ let APPLY=false,pushT=0,busy=false,dirty=false,DIS=false,LAST=+(rget(LK)||0)||0;
+ const $=id=>document.getElementById(id);
+ const st=m=>{const e=$("syncstat");if(e)e.textContent=m};
+ const saveMT=()=>{try{raw.set.call(localStorage,MTK,JSON.stringify(MT))}catch(e){}};
+ const sync=k=>typeof k==="string"&&/^ut_/.test(k)&&!EX.test(k);
+ const track=k=>{if(APPLY||!sync(k))return;MT[k]=Date.now();saveMT();dirty=true;sched()};
+ Storage.prototype.setItem=function(k,v){const r=raw.set.apply(this,arguments);if(this===localStorage)track(k);return r};
+ Storage.prototype.removeItem=function(k){const r=raw.rem.apply(this,arguments);if(this===localStorage)track(k);return r};
+ const pj=s=>{try{return JSON.parse(s)}catch(e){return undefined}};
+ const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+ const ser=o=>JSON.stringify(Object.keys(o).sort().map(k=>[k,o[k]]));
+ function snap(){const kv={},mt={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(sync(k)){kv[k]=rget(k);mt[k]=MT[k]||(LAST?1:Date.now())}}
+  for(const k in MT)if(!(k in kv)&&sync(k)&&MT[k]>1){kv[k]=null;mt[k]=MT[k]}
+  return{kv,mt}}
+ function mergeVal(k,lv,rv,lnew){
+  const a=pj(lv),b=pj(rv);
+  if(k==="ut_known"&&Array.isArray(a)&&Array.isArray(b))return JSON.stringify([...new Set([...a,...b])]);
+  if(isObj(a)&&isObj(b)){const o={},cq=/^ut_cq_/.test(k);
+   for(const f of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[f],y=b[f];
+    if(x===undefined)o[f]=y;else if(y===undefined)o[f]=x;
+    else if(cq&&typeof x==="boolean"&&typeof y==="boolean")o[f]=x||y;
+    else if(cq&&/Best$/.test(f)&&typeof x==="number"&&typeof y==="number")o[f]=Math.max(x,y);
+    else o[f]=lnew?x:y}
+   return JSON.stringify(o)}
+  return lnew?lv:rv}
+ function merge(L,R){const kv={},mt={};
+  for(const k of new Set([...Object.keys(L.kv),...Object.keys(R.kv)])){
+   if(!sync(k))continue;
+   const lv=L.kv[k],rv=R.kv[k],lt=L.mt[k]||0,rt=R.mt[k]||0;
+   if(lv===undefined){kv[k]=rv;mt[k]=rt;continue}
+   if(rv===undefined){kv[k]=lv;mt[k]=lt;continue}
+   mt[k]=Math.max(lt,rt);
+   if(lv===rv){kv[k]=lv;continue}
+   if(lv===null||rv===null){kv[k]=lt>=rt?lv:rv;continue}
+   kv[k]=mergeVal(k,lv,rv,lt>=rt)}
+  return{kv,mt}}
+ function apply(M){let n=0;APPLY=true;
+  try{for(const k in M.kv){const v=M.kv[k],cur=rget(k);
+   if(v===null){if(cur!==null){raw.rem.call(localStorage,k);n++}}
+   else if(cur!==v){try{raw.set.call(localStorage,k,v);n++}catch(e){}}}
+  MT=Object.assign({},M.mt);saveMT()}finally{APPLY=false}
+  return n}
+ async function enc(o){const s=JSON.stringify(o);if(window.CompressionStream){try{return"z:"+await gzB64(s)}catch(e){}}return"r:"+s}
+ async function dec(d){return d.startsWith("z:")?JSON.parse(await ungzB64(d.slice(2))):JSON.parse(d.slice(2))}
+ async function call(method,body){
+  const t=await spAccess();
+  const r=await fetch("/api/sync",{method,headers:{Authorization:"Bearer "+t,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});
+  if(r.status===501){const e=new Error("NOSTORE");throw e}
+  if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw new Error(j.error==="too_big"?"기록이 너무 커요":"서버 "+r.status)}
+  return r.json()}
+ function bar(msg){let b=$("syncbar");if(!b){b=document.createElement("div");b.id="syncbar";b.style.cssText="position:fixed;left:10px;right:10px;bottom:90px;z-index:97;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center;font-size:14px";document.body.appendChild(b)}
+  b.innerHTML="";const s=document.createElement("span");s.style.flex="1";s.textContent=msg;const g=document.createElement("button");g.className="btn";g.textContent="새로고침";g.onclick=()=>location.reload();const x=document.createElement("button");x.className="gh";x.textContent="나중에";x.onclick=()=>b.remove();b.append(s,g,x)}
+ async function syncNow(manual){
+  if(busy)return;
+  if(typeof SPTOK==="undefined"||!SPTOK){if(manual)st("Spotify에 로그인하면 자동으로 동기화돼요.");return}
+  if(DIS&&!manual)return;
+  busy=true;dirty=false;if(manual)DIS=false;st("동기화 중…");
+  try{
+   const L=snap(),j=await call("GET");let R=null;if(j&&j.data){try{R=await dec(j.data)}catch(e){R=null}}
+   const M=(R&&R.kv)?merge(L,R):L;
+   const changed=apply(M);
+   if(!R||!R.kv||ser(M.kv)!==ser(R.kv)){await call("PUT",{data:await enc({v:1,kv:M.kv,mt:M.mt})})}
+   LAST=Date.now();try{raw.set.call(localStorage,LK,String(LAST))}catch(e){}
+   st("✓ 동기화됨 · "+new Date(LAST).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"})+(changed?` · 다른 기기 기록 ${changed}개 반영`:""));
+   if(changed){
+    if(!sessionStorage.getItem("ut_sy_rl")&&Date.now()-BOOT<15000){sessionStorage.setItem("ut_sy_rl","1");location.reload();return}
+    bar("다른 기기의 학습 기록을 가져왔어요. 새로고침하면 화면에 반영돼요.")}
+  }catch(e){
+   if(e.message==="NOSTORE"){DIS=true;st("서버에 저장소가 아직 연결되지 않았어요. (Vercel Storage에서 Upstash Redis를 연결해 주세요)")}
+   else st("동기화하지 못했어요: "+e.message+" — 잠시 뒤 자동으로 다시 시도해요.")
+  }finally{busy=false;if(dirty&&!DIS)sched()}}
+ function sched(){clearTimeout(pushT);if(DIS)return;pushT=setTimeout(()=>syncNow(false),8000)}
+ window.syncNow=()=>syncNow(true);
+ document.addEventListener("DOMContentLoaded",()=>{});
+ const btn=$("syncnow");if(btn)btn.onclick=()=>syncNow(true);
+ let started=false;
+ setInterval(()=>{if(!started&&typeof SPTOK!=="undefined"&&SPTOK){started=true;syncNow(false)}},3000);
+ document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){if(dirty)syncNow(false)}
+  else if(started&&Date.now()-LAST>60000)syncNow(false)});
+ if(LAST)st("마지막 동기화: "+new Date(LAST).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}));
+ else st("Spotify에 로그인하면 자동으로 동기화돼요.");
 })();
 </script>
 </body>
