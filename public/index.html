@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3650</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3670</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3121,7 +3121,7 @@ async function playUri(uri){
 
 /* 가사 찾기 (곡 이름·길이로 LRCLIB에서 가장 맞는 것) */
 async function loadLyricsFor(T){
- try{recAdd(T)}catch(e){}PASTED=false;const my=++LTOKEN;window.__llog&&__llog('시작 #'+my+' '+T.id.slice(0,6)+' '+(T.name||'').slice(0,12));CURTRACK=T.id;window.CURT=T;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;try{$("lyr").innerHTML="";$("kpop").hidden=true;$("lyr").scrollTop=0}catch(e){}SQUERY=T.name+" "+T.artists[0];
+ try{recAdd(T)}catch(e){}PASTED=false;const my=++LTOKEN;window.__llog&&__llog('시작 #'+my+' '+T.id.slice(0,6)+' '+(T.name||'').slice(0,12));CURTRACK=T.id;window.CURT=T;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;try{$("lyr").innerHTML="";$("kpop").hidden=true;$("lyr").scrollTop=0}catch(e){}try{const cv=$("cover");cv.style.backgroundImage=T.art?`url(${T.art})`:"";cv.style.backgroundSize="cover";if(T.art)cv.textContent="";else cv.textContent="♪"}catch(e){}SQUERY=T.name+" "+T.artists[0];
  $("qerr").hidden=true;$("tstat").textContent="가사 찾는 중…";try{$("pickbtn").hidden=false;$("pickbtn").textContent="⏳ 가사 찾는 중…"}catch(e){}
  try{
   const sv=JSON.parse(localStorage.getItem("ut_pl_"+T.id)||"null");
@@ -3132,7 +3132,10 @@ async function loadLyricsFor(T){
    $("tstat").textContent="전에 붙여 넣어 둔 가사를 불러왔어요";return;
   }
   const P=T.yt?ytParse(T.yt.title,T.yt.author):null;
-  const qlist=P?P.qs:[T.name+" "+T.artists[0],T.name];
+  const qlist=P?P.qs:(()=>{const nm=String(T.name||""),a0=(T.artists||[])[0]||"",a1=(T.artists||[])[1]||"";
+   const cl=nm.replace(/[（(][^)）]*[)）]/g," ").replace(/\s*[-–—]\s*[^-–—]*(ver\.?|version|remaster(ed)?|edit|mix|live|instrumental|from|ost|movie|size|acoustic|short)[^-–—]*[-–—]?\s*$/i," ").replace(/\s*(feat\.?|ft\.?|with)\s.*$/i," ").replace(/\s+/g," ").trim();
+   const jp=(nm.match(/[぀-ヿ一-鿿ー]+/g)||[]).join(" ").trim();
+   return [...new Set([cl+" "+a0,nm+" "+a0,cl,nm,a1?cl+" "+a1:"",jp&&jp!==cl?jp+" "+a0:"",jp&&jp!==cl?jp:""].map(x=>x.trim()).filter(Boolean))]})();
   const seen=new Map();let got=0;
   for(const q of qlist){
    if(!q)continue;const j=await api("/api/lyrics?q="+encodeURIComponent(q));
@@ -3767,6 +3770,8 @@ function tkConj(tk,j,m){const t=tk[j],sf=t.surface_form,bf=t.basic_form;if(!bf||
  else if(ns==="ば")key="ba";else if(ns==="よう")key="vol";else if(ns==="ず")key="zu";else if(ns==="ぬ")key="nu";else if(/^(れ|られ|れる|られる)$/.test(ns))key="pot";
  else if(/連用/.test(cf))key="ren";else if(/未然ウ/.test(cf))key="vol";else if(/未然/.test(cf))key="mizen";else if(/仮定/.test(cf))key="ba";else if(/命令/.test(cf))key="mei";else if(/体言|連体/.test(cf))key="rentai";else key="ren";
  return{b:bf,l:koConj(m,key)}}
+let INFLM=null;
+function buildInfl(){INFLM=new Map();VOCAB.forEach((v,i)=>{(v.pat||[]).forEach(q=>{if(q&&!INFLM.has(q))INFLM.set(q,i)})})}
 function tokPass(){
  if(!KURO||!LINES.length)return;
  if(!SHORTM)buildShort();
@@ -3801,6 +3806,37 @@ function tokPass(){
    if(e.i!==undefined)l.hits.push({s:a,e:b,i:e.i,x:sf,c:cj});else l.wh.push({s:a,e:b,k:e.k,x:sf,c:cj});
    ch=true;
   });
+  {/* 활용형: 사전에 있는 동사·い형용사가 가사에서 모양이 바뀐 경우(甘い→甘く·甘かった, 行く→行こう 등)도 표시해요 */
+   if(!INFLM)buildInfl();
+   const AUXOK=/^(て|で|た|だ|ない|なかっ|なく|ます|まし|ませ|ん|たい|たく|たかっ|ば|よう|う|ず|ぬ|れ|られ|れる|られる|せ|させ|ちゃ|じゃ|かっ|けれ|ぬ)$/;
+   const TL={"く":"~く(부사형·연결)","くて":"~くて(연결)","くない":"~くない(부정)","くなかった":"~くなかった(과거 부정)","かった":"~かった(과거)","ければ":"~ければ(가정)","くなく":"~くなく(부정 연결)","くなくて":"~くなくて(부정 연결)","さ":"~さ(명사형)","そう":"~そう(~해 보임)"};
+   l.tk.forEach((t,j)=>{
+    const sf=t.surface_form,bf=t.basic_form;
+    let vi,a=t.word_position-1,end=a+sf.length,lab=null,base=null;
+    if((t.pos==="動詞"&&t.pos_detail_1!=="非自立")||t.pos==="形容詞"){
+     if(!bf||bf==="*"||bf===sf)return;
+     vi=INFLM.get(bf);if(vi===undefined)return;
+     if(isKana(bf)&&bf.length<=2&&t.pos!=="形容詞")return;
+     base=bf;let k=j+1,n=0;
+     while(n<3&&l.tk[k]){const nx=l.tk[k];if(nx.word_position-1!==end)break;
+      const ok=AUXOK.test(nx.surface_form)&&(nx.pos==="助動詞"||(nx.pos==="助詞"&&nx.pos_detail_1==="接続助詞")||nx.basic_form==="ない"||nx.basic_form==="た");
+      if(!ok)break;end+=nx.surface_form.length;k++;n++}
+     if(t.pos==="形容詞"&&end===l.text.length-0||t.pos==="形容詞"){const nx2=l.tk[k];if(nx2&&nx2.word_position-1===end&&/^(さ|そう)$/.test(nx2.surface_form)&&!(nx2.surface_form==="そう"&&l.tk[k+1]&&/^(だ|です|な|に)$/.test(l.tk[k+1].surface_form)))end+=nx2.surface_form.length}
+     if(t.pos==="形容詞"){const stem=bf.slice(0,-1),tail=l.text.slice(a,end).slice(stem.length);lab=TL[tail]||(tail?"~"+tail+" (い형용사 활용)":"어간(~さ·~そう 앞)")}
+     else{const cj=tkConj(l.tk,j,VOCAB[vi].m);lab=cj?cj.l:"활용형"}
+    }else if(t.pos==="名詞"&&/形容動詞語幹|形容詞/.test(t.pos_detail_1||"")||t.pos==="名詞"&&INFLM.has(sf+"い")){
+     const nx=l.tk[j+1];if(!nx||nx.word_position-1!==end||!/^(さ|そう)$/.test(nx.surface_form))return;
+     vi=INFLM.get(sf+"い");if(vi===undefined)return;base=sf+"い";end+=nx.surface_form.length;lab=TL[nx.surface_form];
+    }else return;
+    const v=VOCAB[vi];if(!v||!SEL.has(v.u))return;
+    const ov=l.hits.filter(h=>a<h.e&&end>h.s);
+    if(ov.some(h=>h.i!==vi))return;
+    if(ov.length&&ov.every(h=>h.s===a&&h.e>=end))return;
+    l.hits=l.hits.filter(h=>!ov.includes(h));
+    if(l.wh.some(h=>a<h.e&&end>h.s))l.wh=l.wh.filter(h=>!(a<h.e&&end>h.s));
+    l.hits.push({s:a,e:end,i:vi,x:l.text.slice(a,end),c:{b:base,l:lab}});ch=true;
+   });
+  }
   if(SHORTF){let m;SHORTF.lastIndex=0;while((m=SHORTF.exec(l.text))){const a=m.index,b=a+m[1].length,e=SHORTM.get(m[1]);if(!e)continue;
    if(!SEL.has(e.i!==undefined?VOCAB[e.i].u:WSL[e.k].u))continue;
    if(l.hits.some(h=>a<h.e&&b>h.s)||l.wh.some(h=>a<h.e&&b>h.s))continue;
