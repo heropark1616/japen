@@ -1085,7 +1085,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
     <div id="yterr" class="note"></div>
     <div id="tstat" class="note"></div>
     <div id="furistat" class="sm"></div>
-    <div id="nopl" class="row" hidden><button class="gh sb" id="ytfind">🔎 YouTube에서 찾기</button><button class="gh sb" id="ytclip">📋 복사한 링크로 재생</button></div>
+    <div id="nopl" class="row" hidden><button class="gh sb" id="ytfind">🔎 YouTube에서 찾기</button><button class="gh sb" id="ytmfind">🎵 YouTube Music에서 찾기</button><button class="gh sb" id="ytclip">📋 복사한 링크로 재생</button></div>
    </aside>
    <section class="stage" id="stage"><div id="lyr"></div><button id="lback" type="button">↓ 현재 가사로</button><div id="curvoc" hidden></div><div class="lsz" aria-label="가사 글자 크기"><button id="lsm" aria-label="가사 작게">−</button><button id="lsp" aria-label="가사 크게">+</button></div></section>
   </div>
@@ -1205,7 +1205,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1120</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2546,6 +2546,7 @@ function syncNopl(){$("nopl").hidden=!!CURTRACK}
 $("relyr").onclick=()=>{pickCollapse(false);const q=(SQUERY||STITLE||"").trim();$("q")&&($("q").value=q);doLyricSearch(q);try{$("reslist").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}};
 $("utfind").onclick=()=>{const t=($("ptitle").value||SQUERY||STITLE||"").trim();window.open("https://utaten.com/search?title="+encodeURIComponent(t),"_blank","noopener")};
 $("ytfind").onclick=()=>{const q=(SQUERY||STITLE||"").trim();window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q+" 歌詞"),"_blank","noopener")};
+$("ytmfind").onclick=()=>{const q=(SQUERY||STITLE||"").trim();window.open("https://music.youtube.com/search?q="+encodeURIComponent(q),"_blank","noopener")};
 $("ytclip").onclick=async()=>{
  try{const t=await navigator.clipboard.readText(),id=ytId((t||"").trim());
   if(!id){spMsg("복사한 링크가 YouTube 링크가 아니에요. YouTube에서 영상 링크를 복사해 주세요.");return}
