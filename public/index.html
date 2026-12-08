@@ -790,7 +790,7 @@ body.hasmini #minihandle{display:block}
 /* ===== 모바일 재생 화면: 컴팩트(애플 뮤직식) ===== */
 @media (max-width:600px){
  #p-song>.card:first-child{padding:10px 14px!important;margin-bottom:8px!important;border-radius:18px!important}
- #p-song>.card:first-child h2{font-size:15px!important}
+ #p-song>.card:first-child h2{font-size:19px!important}
  #p-song>.card:first-child .gh{font-size:13px!important;padding:6px 12px!important}
  .np.card{display:grid!important;grid-template-columns:64px minmax(0,1fr);gap:8px 12px!important;padding:12px 14px!important;border-radius:22px!important;align-items:center}
  .np.card>*{grid-column:1/-1}
@@ -1338,7 +1338,7 @@ button,.gh{font-weight:600}
 <!-- ===== 곡 ===== -->
 <div id="p-song" role="tabpanel">
  <section class="card">
-  <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">곡 고르기</h2><button class="gh" id="pickbtn" hidden>🔎 곡 바꾸기</button></div>
+  <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">🎵 곡 고르기</h2><button class="gh" id="pickbtn" hidden>🔎 곡 바꾸기</button></div>
   <div id="qerr" class="err" hidden></div>
   <div id="pickbody">
   <div id="spbox"></div>
@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3020</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5755,6 +5755,32 @@ body.mood .card .sm,body.mood #homecard .hmt>span{color:rgba(245,245,247,.72)}
 .cxm[open]>summary::after{transform:rotate(90deg)}
 .cxm button{max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;line-height:1.35}
 .cxm .exbox{margin-top:6px}
+#mc{width:min(440px,100%)!important;padding:22px 20px 18px!important}
+#mw{font-size:44px!important;margin:4px 0 2px!important}
+#mr{min-height:1.2em!important;font-size:16px}
+#mm{min-height:1.4em!important;font-size:19px;margin:4px 0 8px!important}
+#mn{font-size:13px}
+#mc .cxm{margin-top:6px}
+#mc .cxm[open]{max-height:46vh;overflow:auto}
+#mwhere{display:flex;flex-direction:column;align-items:stretch}
+#mr:empty,#mm:empty{display:none!important;min-height:0!important;margin:0!important}
+#mm{margin:6px 0 4px!important}
+#mc .cxm summary{padding:8px 0;font-size:13px}
+#mc .row{margin-top:10px}
+#mc{padding:20px 18px 16px!important}
+h2{font-size:19px!important}
+.item:has(>.bar){border:0!important;border-radius:14px!important;background:var(--glx2)!important}
+.minis{margin-top:6px!important}
+#mylist,#recent{margin-top:6px!important}
+#mylist>summary,#recent>summary{padding:6px 2px}
+#spbox>details>summary,#pastebox>summary,#ytbox>summary{display:inline-flex!important;align-items:center;min-height:40px;padding:0 16px!important;border-radius:99px;font-size:14px;font-weight:700;box-sizing:border-box}
+#mylist>summary,#recent>summary{display:flex;align-items:center;min-height:40px;padding:0 4px}
+#spbox>details>summary,#pastebox>summary,#ytbox>summary{background:rgba(120,120,128,.12)!important;width:fit-content}
+#mylist>summary::before,#recent>summary::before{content:"›";margin-right:6px;transition:transform .2s}
+#mylist[open]>summary::before,#recent[open]>summary::before{transform:rotate(90deg)}
+#spbox>details>summary,#pastebox>summary,#ytbox>summary{border-radius:99px!important;margin:0!important;padding:0 16px!important}
+#spbox>details>summary,#pastebox>summary,#ytbox>summary{min-height:40px!important;height:40px!important;display:inline-flex!important;align-items:center!important}
+#spbox>details,#pastebox,#ytbox{margin:0 0 8px!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
