@@ -993,8 +993,19 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
 .ytitem b{font-size:14px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ytitem small{font-size:12px;color:var(--mute)}
 
-.plusb{flex:none;width:32px;height:32px;border-radius:50%;font-size:22px;line-height:1;display:inline-grid;place-items:center;padding:0;background:var(--soft);border:0;color:inherit}
-.plusb.on{background:var(--accent,#7a5cff);color:#fff}
+.tport{position:relative}
+.tport .plusb{position:absolute;right:0;top:50%;transform:translateY(-50%);width:34px;height:34px;padding:0;border-radius:50%;background:rgba(255,255,255,.18)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);transition:background .25s,transform .15s}
+.tport .plusb:active{transform:translateY(-50%) scale(.9)}
+.tport .plusb.on{background:var(--ink)!important;color:var(--bg)}
+.tport .plusb.on svg{transform:rotate(45deg);transition:transform .3s}
+.tport .plusb svg{transition:transform .3s}
+.np #seek{-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--p,0%),rgba(128,128,128,.3) var(--p,0%));outline:none}
+.np #seek::-webkit-slider-thumb{-webkit-appearance:none;width:0;height:0;border-radius:50%;background:var(--ink);transition:all .15s}
+.np #seek:active::-webkit-slider-thumb{width:14px;height:14px}
+.np #seek::-moz-range-thumb{width:0;height:0;border:0;background:#fff}
+.np #seek::-moz-range-track{background:rgba(128,128,128,.3);height:5px;border-radius:3px}
+.seekrow{align-items:center}
+.seekrow .sm{font-size:11.5px;opacity:.7}
 #plsheet{position:fixed;inset:0;z-index:61;display:flex;align-items:flex-end;justify-content:center}#plsheet[hidden]{display:none}
 #plsheet .shbg{position:absolute;inset:0;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 #plsheet .shcard{position:relative;width:min(560px,100%);max-height:86svh;overflow:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));animation:shup .35s var(--ap,ease) both}
@@ -1123,12 +1134,12 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
     <div class="ctrl seekrow">
      <span class="sm" id="tm0">0:00</span>
      <input type="range" id="seek" min="0" max="1000" value="0" disabled>
-     <span class="sm" id="tm1">0:00</span><button class="ib plusb" id="plplus" aria-label="플레이리스트에 담기" title="플레이리스트에 담기">＋</button>
+     <span class="sm" id="tm1">0:00</span>
     </div>
     <div class="tport">
      <button class="ib" id="b5m" aria-label="5초 뒤로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 1-7.1 5.1"/><path d="M12 1.5 8.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button>
      <button class="pp" id="pp" aria-label="재생/일시정지" disabled></button>
-     <button class="ib" id="b5p" aria-label="5초 앞으로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 0 7.1 5.1"/><path d="M12 1.5 15.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button>
+     <button class="ib" id="b5p" aria-label="5초 앞으로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 0 7.1 5.1"/><path d="M12 1.5 15.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button><button class="ib plusb" id="plplus" aria-label="플레이리스트에 담기" title="플레이리스트에 담기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     </div>
     <div class="ctl">
      <input type="checkbox" id="showko" checked hidden><button class="gh" id="kotog" aria-pressed="true">한글 해석 ON</button><button class="gh" id="furitog" aria-pressed="true">후리가나 ON</button><button class="gh" id="kjtog" aria-label="한자 표시 전환">한자 ON</button>
@@ -1265,7 +1276,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1355</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1410</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4623,5 +4634,6 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  setInterval(upd,1200);render();
 })();
 </script>
+<script>(function(){const k=document.getElementById('seek');if(!k)return;const f=()=>{k.style.setProperty('--p',(k.value/(k.max||1000)*100)+'%')};setInterval(f,200);k.addEventListener('input',f)})()</script>
 </body>
 </html>
