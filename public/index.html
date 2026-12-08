@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3180</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3190</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4778,21 +4778,18 @@ function stepType(st){return new Promise(res=>{
  setTimeout(()=>{try{inp.focus()}catch(e){}},80);LABORT=()=>res(null)})}
 
 /* --- 경로 화면 --- */
-let PATHOPEN=false;
 function secHTML(P,title,color,L){
- let cur=true,rows="",done=0,hasCur=false;
+ let cur=true,h=`<div class="phead" style="background:${color}">${esc(title)}</div><div class="ptrack">`;
  L.forEach((l,i)=>{
-  const st=P.done[l.id]||0,unlocked=i===0||P.done[L[i-1].id],isCur=unlocked&&!st&&cur;if(isCur){cur=false;hasCur=true}if(st)done++;
-  const ic=l.kind==="w"?(l.id.includes("ws")?"📝":"📘"):l.kind==="s"?"💬":l.kind==="v"?"🔤":l.kind==="n"?"🔢":"🔁";
-  const tail=st?"⭐".repeat(st):unlocked?(isCur?"시작":"›"):"🔒";
-  rows+=`<button class="pn pr ${st?"done":""} ${isCur?"cur":""} ${unlocked?"":"lock"}" data-l="${l.id}" ${unlocked?"":"disabled"}><span class="pri">${ic}</span><span class="prt"><b>${esc(l.title)}</b>${l.sub?`<span>${esc(l.sub)}</span>`:""}</span><span class="prs">${tail}</span></button>`;
+  const st=P.done[l.id]||0,unlocked=i===0||P.done[L[i-1].id],isCur=unlocked&&!st&&cur;if(isCur)cur=false;
+  const off=[0,36,54,36][i%4],ic=l.kind==="w"?(l.id.includes("ws")?"📝":"📘"):l.kind==="s"?"💬":l.kind==="v"?"🔤":l.kind==="n"?"🔢":"🔁";
+  h+=`<div class="pn-row" style="margin-left:${off}px"><button class="pn ${st?"done":""} ${isCur?"cur":""} ${unlocked?"":"lock"}" data-l="${l.id}" ${unlocked?"":"disabled"} style="--c:${color}">${unlocked?ic:"🔒"}</button><div><b>${esc(l.title)}</b>${l.sub?`<span class="sm"> · ${esc(l.sub)}</span>`:""}<div class="sm">${st?"⭐".repeat(st)+"☆".repeat(3-st):unlocked?(isCur?"시작하기":"도전"):"이전 레슨을 끝내세요"}</div></div></div>`;
  });
- const open=hasCur&&!PATHOPEN;if(open)PATHOPEN=true;
- return `<details class="psec"${open?" open":""}><summary><b>${esc(title)}</b><span>${done}/${L.length}</span></summary><div class="pgrp">${rows}</div></details>`;
+ return h+`</div>`;
 }
 function renderPath(){
  const root=$("pathbox");if(!root||!VOCAB.length)return;
- PATHOPEN=false;const P=pathGet(),lv=Math.floor(P.xp/100)+1;
+ const P=pathGet(),lv=Math.floor(P.xp/100)+1;
  let h=`<div class="pst"><span class="pill">Lv ${lv}</span><div class="gbar" style="flex:1;margin:0"><i style="width:${P.xp%100}%"></i></div><span class="sm">${P.xp%100}/100 XP</span></div>`;
  const wm=wmGet(),wk=allWords().filter(v=>wm[kkey(v)]!==undefined&&wm[kkey(v)]<=2).sort((a,b)=>wm[kkey(a)]-wm[kkey(b)]);
  h+=`<div class="pnode weak ${wk.length?"":"off"}" id="pweak"><button class="pn0" aria-label="약한 단어">💪</button><div><b>약한 단어 복습</b><div class="sm">${wk.length?`틀리기 쉬운 단어 ${Math.min(8,wk.length)}개로 연습해요`:"레슨을 하다 보면 약한 단어가 여기 모여요"}</div></div></div>`;
