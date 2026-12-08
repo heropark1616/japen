@@ -1305,7 +1305,7 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1730</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1745</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2209,8 +2209,8 @@ function notesCloze(b){
   for(const c of pick){
    if(qs.length>=5)break;if(used.has(c.li))continue;used.add(c.li);
    const L=LINES[c.li];const ans=c.h.x;const hasK=/[一-龥]/.test(ans);
-   const pool=VOCAB.filter(v=>SEL.has(v.u)&&v.w0.length>=2&&v.w0!==ans&&!v.w0.includes("～")&&(/[一-龥]/.test(v.w0)===hasK)).map(v=>v.w0);
-   const wr=[...new Set(pool)].sort(()=>Math.random()-.5).slice(0,3);if(wr.length<3)continue;
+   const pool=VOCAB.filter(v=>v.w0.length>=2&&v.w0!==ans&&!v.w0.includes("～")&&(/[一-龥]/.test(v.w0)===hasK));
+   const wr=confusable(VOCAB[c.h.i],pool,3,x=>x.w0).map(x=>x.w0);if(wr.length<3)continue;
    const ch=[...wr,ans].sort(()=>Math.random()-.5);
    qs.push({q:L.text.slice(0,c.h.s)+"＿＿＿"+L.text.slice(c.h.e),ko:L.ko||"",choices:ch,answer:ch.indexOf(ans),why:`정답: ${ans} (${VOCAB[c.h.i].m}) · ${VOCAB[c.h.i].u}과`});
   }
@@ -2416,7 +2416,7 @@ function renderQuiz(box,qs,title,onAns){
 function meaningQuiz(pool,all){
  const pick=[...pool].sort(()=>Math.random()-.5).slice(0,5);
  return pick.map(i=>{
-  const wrong=[...all.filter(j=>j!==i&&VOCAB[j].m!==VOCAB[i].m)].sort(()=>Math.random()-.5).slice(0,3).map(j=>VOCAB[j].m);
+  const wrong=confusable(VOCAB[i],VOCAB,3,x=>sameMean(x.m,VOCAB[i].m)?null:x.m).map(x=>x.m);
   const ch=[...wrong,VOCAB[i].m].sort(()=>Math.random()-.5);
   return{q:VOCAB[i].w+(VOCAB[i].r!==VOCAB[i].w?`  (${VOCAB[i].r})`:""),ko:"뜻을 고르세요",choices:ch,answer:ch.indexOf(VOCAB[i].m),why:`${VOCAB[i].w} = ${VOCAB[i].m}`};
  });
@@ -3952,8 +3952,7 @@ function vocabQ(i,kind,U){
  const v=VOCAB[i],key=kind==="vk"?x=>x.w:x=>x.m;
  let pool=VOCAB.map((x,k)=>k).filter(k=>k!==i&&VOCAB[k].m!==v.m&&VOCAB[k].w!==v.w&&U.has(VOCAB[k].u));
  if(pool.length<6)pool=VOCAB.map((x,k)=>k).filter(k=>k!==i&&VOCAB[k].m!==v.m&&VOCAB[k].w!==v.w);
- const same=shuf(pool.filter(k=>VOCAB[k].pos===v.pos&&!!VOCAB[k].g===!!v.g)),seen=new Set([key(v)]),ds=[];
- for(const k of [...same,...shuf(pool)]){const t=key(VOCAB[k]);if(!seen.has(t)){seen.add(t);ds.push(t)}if(ds.length===3)break}
+ const ds=confusable(v,pool.map(k=>VOCAB[k]),3,x=>{const t=key(x);if(!t||t===key(v))return null;if(kind!=="vk"&&sameMean(x.m,v.m))return null;return t}).map(key);
  if(ds.length<3)return null;
  const ans=key(v),c=shuf([...ds,ans]),why=`${v.w}${v.r!==v.w?" ("+v.r+")":""} = ${v.m}`,rd=v.r||v.w;
  if(kind==="vw")return{q:v.w+(v.r!==v.w?`  (${v.r})`:""),ko:"뜻을 고르세요",choices:c,answer:c.indexOf(ans),why,say:rd,u:v.u,t:"vw"};
@@ -4105,7 +4104,23 @@ function lessonsOf(u){
  return L;
 }
 /* --- 문제 만들기 --- */
-function distract(v,key,n=3){const P=[...shuf(uWords(v.u)),...shuf(VOCAB.map((x,i)=>i))],seen=new Set([v[key]]),o=[];for(const i of P){const t=VOCAB[i][key];if(t&&!seen.has(t)){seen.add(t);o.push(t)}if(o.length===n)break}return o}
+/* 헷갈리는 보기 고르기: 품사·활용 종류·읽기(앞뒤 글자)·한자·한국어 뜻이 비슷한 단어를 우선 */
+function simScore(a,b){let s=0;
+ if(a.pos&&a.pos===b.pos)s+=3;
+ if(!!a.g===!!b.g)s+=1.5;if(a.g&&a.g===b.g)s+=1;
+ if(a.u===b.u)s+=.8;
+ const ra=a.r||"",rb=b.r||"";let p=0;while(p<ra.length&&p<rb.length&&ra[p]===rb[p])p++;
+ let q=0;while(q<ra.length-p&&q<rb.length-p&&ra[ra.length-1-q]===rb[rb.length-1-q])q++;
+ s+=Math.min(p,3)*1.4+Math.min(q,3)*1.0;
+ const A=new Set([...ra]),B=new Set([...rb]);let it=0;A.forEach(c=>{if(B.has(c))it++});s+=4*it/Math.max(1,A.size+B.size-it);
+ s-=Math.min(3,Math.abs(ra.length-rb.length))*.5;
+ const wa=a.w0||a.w||"",wb=b.w0||b.w||"";if([...wa].some(c=>KJ.test(c)&&wb.includes(c)))s+=4;
+ const ka=new Set([...String(a.m||"")].filter(c=>/[가-힣]/.test(c))),kb=new Set([...String(b.m||"")].filter(c=>/[가-힣]/.test(c)));let ki=0;ka.forEach(c=>{if(kb.has(c))ki++});s+=Math.min(ki,3)*1.2;
+ return s}
+function simSort(v,arr){return arr.filter(x=>x!==v).map(x=>({x,s:simScore(v,x)+Math.random()*1.5})).sort((p,q)=>q.s-p.s).map(o=>o.x)}
+function confusable(v,cands,n,uniq){const out=[],seen=new Set();for(const x of simSort(v,cands)){const t=uniq(x);if(!t||seen.has(t))continue;seen.add(t);out.push(x);if(out.length===n)break}return out}
+const sameMean=(a,b)=>{a=String(a||"");b=String(b||"");return a===b||a.includes(b)||b.includes(a)};
+function distract(v,key,n=3){const base=v[key];return confusable(v,VOCAB,n,x=>{const t=x[key];if(!t||t===base)return null;if(key==="m"&&sameMean(x.m,v.m))return null;return t}).map(x=>x[key])}
 const why=v=>`${v.r}${v.w!==v.r?" ("+v.w+")":""} = ${v.m}`;
 let EXC=null;
 function exIndex(){if(EXC)return EXC;EXC=[];if(DLG)for(let u=1;u<=8;u++)allLines(u).forEach(l=>{if(l.ja&&l.ko&&l.ja.length<=34&&l.ko.length<=44)EXC.push(l)});return EXC}
@@ -4117,7 +4132,7 @@ const allWords=()=>{const a=[...VOCAB];Object.keys((WS.units)||{}).forEach(u=>a.
 function stIntro(v){return{t:"intro",v,k:kkey(v),ex:exOf(v)}}
 function stInfo(title,html){return{t:"info",title,html}}
 function stCloze(v,pool){const e=exOf(v);if(!e)return null;const sentence=e.l.ja.replace(e.key,"＿＿");const useW=e.key===v.w;
- const d=[];for(const x of shuf(pool)){const t=useW?x.w:x.r;if(t&&t!==e.key&&!d.includes(t)&&!e.l.ja.includes(t)&&(useW?x.w!==x.r:true)){d.push(t)}if(d.length===3)break}if(d.length<3)return null;
+ const d=[];for(const x of simSort(v,pool)){const t=useW?x.w:x.r;if(t&&t!==e.key&&!d.includes(t)&&!e.l.ja.includes(t)&&(useW?x.w!==x.r:true)){d.push(t)}if(d.length===3)break}if(d.length<3)return null;
  const c=shuf([...d,e.key]);return{t:"mc",ask:"빈칸에 알맞은 말은?",q:sentence,sub:e.l.ko,choices:c,answer:c.indexOf(e.key),why:`${e.l.ja} = ${e.l.ko}`,sayOk:e.l.ja,k:kkey(v),small:true}}
 function stMeaning(v){const c=shuf([...distract(v,"m"),v.m]);return{k:kkey(v),t:"mc",ask:"이 단어의 뜻은?",q:v.r,sub:v.w!==v.r?v.w:"",say:v.r,choices:c,answer:c.indexOf(v.m),why:why(v)}}
 function stReading(v){const c=shuf([...distract(v,"r"),v.r]);return{k:kkey(v),t:"mc",ask:"일본어로 알맞은 것은?",q:v.m,choices:c,answer:c.indexOf(v.r),why:why(v),sayOk:v.r}}
