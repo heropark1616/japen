@@ -1242,7 +1242,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1105</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1120</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2392,6 +2392,7 @@ function loadYT(){
  return YTR;
 }
 function ytOff(){
+ YTSEQ++;
  if(!ytMode)return;ytMode=false;
  try{YTP&&YTP.pauseVideo()}catch(e){}
  $("ytwrap").hidden=true;document.body.classList.remove("ytm");
@@ -2418,8 +2419,11 @@ function ytParse(title,author){
 function cleanYtTitle(t){
  return t.replace(/[【\[\(（][^】\]\)）]*(official|mv|music video|lyric|audio|歌詞|公式|リリック|full|ver\.?|short|live|cover|ミュージックビデオ)[^】\]\)）]*[】\]\)）]/ig,"").replace(/\s+/g," ").trim();
 }
+let YTSEQ=0;
 async function mountYT(id){
+ const my=++YTSEQ;PEND=null;LASTCHG=Date.now();
  await loadYT();
+ if(my!==YTSEQ)return;
  try{if(!SPS.paused){if(ACTSDK&&SPP)SPP.pause();else if(SPTOK)spApi("/me/player/pause",{method:"PUT"}).catch(()=>{})}}catch(e){}
  ytMode=true;$("ytwrap").hidden=false;document.body.classList.add("ytm");
  if(YTP&&YTP.loadVideoById)YTP.loadVideoById(id);
@@ -2431,8 +2435,11 @@ async function mountYT(id){
   try{const d=YTP.getVideoData();if(d&&d.title&&d.video_id===id){title=d.title;author=d.author||""}dur=YTP.getDuration()||0}catch(e){}
   if(title&&dur>0)break;
  }
+ if(my!==YTSEQ)return;
  if(!title){const oi=await infoP;if(oi){title=oi.title||"";author=oi.author||author}}
+ if(my!==YTSEQ)return;
  if(!dur){try{dur=YTP.getDuration()||0}catch(e){}}
+ if(my!==YTSEQ||!ytMode)return;
  const yp=ytParse(title,author);
  const name=yp.clean||"YouTube 영상";
  const artist=yp.au;
@@ -2742,7 +2749,7 @@ function renderRecent(){
   const li=document.createElement("li");li.style.cursor="pointer";
   li.innerHTML=`<span class="who">${T.art?`<img src="${esc(T.art)}" alt="">`:""}<span><b>${esc(T.name)}</b><br><span class="sm">${esc((T.artists||[]).join(", "))}</span></span></span><span class="row" style="gap:6px;flex:none"><button class="btn">▶</button><button class="gh recx" title="목록에서 지우기" aria-label="목록에서 지우기">✕</button></span>`;
   li.querySelector(".recx").onclick=e=>{e.stopPropagation();recSet(recGet().filter(x=>x.id!==T.id))};
-  li.onclick=async()=>{if(T.lyric){pickLyric({id:T.lyric,title:T.name,artist:(T.artists||[])[0]||""});return}pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}loadLyricsFor(T);try{await playUri(T.uri)}catch(e){spMsg(playErr(e))}};
+  li.onclick=async()=>{if(T.lyric){pickLyric({id:T.lyric,title:T.name,artist:(T.artists||[])[0]||""});return}pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}pendTrack(T.id);loadLyricsFor(T);try{await playUri(T.uri)}catch(e){PEND=null;spMsg(playErr(e))}};
   L.appendChild(li);
  });
 }
@@ -2751,8 +2758,9 @@ async function pickTrack(t){
  $("qerr").hidden=true;spMsg("");
  if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}
  const T=trackInfo(t);
+ pendTrack(T.id);
  loadLyricsFor(T);
- try{await playUri(T.uri)}catch(e){spMsg(playErr(e))}
+ try{await playUri(T.uri)}catch(e){PEND=null;spMsg(playErr(e))}
 }
 function playErr(e){
  if(e.status===404)return "재생할 기기를 못 찾았어요. 잠시 뒤 다시 누르거나, Spotify 앱에서 아무 곡이나 한 번 재생한 뒤 시도해 주세요.";
@@ -2821,8 +2829,11 @@ function noLyrics(T){
 }
 
 /* 재생 상태 (Web Playback SDK + Spotify 재생 상태 조회) */
+let PEND=null,LASTCHG=0;
+function pendTrack(id){PEND={id,until:Date.now()+6000};LASTCHG=Date.now()}
 function applyState(T,pos,paused,viaSdk,lat){
  if(ytMode)return;
+ if(PEND){if(Date.now()>PEND.until)PEND=null;else if(T.id&&T.id!==PEND.id)return;else if(T.id===PEND.id)PEND=null}
  ACTSDK=viaSdk;
  if(!paused&&lat>0)pos+=Math.min(lat,1500);
  if(!paused&&!SPS.paused&&!SEEKING&&T.id===CURTRACK){const df=pos-pTime()*1000;if(Math.abs(df)<350)pos=pTime()*1000+df*.3}
@@ -2854,7 +2865,7 @@ async function startSpotify(){
   SPP.addListener("ready",({device_id})=>{DEVID=device_id});
   SPP.addListener("not_ready",()=>{DEVID=null});
   SPP.addListener("player_state_changed",st=>{
-   if(!st||!st.track_window||!st.track_window.current_track)return;
+   if(!st||!st.track_window||!st.track_window.current_track||st.loading)return;
    applyState(trackInfo(st.track_window.current_track),st.position,st.paused,true,st.timestamp?Date.now()-st.timestamp:0);
   });
   SPP.addListener("initialization_error",()=>spMsg("이 브라우저에서는 Spotify 웹 플레이어를 쓸 수 없어요. Spotify 앱에서 재생하면 가사가 따라와요."));
@@ -2867,6 +2878,7 @@ async function pollState(){
  if(!SPTOK||document.hidden&&!ACTSDK&&!CURTRACK)return;
  try{
   const t0=Date.now();const j=await spApi("/me/player");
+  if(t0<LASTCHG)return;
   if(!j||!j.item||j.item.type!=="track")return;
   if(ACTSDK&&DEVID&&j.device&&j.device.id===DEVID)return;
   applyState(trackInfo(j.item),j.progress_ms||0,!j.is_playing,false,(Date.now()-t0)/2);
