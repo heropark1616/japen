@@ -1445,9 +1445,9 @@ button,.gh{font-weight:600}
   <div id="dlg" class="dlg"></div></section>
  <section class="card usec" data-sec="kok"><h2>🎯 말하기 콕! 핵심 표현 <span class="sm">(장면별 짧은 대화)</span></h2><div id="kok" class="dlg"></div></section>
  <section class="card usec" data-sec="gram"><h2>📐 문법 정리</h2><div id="gram"></div><div id="vtab" hidden></div><button class="gh" id="gotoverb" onclick="showTab('verb')">🔤 동사 활용표는 동사 탭에서 봐요 ›</button></section>
- <section class="card usec" data-sec="exam"><h2>📝 교과서식 문제</h2>
+ <section class="card usec" data-sec="exam"><h2>📝 정리하며 확인하기 <button class="gh" style="font-size:13px" onclick="showTab('exam')">모의시험은 시험 탭 ›</button></h2>
   <p class="note" style="margin-top:0">빈칸 채우기·뜻 고르기·대답 고르기·듣고 고르기·문법 문제를 섞어서 8문제가 나와요. 틀린 문제는 오답 노트에 모여요.</p>
-  <div class="row"><button class="btn" id="tq">8문제 풀기</button><button class="btn" id="tlisten">🎧 듣기 10문제</button><button class="gh" id="twrong">오답 노트</button></div>
+  <div class="row" id="utq"><button class="btn" id="tq">8문제 풀기</button><button class="btn" id="tlisten">🎧 듣기 10문제</button><button class="gh" id="twrong">오답 노트</button></div>
   <div id="tqbox" class="quiz" hidden></div></section>
  <section class="card usec" data-sec="vocab">
   <h2>단어·표현 <button class="gh" style="font-size:13px" onclick="showTab('vocab')">카드·퀴즈는 단어 탭 ›</button></h2>
@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2910</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4245,12 +4245,15 @@ function vocabQ(i,kind,U){
  if(kind==="vk")return{vi:i,q:v.m,ko:"알맞은 일본어를 고르세요",choices:c,answer:c.indexOf(ans),why,u:v.u,t:"vk"};
  return{vi:i,q:"🎧 듣고 뜻을 고르세요 (🔊를 눌러요)",ko:"들은 단어의 뜻은?",choices:c,answer:c.indexOf(ans),why,say:rd,u:v.u,t:"vl"};
 }
+let QBANK=[];fetch("qbank.json").then(r=>r.json()).then(j=>{QBANK=j}).catch(()=>{});
+function bankQs(U,n){return shuf(QBANK.filter(x=>U.has(x.u))).slice(0,n).map(x=>{const a=x.c[0],c=shuf(x.c);return{q:x.q,ko:x.ko,choices:c,answer:c.indexOf(a),why:x.why}})}
 function makeMock(U,N){
+ const nb=Math.min(Math.round(N*.55),QBANK.filter(x=>U.has(x.u)).length),bq=bankQs(U,nb);N=N-bq.length;
  const nv=DLG?Math.round(N*.4):N,ns=N-nv;let qs=[];
  if(DLG&&ns>0){let s=[];[...U].forEach(u=>{s=s.concat(makeExam(u,Math.ceil(ns/U.size)+2))});s=shuf(s).filter((x,i,a)=>a.findIndex(y=>y.q===x.q)===i);qs=s.slice(0,ns)}
  const vs=shuf(VOCAB.map((v,i)=>i).filter(i=>U.has(VOCAB[i].u))),kd=["vw","vk","vl"];let k=0;
  while(qs.length<N&&k<vs.length){const q=vocabQ(vs[k],kd[k%3],U);k++;if(q)qs.push(q)}
- return shuf(qs).slice(0,N);
+ return shuf(qs.slice(0,N).concat(bq));
 }
 const exHist=()=>{try{return JSON.parse(localStorage.getItem(EXK)||"[]")}catch(e){return[]}};
 function renderExamHome(){
@@ -5718,6 +5721,7 @@ button.pn.pr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)!impo
 .sumans,.sumpool{align-items:flex-end}
 #utools{display:none!important}
 @media (max-width:600px){#srsbar{flex-wrap:wrap!important}#srsgo{flex:1 1 auto;white-space:normal!important;text-align:center}#srsbar #streak{flex-basis:100%}}
+#utq,#tqbox,[data-sec="exam"]>.note{display:none!important}#pweak{display:none!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
