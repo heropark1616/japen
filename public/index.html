@@ -1531,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3450</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3460</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4663,13 +4663,14 @@ const gKey=v=>{let h=kHira(v.r);return h.replace(/[ぁぃぅぇぉゃゅょっ�
 const GROW=[["あ","あいうえお"],["か","かきくけこがぎぐげご"],["さ","さしすせそざじずぜぞ"],["た","たちつてとだぢづでど"],["な","なにぬねの"],["は","はひふへほばびぶべぼぱぴぷぺぽ"],["ま","まみむめも"],["や","やゆよ"],["ら","らりるれろ"],["わ","わをん"]];
 const gRow=v=>{const c=gKey(v)[0]||"";const r=GROW.find(([,cs])=>cs.includes(c));return r?r[0]+"행":"기타"};
 const gSort=a=>a.slice().sort((x,y)=>gKey(x).localeCompare(gKey(y),"ja"));
+const uSort=a=>a.map((v,i)=>[v,i]).sort((x,y)=>((x[0].u||0)-(y[0].u||0))||((x[0].p||0)-(y[0].p||0))||(x[1]-y[1])).map(z=>z[0]);
 function hubWords(){
  const wm=wmGet();let L=allWords().filter(v=>SEL.has(v.u));
  if(VHF==="new")L=L.filter(v=>!KNOWN.has(kkey(v)));
  else if(VHF==="weak")L=L.filter(v=>wm[kkey(v)]!==undefined&&wm[kkey(v)]<=2);
  else if(VHF==="ws")L=L.filter(v=>v.ws||v.wk);
  if(VHQ){const q=VHQ.trim();L=L.filter(v=>(v.w0||v.w).includes(q)||v.r.includes(q)||v.m.includes(q))}
- if(VSORT==="aiueo")L=gSort(L);
+ L=VSORT==="aiueo"?gSort(L):uSort(L);
  return L}
 function hubRow(v,onTog){const k=kkey(v),on=KNOWN.has(k);const d=document.createElement("div");d.className="hrow"+(on?" done":"");
  d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(v.w)}</b>${v.w!==v.r?`<span class="hr">${esc(v.r)}</span>`:""}${(v.w0||v.w)!==v.r&&!KJON&&(v.w0||v.w)!==v.w?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}</div><div class="hm">${esc(mText(v))}</div></div><span class="hu">${v.ws?"학습지":v.u+"과"+(v.wk?" 📝":"")}</span><button class="gh hs" aria-label="듣기">🔊</button>`;
@@ -4696,7 +4697,7 @@ function renderVocabHub(){
  $("vhles").onclick=()=>{const l=shuf(hubWords().filter(v=>!KNOWN.has(kkey(v)))).slice(0,10);const ws=l.length>=4?l:shuf(hubWords()).slice(0,10);if(ws.length>=4)runLesson({id:"hub-w",kind:"k",title:"단어 집중",words:ws});else alert("단어가 너무 적어요. 범위나 필터를 바꿔 보세요.")}}
 function renderVerbHub(){
  const box=$("bhub");if(!box||!VOCAB.length)return;
- const all=VOCAB.filter(v=>v.g&&vconj(v)&&SEL.has(v.u)),L=(VSORT==="aiueo"?gSort:(a=>a))(all.filter(v=>!VBG||v.g===VBG)),kn=all.filter(v=>KNOWN.has(kkey(v))).length;
+ const all=VOCAB.filter(v=>v.g&&vconj(v)&&SEL.has(v.u)),L=(VSORT==="aiueo"?gSort:uSort)(all.filter(v=>!VBG||v.g===VBG)),kn=all.filter(v=>KNOWN.has(kkey(v))).length;
  box.innerHTML=`<h2>🔤 동사 모아서 외우기</h2><p class="note" style="margin-top:0">동사만 따로 모아, 뜻과 활용(ます·ない·て형)을 같이 외워요.</p>
  <div class="item"><b>외운 동사 ${kn} / ${all.length}</b><div class="bar"><i style="width:${all.length?Math.round(kn/all.length*100):0}%"></i></div></div>
  <div class="seg" id="bhg">${[[0,"전체"],[1,"1류"],[2,"2류"],[3,"3류"]].map(([g,t])=>`<button data-g="${g}" aria-selected="${VBG===g}">${t}</button>`).join("")}</div>
