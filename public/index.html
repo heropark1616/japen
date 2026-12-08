@@ -1531,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3480</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3490</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4675,7 +4675,11 @@ function hubWords(){
 function hubRow(v,onTog){const k=kkey(v),on=KNOWN.has(k);const d=document.createElement("div");d.className="hrow"+(on?" done":"");
  d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(v.w)}</b>${v.w!==v.r?`<span class="hr">${esc(v.r)}</span>`:""}${(v.w0||v.w)!==v.r&&!KJON&&(v.w0||v.w)!==v.w?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}</div><div class="hm">${esc(mText(v))}</div></div><span class="hu">${v.ws?"학습지":v.u+"과"+(v.wk?" 📝":"")}</span><button class="gh hs" aria-label="듣기">🔊</button>`;
  d.querySelector(".hk").onclick=()=>{KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();onTog()};
- d.querySelector(".hs").onclick=()=>speak(v.r);return d}
+ d.querySelector(".hs").onclick=e=>{e.stopPropagation();speak(v.r)};
+ d.style.flexWrap="wrap";d.style.cursor="pointer";
+ d.onclick=e=>{if(e.target.closest("button"))return;let x=d.querySelector(".hdet");if(x){x.remove();d.classList.remove("open");return}
+  x=document.createElement("div");x.className="hdet";d.appendChild(x);d.classList.add("open");const i=VOCAB.indexOf(v);if(i>=0&&window.wordDetail)window.wordDetail(x,i);else{x.innerHTML="<div class='sm'>"+esc(mText(v))+"</div>"}};
+ return d}
 function renderVocabHub(){
  const box=$("vhub");if(!box||!VOCAB.length)return;
  const base=allWords().filter(v=>SEL.has(v.u)),kn=base.filter(v=>KNOWN.has(kkey(v))).length,L=hubWords(),pct=base.length?Math.round(kn/base.length*100):0;
@@ -5453,6 +5457,17 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   try{r.start()}catch(e){fin(false,String(e&&e.message||e))}})}
  window.__listen=()=>listen();
  /* ---- 카드 확장 ---- */
+ window.wordDetail=function(W,vid){
+  W.innerHTML="";const v=VOCAB[vid];if(!v)return;
+  const meta=[v.pos,v.u?v.u+"과":"",v.p?"교과서 "+v.p+"쪽":""].filter(Boolean).join(" · ");
+  if(meta){const d=document.createElement("div");d.className="sm";d.textContent=meta;W.appendChild(d)}
+  const ex=exSent(vid);
+  if(ex){const d=document.createElement("div");d.className="exbox";
+   d.innerHTML=`<div class="sm">예문 · ${e2(ex.src)}</div><div class="exja">${hl(ex.ja,ex.hit)} <button class="gh exsp" aria-label="예문 듣기">🔊</button></div>${ex.ko?`<div class="sm exko">${e2(ex.ko)}</div>`:""}`;
+   d.querySelector(".exsp").onclick=e=>{e.stopPropagation();try{say([ex.ja])}catch(x){}};W.appendChild(d)}
+  if(/[一-龥]/.test(v.w)){const g=typeof kanjiGloss==="function"?kanjiGloss(v.w):"";if(g){const d=document.createElement("div");d.className="sm";d.style.marginTop="6px";d.textContent="한자 · "+g;W.appendChild(d)}}
+  if(!ex&&!W.querySelector(".sm:not(:first-child)")&&!meta){const d=document.createElement("div");d.className="sm";d.textContent="이 단어는 아직 예문이 없어요.";W.appendChild(d)}
+ };
  window.cardExtra=function(W,vid){
   const v=VOCAB[vid];if(!v)return;
   const more=document.createElement("details");more.className="cxm";more.innerHTML="<summary>예문</summary>";
@@ -5821,6 +5836,9 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
 #homecard summary.hmh{margin:4px 12px 2px}
 #homecard details[open]>summary.hmh{margin-bottom:0}
 #homecard section[data-k=a]>.hmg{display:grid!important;grid-template-columns:repeat(3,minmax(0,116px))!important;justify-content:start;gap:10px;background:transparent!important;box-shadow:none!important;overflow:visible;padding:2px 0 4px}
+.hrow .hdet{flex:0 0 100%;order:9;padding:8px 4px 4px 44px;border-top:.5px solid var(--line);margin-top:6px}
+.hrow .hdet .exbox{margin-top:6px}
+.hrow.open{opacity:1!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
