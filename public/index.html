@@ -1373,7 +1373,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1610</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1630</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3550,9 +3550,10 @@ let MINI_T=0;
 function miniShow(on,hold){const m=$("mini");if(!m)return;clearTimeout(MINI_T);m.classList.toggle("show",!!on&&document.body.classList.contains("hasmini"));if(on&&hold)MINI_T=setTimeout(()=>m.classList.remove("show"),hold)}
 function miniUpd(){
  const m=$("mini");if(!m)return;
+ {const r=$("resume");if(r){const has=(typeof recGet==="function"?recGet().length:0)>0;r.hidden=!has||!!CURTRACK||ytMode||!!SONGON}}
  const avail=!!CURTRACK&&$("p-song").hidden;document.body.classList.toggle("hasmini",avail);
  if(!avail){m.classList.remove("show");return}
- const l=LINES[CUR];$("mtt").textContent=($("stitle").textContent||"재생 중");$("mtl").textContent=l&&CUR>=0?l.text:"";
+ const l=LINES[CUR];$("mtt").textContent=((window.CURT&&window.CURT.name)||$("stitle").textContent||"재생 중");$("mtl").textContent=l&&CUR>=0?l.text:"";
  ppIcon($("mpp"),SPS.paused);
  $("mcov").classList.toggle("spin",!SPS.paused);
  $("mcov").style.backgroundImage=ART?`url(${ART})`:"";
