@@ -1073,6 +1073,11 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
 #lyr .ln .ko{opacity:.7}
 #stage .lsz,#stage [id^=ls]{opacity:.55}
 
+
+/* 문제·보기의 한자 후리가나는 후리가나 설정과 상관없이 항상 보이게 */
+body.nofuri .qjp rt,body.nofuri .cjp rt{display:revert!important}
+.qjp ruby,.cjp ruby{ruby-position:over}
+.qjp rt,.cjp rt{font-size:.5em;opacity:.8}
 </style>
 </head>
 <body>
@@ -1305,7 +1310,7 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1915</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2359,8 +2364,7 @@ function posQuiz(rows){
 }
 /* ---------- 퀴즈 공통 ---------- */
 function badFx(el){el.classList.remove("bad");void el.offsetWidth;el.classList.add("bad");try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
-async function qFuri(box){try{if(!KURO&&(FURI||!KJON))await loadKuro();if(!KURO)return;box.querySelectorAll(".qjp,.cjp").forEach(furiEl);
- if(!KJON)box.querySelectorAll(".qjp ruby,.cjp ruby").forEach(r=>{const t=r.querySelector("rt");r.replaceWith(t?t.textContent:r.textContent)})}catch(e){}}
+async function qFuri(box){try{if(!KURO)await loadKuro();if(!KURO)return;box.querySelectorAll(".qjp,.cjp").forEach(furiEl)}catch(e){}}
 function renderExam(box,qs,onDone){
  box.hidden=false;box.innerHTML="";const N=qs.length,ans=new Array(N).fill(-1);
  const info=document.createElement("div");info.className="exinfo";box.appendChild(info);
