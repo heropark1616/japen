@@ -1305,7 +1305,7 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1830</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1845</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4628,13 +4628,13 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   if(!hasScope()){msg("플레이리스트 저장 권한이 필요해요. 곡 화면의 Spotify 연결에서 로그아웃 후 다시 로그인해 주세요.");return false}
   const a=get(),isC=id==="clear",pl=isC?null:PLS().find(x=>x.id===id);if(!isC&&!pl)return false;
   const name=isC?"클리어한 곡":pl.name,songs=isC?a.filter(x=>x.cleared):pl.songs.map(i=>a.find(x=>x.id===i)).filter(Boolean);
-  const uris=songs.map(x=>x.uri).filter(Boolean).slice(0,100),skip=songs.length-uris.length;
+  const ttl=(isC?"✿ 노본어 · ":"♪ 노본어 · ")+name,desc=isC?`노래로 배우는 일본어 · 퀘스트 만점 + 시험 100점으로 클리어한 ${songs.length}곡`:`노래로 배우는 일본어 · 내가 모은 ${songs.length}곡`;const uris=songs.map(x=>x.uri).filter(Boolean).slice(0,100),skip=songs.length-uris.length;
   const getSp=()=>isC?localStorage.getItem(CKEY):pl.sp,setSp=v=>{if(isC)localStorage.setItem(CKEY,v);else{const L=PLS(),q=L.find(x=>x.id===id);if(q){q.sp=v;PSAVE(L)}}};
   try{
    for(let t=0;t<2;t++){
     let sp=getSp();
-    if(!sp){const j=await spApi("/me/playlists",{method:"POST",body:JSON.stringify({name:"노본어 "+name,public:false,description:"노래로 배우는 일본어(노본어)에서 만든 플레이리스트"})});sp=j.id;setSp(sp)}
-    else{try{await spApi(`/playlists/${sp}`,{method:"PUT",body:JSON.stringify({name:"노본어 "+name})})}catch(e){}}
+    if(!sp){const j=await spApi("/me/playlists",{method:"POST",body:JSON.stringify({name:ttl,public:false,description:desc})});sp=j.id;setSp(sp)}
+    else{try{await spApi(`/playlists/${sp}`,{method:"PUT",body:JSON.stringify({name:ttl,description:desc})})}catch(e){}}
     try{await spApi(`/playlists/${sp}/items`,{method:"PUT",body:JSON.stringify({uris})});break}
     catch(e){if(e.status===404&&t===0){setSp("");pl&&(pl.sp="");continue}throw e}}
    if(!quiet)msg(`Spotify에 저장했어요 (${uris.length}곡${skip?` · Spotify 곡이 아닌 ${skip}곡은 제외`:""})`);return true
