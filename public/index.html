@@ -1305,7 +1305,7 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1845</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2624,7 +2624,7 @@ function applyTheme(t){
 /* ---------- Spotify (로그인 · 검색 · 재생 · 가사 싱크) ---------- */
 const SPK={cid:"ut_sp_cid",tok:"ut_sp_tok",ver:"ut_sp_ver"};
 const REDIR=location.origin+"/";
-const SCOPES="streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-modify-private playlist-modify-public";
+const SCOPES="streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-modify-private playlist-modify-public ugc-image-upload";
 let SPCID=localStorage.getItem(SPK.cid)||"",SPENV=false,SPTOK=null,SPME=null;
 try{SPTOK=JSON.parse(localStorage.getItem(SPK.tok)||"null")}catch(e){}
 const PP_PLAY='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" transform="translate(-1.5 0)"/></svg>',PP_PAUSE='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.6"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.6"/></svg>';
@@ -4623,6 +4623,25 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 
  const hasScope=()=>!!(SPTOK&&/playlist-modify-private/.test(SPTOK.scope||""));
  const CKEY="ut_clear_sp";
+ const hasImg=()=>!!(SPTOK&&/ugc-image-upload/.test(SPTOK.scope||""));
+ const FF='-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+ function makeCover(kind,name,n){const c=document.createElement("canvas");c.width=c.height=640;const x=c.getContext("2d");
+  const clr=kind==="clear";let h=0;for(const ch of name)h=(h*31+ch.charCodeAt(0))%360;
+  const g=x.createLinearGradient(0,0,640,640);
+  if(clr){g.addColorStop(0,"#fa2d48");g.addColorStop(1,"#ff9aa8")}else{g.addColorStop(0,`hsl(${h} 72% 50%)`);g.addColorStop(1,`hsl(${(h+55)%360} 80% 68%)`)}
+  x.fillStyle=g;x.fillRect(0,0,640,640);
+  x.globalAlpha=.16;x.fillStyle="#fff";x.beginPath();x.arc(540,110,210,0,7);x.fill();x.beginPath();x.arc(60,590,170,0,7);x.fill();x.beginPath();x.arc(330,330,60,0,7);x.fill();x.globalAlpha=1;
+  x.fillStyle="#fff";x.textBaseline="alphabetic";x.textAlign="left";
+  x.font=`800 170px ${FF}`;x.fillText(clr?"✿":"♪",52,210);
+  x.font=`800 104px ${FF}`;x.fillText("노본어",50,440);
+  let lab=clr?"클리어한 곡":name,fs=54;x.font=`700 ${fs}px ${FF}`;while(x.measureText(lab).width>530&&fs>26){fs-=2;x.font=`700 ${fs}px ${FF}`}
+  x.fillText(lab,54,512);
+  x.globalAlpha=.85;x.font=`600 36px ${FF}`;x.fillText(`${n}곡 · 노래로 배우는 일본어`,54,574);x.globalAlpha=1;
+  return c.toDataURL("image/jpeg",.88).split(",")[1]}
+ window.__cover=makeCover;
+ async function putCover(sp,kind,name,n){try{const key="ut_cov_"+sp,sig=kind+"|"+name+"|"+n;if(localStorage.getItem(key)===sig)return true;
+  const t=await spAccess();const r=await fetch(`https://api.spotify.com/v1/playlists/${sp}/images`,{method:"PUT",headers:{Authorization:"Bearer "+t,"Content-Type":"image/jpeg"},body:makeCover(kind,name,n)});
+  if(r.ok||r.status===202){localStorage.setItem(key,sig);return true}return false}catch(e){return false}}
  async function syncPl(id,quiet){
   if(!SPTOK){msg("Spotify에 로그인하면 저장할 수 있어요 (🎧 Spotify 연결 카드)");return false}
   if(!hasScope()){msg("플레이리스트 저장 권한이 필요해요. 곡 화면의 Spotify 연결에서 로그아웃 후 다시 로그인해 주세요.");return false}
@@ -4637,6 +4656,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
     else{try{await spApi(`/playlists/${sp}`,{method:"PUT",body:JSON.stringify({name:ttl,description:desc})})}catch(e){}}
     try{await spApi(`/playlists/${sp}/items`,{method:"PUT",body:JSON.stringify({uris})});break}
     catch(e){if(e.status===404&&t===0){setSp("");pl&&(pl.sp="");continue}throw e}}
+   if(hasImg())putCover(getSp(),isC?"clear":"user",name,songs.length);
    if(!quiet)msg(`Spotify에 저장했어요 (${uris.length}곡${skip?` · Spotify 곡이 아닌 ${skip}곡은 제외`:""})`);return true
   }catch(e){const m=e.status===403?"Spotify가 저장을 거부했어요. 권한을 다시 받거나, 개발자 대시보드 User Management에 이 계정이 등록돼 있는지 확인해 주세요.":"Spotify 저장 실패: "+e.message;msg(m);toast(m,e.status===403?{l:"권한 받기",f:()=>spLogin()}:null);return false}}
  const DK="ut_sp_dirty",dget=()=>{try{return JSON.parse(localStorage.getItem(DK)||"[]")}catch(e){return[]}},dset=a=>{try{localStorage.setItem(DK,JSON.stringify([...new Set(a)]))}catch(e){}};
@@ -4647,7 +4667,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  let _t={};const autoSync=id=>{
   if(!SPTOK){const d=dget();d.push(id);dset(d);return}
   if(!hasScope()){const d=dget();d.push(id);dset(d);toast("Spotify에 저장하려면 권한 허용이 한 번 필요해요.",{l:"권한 받기",f:()=>spLogin()});return}
-  clearTimeout(_t[id]);_t[id]=setTimeout(async()=>{const ok=await syncPl(id,true);if(ok){dset(dget().filter(x=>x!==id));toast("Spotify 재생목록에 저장했어요 🎧")}else{const d=dget();d.push(id);dset(d)}},1200)};
+  clearTimeout(_t[id]);_t[id]=setTimeout(async()=>{const ok=await syncPl(id,true);if(ok){dset(dget().filter(x=>x!==id));if(hasImg())toast("Spotify 재생목록에 저장했어요 🎧");else toast("저장했어요 🎧 예쁜 표지도 넣으려면 권한을 한 번 더 받아 주세요.",{l:"권한 받기",f:()=>spLogin()})}else{const d=dget();d.push(id);dset(d)}},1200)};
  setTimeout(()=>{if(hasScope()){const d=dget();if(d.length){dset([]);d.forEach(id=>autoSync(id))}}},3500);
  window.mlAutoSyncClear=()=>autoSync("clear");
  function openSheet(){const T=cur();if(!T)return;const sh=$("plsheet");sh.hidden=false;$("plsong").textContent=T.name+" · "+((T.artists||[]).join(", "));drawSheet()}
