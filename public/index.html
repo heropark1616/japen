@@ -893,6 +893,41 @@ body.navhide #minihandle{opacity:.6}
 @keyframes lbIn{from{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.8)}to{opacity:1;transform:translateX(-50%)}}
 @media (max-width:600px){#stage{min-height:0!important;height:min(56svh,470px)!important}}
 @media (max-width:600px){#stage{height:min(66svh,560px)!important}#lyr{position:absolute!important;inset:0!important;box-sizing:border-box!important;height:100%!important;min-height:0!important;padding-top:30svh!important;padding-bottom:32svh!important}}
+
+/* ===== motion polish v2 ===== */
+:root{--sp2:linear(0,.18 6%,.58 14%,.86 23%,1.03 33%,1.05 40%,1.02 52%,.995 66%,1)}
+@supports not (transition-timing-function:linear(0,1)){:root{--sp2:cubic-bezier(.32,.72,0,1)}}
+[id^="p-"]:not([hidden]){animation:pgin2 .55s var(--sp2) both}
+@keyframes pgin2{from{opacity:0;transform:translate3d(var(--dx,0px),10px,0)}to{opacity:1;transform:none}}
+.seg{position:relative;isolation:isolate}
+#learnseg button[aria-selected=true]{background:transparent!important;box-shadow:none!important}
+#learnseg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc((100% - 14px)/5);border-radius:9px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px var(--line);transition:transform .5s var(--sp2)}
+#learnseg:has(button:nth-child(2)[aria-selected=true])::before{transform:translateX(calc(100% + 2px))}
+#learnseg:has(button:nth-child(3)[aria-selected=true])::before{transform:translateX(calc(200% + 4px))}
+#learnseg:has(button:nth-child(4)[aria-selected=true])::before{transform:translateX(calc(300% + 6px))}
+#learnseg:has(button:nth-child(5)[aria-selected=true])::before{transform:translateX(calc(400% + 8px))}
+#learnseg button{transition:color .3s var(--ease),transform .3s var(--sp2)}
+button:active:not(:disabled),.btn:active,.gh:active{transform:scale(.96)}
+@media (hover:hover){
+ .vcard,.hrow,.pn-row,.item[role=button]{transition:transform .4s var(--sp2),box-shadow .4s var(--sp2),background-color .25s var(--ease)}
+ .vcard:hover,.hrow:hover,.item[role=button]:hover{transform:translateY(-2px);box-shadow:0 8px 22px -10px rgba(0,0,0,.28)}
+ .vcard:active,.hrow:active,.item[role=button]:active{transform:scale(.985)}
+}
+.hrow,.vcard,.pn-row,.pnode{animation:rowin2 .6s var(--sp2) both;animation-delay:calc(min(var(--i,0),14)*34ms)}
+@keyframes rowin2{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.hrow:nth-child(9){--i:8}.hrow:nth-child(10){--i:9}.hrow:nth-child(11){--i:10}.hrow:nth-child(12){--i:11}.hrow:nth-child(n+13){--i:12}
+.vcard:nth-child(7){--i:6}.vcard:nth-child(8){--i:7}.vcard:nth-child(9){--i:8}.vcard:nth-child(10){--i:9}.vcard:nth-child(n+11){--i:10}
+.pn-row:nth-child(3){--i:2}.pn-row:nth-child(4){--i:3}.pn-row:nth-child(5){--i:4}.pn-row:nth-child(n+6){--i:5}
+@supports (animation-timeline:view()){
+ #p-unit .card,#p-vocab .card,#p-verb .card,#p-path .card,#p-exam .card,#p-kana .card,#p-book .card{animation:cardin linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+ @keyframes cardin{from{opacity:.35;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+}
+#modal:not([hidden]){animation:mfade .35s var(--ease) both;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#modal:not([hidden]) #mc{animation:msheet2 .6s var(--sp2) both}
+@keyframes msheet2{from{opacity:0;transform:translateY(56px) scale(.95)}to{opacity:1;transform:none}}
+.bar i,.gbar i{transition:width .9s var(--sp2)}
+nav button[aria-selected=true] svg{animation:tabpop .6s var(--sp2)}
+@media (prefers-reduced-motion:reduce){[id^="p-"]:not([hidden]),.hrow,.vcard,.pn-row,.pnode,.card{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1113,7 +1148,7 @@ body.navhide #minihandle{opacity:.6}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-0935</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1178,7 +1213,9 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>showTab(b.datas
 let LSEG="path";try{const x=localStorage.getItem("ut_lseg");if(["path","unit","vocab","verb","kana"].includes(x))LSEG=x}catch(e){}
 function showTab(n){
  if(n==="learn")n=LSEG;
- if(n==="book")n=LSEG;const learn=["path","unit","vocab","verb","kana","book"].includes(n);
+ if(n==="book")n=LSEG;
+ try{const O=["song","path","unit","vocab","verb","kana","book","exam"];const cur=O.findIndex(t=>$("p-"+t)&&!$("p-"+t).hidden);const ni=O.indexOf(n);const dx=(cur<0||ni<0||cur===ni)?0:(ni>cur?26:-26);const el=$("p-"+n);if(el)el.style.setProperty("--dx",dx+"px")}catch(e){}
+ const learn=["path","unit","vocab","verb","kana","book"].includes(n);
  if(learn){LSEG=n;try{localStorage.setItem("ut_lseg",n)}catch(e){}}
  const grp=learn?"learn":n;
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===grp));
