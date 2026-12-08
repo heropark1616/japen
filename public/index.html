@@ -1433,7 +1433,7 @@ nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1800</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1820</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1463,7 +1463,7 @@ nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
   <p class="note" style="margin-top:0">링크만 열면 바로 써요. 가입이나 설치는 필요 없어요.</p>
   <div class="shlink" id="shurl"></div>
   <div class="row"><button class="btn" id="shshare">링크 공유하기</button><button class="gh" id="shcopy">복사</button></div>
-  <div class="row" style="margin:12px 0 0"><button class="gh" id="shguide">📖 사용법 다시 보기</button></div>
+  <div class="row" style="margin:12px 0 0"><button class="gh" id="shguide">📖 사용법 다시 보기</button><button class="gh" id="shhap">📳 진동·오답 효과 테스트</button></div>
   <h3>① 앱처럼 쓰기 (선택)</h3>
   <p class="note"><b>아이폰</b> Safari에서 열고 공유 버튼 → <b>홈 화면에 추가</b><br><b>안드로이드</b> Chrome 메뉴 → <b>홈 화면에 추가</b></p>
   <h3>② 노래 틀기</h3>
@@ -5002,14 +5002,16 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 <script>
 (function(){
  const rf=document.createElement("div");rf.id="redflash";document.body.appendChild(rf);
- const hc=document.createElement("input");hc.type="checkbox";hc.setAttribute("switch","");hc.id="hapsw";hc.className="hbtn";hc.tabIndex=-1;hc.setAttribute("aria-hidden","true");
- const hl=document.createElement("label");hl.htmlFor="hapsw";hl.className="hbtn";hl.setAttribute("aria-hidden","true");document.body.append(hc,hl);
+ const hl=document.createElement("label");hl.setAttribute("aria-hidden","true");hl.style.cssText="position:fixed;left:-200px;top:-200px;width:1px;height:1px;overflow:hidden;opacity:.01";
+ const hc=document.createElement("input");hc.type="checkbox";hc.setAttribute("switch","");hl.appendChild(hc);document.body.appendChild(hl);
  const on=()=>{try{return localStorage.getItem("ut_hap")!=="0"}catch(e){return true}};
  const tick=()=>{try{hl.click()}catch(e){}};
+ window.hapticTest=()=>{wrongFx(null);return typeof navigator.vibrate==="function"?"vibrate":"ios-switch"};
  function haptic(kind){if(!on())return;
   try{if(navigator.vibrate){navigator.vibrate(kind==="bad"?[70,45,70,45,110]:18);return}}catch(e){}
   if(kind==="bad"){tick();setTimeout(tick,85);setTimeout(tick,170)}else tick()}
  window.hapticFx=haptic;
+ {const hb=document.getElementById("shhap");if(hb)hb.onclick=()=>{const m=window.hapticTest();hb.textContent="📳 "+(m==="vibrate"?"진동 방식: 기본":"진동 방식: iOS 햅틱")+" · 다시 누르기"}}
  let last=0;
  function wrongFx(el){const n=Date.now();if(n-last<450)return;last=n;haptic("bad");
   rf.classList.remove("go");void rf.offsetWidth;rf.classList.add("go");
