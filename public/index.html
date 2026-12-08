@@ -1439,7 +1439,7 @@ button,.btn,summary,.pills button,.chip,#mini #mpp{min-height:40px}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2120</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2140</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4383,11 +4383,11 @@ function stepBuild(st){return new Promise(res=>{
  LABORT=()=>res(null)})}
 function stepMatch(st){return new Promise(res=>{
  $("lfoot").className="";$("lfoot").innerHTML="";
- $("lbody").innerHTML=lq(`<div class="lask">짝을 맞춰 보세요</div><div class="mt"><div id="mtl"></div><div id="mtr"></div></div>`);
+ $("lbody").innerHTML=lq(`<div class="lask">짝을 맞춰 보세요</div><div class="mt"><div id="mgl"></div><div id="mgr"></div></div>`);
  let L=null,R=null,miss=0,left=st.pairs.length;
- const mk=(box,t,side)=>{const b=document.createElement("button");b.className="gh";b.textContent=t;b.onclick=()=>{if(b.disabled)return;if(side==="l"){speakSeq([t]);[...$("mtl").children].forEach(x=>x.classList.remove("sel"));L=b}else{[...$("mtr").children].forEach(x=>x.classList.remove("sel"));R=b}b.classList.add("sel");
+ const mk=(box,t,side)=>{const b=document.createElement("button");b.className="gh";b.textContent=t;b.onclick=()=>{if(b.disabled)return;if(side==="l"){speakSeq([t]);[...$("mgl").children].forEach(x=>x.classList.remove("sel"));L=b}else{[...$("mgr").children].forEach(x=>x.classList.remove("sel"));R=b}b.classList.add("sel");
    if(L&&R){const ok=st.pairs.some(p=>p[0]===L.textContent&&p[1]===R.textContent);const a=L,c=R;L=R=null;if(ok){[a,c].forEach(x=>{x.classList.remove("sel");x.classList.add("right");x.disabled=true});if(--left===0)setTimeout(async()=>{await fb(miss===0,miss?`틀린 횟수 ${miss}번`:"모두 맞았어요!");res(miss===0)},350)}else{miss++;[a,c].forEach(x=>x.classList.add("wrong"));setTimeout(()=>[a,c].forEach(x=>x.classList.remove("wrong","sel")),500)}}};box.appendChild(b)};
- shuf(st.pairs.map(p=>p[0])).forEach(t=>mk($("mtl"),t,"l"));shuf(st.pairs.map(p=>p[1])).forEach(t=>mk($("mtr"),t,"r"));
+ shuf(st.pairs.map(p=>p[0])).forEach(t=>mk($("mgl"),t,"l"));shuf(st.pairs.map(p=>p[1])).forEach(t=>mk($("mgr"),t,"r"));
  LABORT=()=>res(null)})}
 async function runLesson(L){
  const steps=buildSteps(L);if(!steps.length)return;
@@ -4660,7 +4660,7 @@ function stepType(st){return new Promise(res=>{
  inp.setAttribute("inputmode",k0?"text":"latin");inp.setAttribute("lang",k0?"ja":"en");inp.placeholder=k0?"일본어 키보드로 입력 (히라가나)":"로마자로 입력 (예: arigatou)";
  askEl.textContent=ask0.replace("로마자로",k0?"일본어 자판으로":"로마자로");prev.style.display=k0?"none":"";
  const rb=document.createElement("button");rb.className="gh";rb.id="tretmode";rb.textContent="⌨️ 입력 방식 바꾸기";rb.onclick=()=>{if(done)return;done=true;res("retmode")};$("lsay").parentNode.appendChild(document.createTextNode(" "));$("lsay").parentNode.appendChild(rb);
- inp.oninput=()=>{if(TMODE!=="kana")prev.textContent=conv(false)||" ";$("lchk").disabled=!inp.value.trim()};
+ inp.oninput=()=>{if(TMODE!=="kana")prev.textContent=conv(false)||" ";const lc=$("lchk");if(lc)lc.disabled=!inp.value.trim()};
  $("lsay").onclick=()=>speakSeq([st.say]);if(st.autoSay)speakSeq([st.say]);
  if($("lhint"))$("lhint").onclick=()=>{$("thint").hidden=false;$("thint").textContent="힌트: "+st.hint};
  const check=async()=>{if(done||!inp.value.trim())return;done=true;const got=kNorm(conv(true)),ok=got===st.ans||st.alt.includes(got)||(st.word&&inp.value.trim()===st.word);
@@ -4932,6 +4932,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   await new Promise(r=>setTimeout(r,380));
   let el=typeof st.sel==="function"?st.sel():st.sel&&document.querySelector(st.sel);
   if(el&&el.getClientRects().length){try{el.scrollIntoView({block:st.up?"start":"center",behavior:"instant"})}catch(e){}window.scrollBy(0,st.up?-90:0);await new Promise(r=>setTimeout(r,120))}else el=null;
+  if(!blk)return;
   blk.style.display=st.free?"none":"block";
   if(el){const r=el.getBoundingClientRect(),pad=6;
    Object.assign(spot.style,{left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+pad*2+"px",height:r.height+pad*2+"px",opacity:1});
@@ -4969,7 +4970,8 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  let open=false,TM=0,home=null,homeNext=null;
  const cp=(a,b)=>{const x=$(a),y=$(b);if(x&&y)x.innerHTML=y.innerHTML};
  cp("npb","b5m");cp("npf5","b5p");
- const lyrFx=()=>setTimeout(()=>{try{lyrFix()}catch(e){}},700);
+ const snap=()=>{try{const b=$("lyr"),k=b.children[CUR];if(k)b.scrollTop=lyrTarget(k)}catch(e){}};
+ const lyrFx=()=>{[60,300,800].forEach(t=>setTimeout(()=>{try{lyrFix()}catch(e){}snap()},t))};
  const upd=()=>{if(!open)return;
   const T=window.CURT||{};$("npt").textContent=T.name||($("stitle").textContent||"재생 중");$("npa").textContent=(T.artists||[]).filter(Boolean).join(", ");
   const art=(typeof ART!=="undefined"&&ART)||"";const bi=art?`url("${art}")`:"";
@@ -4983,7 +4985,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   setMode(LINES.length>0);
   F.setAttribute("aria-hidden","false");F.style.display="block";void F.offsetWidth;F.classList.add("show");upd();clearInterval(TM);TM=setInterval(upd,250)};
  const hide=()=>{open=false;F.classList.remove("show");F.setAttribute("aria-hidden","true");clearInterval(TM);
-  setTimeout(()=>{if(open)return;const st=$("stage");if(st&&home&&st.parentNode===$("nplw")){home.insertBefore(st,homeNext&&homeNext.parentNode===home?homeNext:null);setTimeout(()=>{try{lyrFix()}catch(e){}},120)}F.style.display="none"},620)};
+  setTimeout(()=>{if(open)return;const st=$("stage");if(st&&home&&st.parentNode===$("nplw")){home.insertBefore(st,homeNext&&homeNext.parentNode===home?homeNext:null);setTimeout(()=>{try{lyrFix()}catch(e){}try{const b=$("lyr"),k=b.children[CUR];if(k)b.scrollTop=lyrTarget(k)}catch(e){}},120)}F.style.display="none"},620)};
  F.style.display="none";
  window.openNowPlaying=show;
  $("npx").onclick=hide;
