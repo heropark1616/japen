@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3670</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3680</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1779,7 +1779,15 @@ function buildMatcher(){
   v.pat.forEach(p=>{
    if(isKana(p)&&p.length<=2)return;
    if(v.g){vforms(p,v.g).forEach(([f,l])=>{if(!map.has(f)&&f.length>=2){map.set(f,i);const kk=keyOfLabel(l);LAB.set(f,{l:kk?koConj(v.m,kk):l,b:p})}})}
-   else if(!map.has(p))map.set(p,i);
+   else{if(!map.has(p))map.set(p,i);
+    /* 말투·표기 변형: 길게 늘이거나(ありがとー) 끝을 줄인(ありがと) 형태, すいません 같은 흔한 변형 */
+    if(isKana(p)&&p.length>=3){const vs=new Set();
+     const a=p.replace(/([おこそとのほもよろをごぞどぼぽょ])う/g,"$1ー"),b=p.replace(/([えけせてねへめれげぜでべぺ])い/g,"$1ー");
+     [a,b].forEach(x=>{if(x!==p)vs.add(x)});
+     if(/[おこそとのほもよろをごぞどぼぽょ]う$/.test(p)&&p.length>=4)vs.add(p.slice(0,-1));
+     if(p==="すみません")vs.add("すいません");
+     vs.forEach(x=>{if(x.length>=3&&!map.has(x)){map.set(x,i);LAB.set(x,{l:"말투·표기 변형 (원래 "+p+")",b:p})}})}
+   }
   });
  });
  const keys=[...map.keys()].sort((a,b)=>b.length-a.length);
