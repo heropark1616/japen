@@ -134,7 +134,7 @@ textarea{min-height:80px;resize:vertical}
 mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{background:var(--tb)}mark.g1{background:var(--g1)}mark.g2{background:var(--g2)}mark.g3{background:var(--g3)}
 .res{list-style:none;margin:10px 0 0;padding:0}
 .res img{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none}
-.res li .who{display:flex;gap:10px;align-items:center;min-width:0}
+.res li .who{display:flex;gap:10px;align-items:center;min-width:0;flex:1;justify-content:flex-start;text-align:left}
 .res li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0}
 /* 곡 화면 (Spotify 느낌) */
 .player{display:grid;grid-template-columns:minmax(260px,340px) minmax(0,1fr);gap:16px;align-items:start;margin-bottom:14px}
@@ -394,7 +394,7 @@ mark{border-radius:6px;padding:0 3px}
 .kcell.empty{background:transparent;opacity:.3;border:1px dashed var(--line)}
 .kcell span{opacity:.7}
 #srsbar .btn{padding:8px 18px}
-footer{color:var(--mute)}
+footer{color:var(--mute);padding-bottom:110px!important}
 @property --t1{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
 @property --t2{syntax:"<color>";inherits:true;initial-value:rgba(0,0,0,0)}
 body::before{opacity:.5}
@@ -1313,7 +1313,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2020</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2110</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4573,7 +4573,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 (function(){
  const $=id=>document.getElementById(id),LS="ut_mylist";
  const get=()=>{try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}};
- const save=a=>{try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}render()};
+ const save=a=>{try{localStorage.setItem(LS,JSON.stringify(a));const ids=new Set(a.map(x=>x.id)),pl=PLS();if(pl.some(p=>p.songs.some(i=>!ids.has(i))))PSAVE(pl.map(p=>({...p,songs:p.songs.filter(i=>ids.has(i))})))}catch(e){}render()};
  const PK="ut_pls",PLS=()=>{try{return JSON.parse(localStorage.getItem(PK)||"[]")}catch(e){return[]}},PSAVE=a=>{try{localStorage.setItem(PK,JSON.stringify(a))}catch(e){}};
  const listOf=a=>FILT==="all"?a:FILT==="clear"?a.filter(x=>x.cleared):(()=>{const p=PLS().find(x=>x.id===FILT);return p?p.songs.map(id=>a.find(x=>x.id===id)).filter(Boolean):[]})();
  let FILT="all",CHAIN=false,QUEUE=null;try{CHAIN=localStorage.getItem("ut_chain")==="1"}catch(e){}
@@ -4585,7 +4585,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   if(b){b.disabled=!T;b.classList.toggle("on",!!(T&&(PLS().some(p=>p.songs.includes(T.id))||(it&&it.cleared))))}
   $("mlnext").hidden=!QUEUE;
   $("mlchain").setAttribute("aria-pressed",CHAIN);$("mlchain").textContent=CHAIN?"🔁 연속 재생 ON":"🔁 연속 재생 OFF"}
- function fillSel(){const s=$("mlf"),a=get(),v=FILT;s.innerHTML=`<option value="all">전체 (${a.length})</option><option value="clear">✅ 클리어한 곡 (${a.filter(x=>x.cleared).length})</option>`+PLS().map(p=>`<option value="${p.id}">🎵 ${esc(p.name)} (${p.songs.length})</option>`).join("");
+ function fillSel(){const s=$("mlf"),a=get(),v=FILT;s.innerHTML=`<option value="all">전체 (${a.length})</option><option value="clear">✅ 클리어한 곡 (${a.filter(x=>x.cleared).length})</option>`+PLS().map(p=>`<option value="${p.id}">🎵 ${esc(p.name)} (${p.songs.filter(i=>a.some(x=>x.id===i)).length})</option>`).join("");
   if(![...s.options].some(o=>o.value===v))FILT="all";s.value=FILT;$("pldel").hidden=FILT==="all"||FILT==="clear"}
  window.mlUpd=()=>upd();
  function selmsg(){const n=[...SELS].filter(id=>get().some(x=>x.id===id)).length;const e=$("mlsel");if(e)e.hidden=!n;e.textContent=n?`선택한 ${n}곡으로 문제를 만들어요`:""}
