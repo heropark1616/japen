@@ -993,6 +993,16 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
 .ytitem b{font-size:14px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ytitem small{font-size:12px;color:var(--mute)}
 
+.plusb{flex:none;width:32px;height:32px;border-radius:50%;font-size:22px;line-height:1;display:inline-grid;place-items:center;padding:0;background:var(--soft);border:0;color:inherit}
+.plusb.on{background:var(--accent,#7a5cff);color:#fff}
+#plsheet{position:fixed;inset:0;z-index:61;display:flex;align-items:flex-end;justify-content:center}#plsheet[hidden]{display:none}
+#plsheet .shbg{position:absolute;inset:0;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#plsheet .shcard{position:relative;width:min(560px,100%);max-height:86svh;overflow:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));animation:shup .35s var(--ap,ease) both}
+#plsheet h2{margin:0 0 4px;font-size:19px}#plsheet .shx{position:absolute;top:12px;right:12px;padding:4px 10px}
+#plsheet .plr{display:flex;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+#plsheet .plr .ck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none;font-size:14px}
+#plsheet .plr.on .ck{background:var(--accent,#7a5cff);border-color:transparent;color:#fff}
+@media (min-width:700px){#plsheet{align-items:center}#plsheet .shcard{border-radius:22px}}
 #sharesheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
 #sharesheet[hidden]{display:none}
 #sharesheet .shbg{position:absolute;inset:0;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:mfade .25s var(--ap,ease) both}
@@ -1079,8 +1089,8 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
    <div class="chips" id="samples" hidden></div>
    <ul class="res" id="reslist"></ul>
    <details id="mylist" style="margin-top:10px"><summary class="note" style="cursor:pointer"><b>🎼 내 플레이리스트</b> <span id="mlcount" class="sm"></span></summary>
-   <div class="note" style="margin:6px 0">곡 화면의 <b>➕ 내 목록</b>으로 담아요. <b>곡 퀘스트 만점 + 시험 모드 100점</b>이면 자동으로 ✅ 클리어돼요. 체크한 곡들로 퀴즈·카드를 만들 수 있어요.</div>
-   <div class="row" style="gap:6px;flex-wrap:wrap"><div class="seg" id="mlf"><button data-f="all" aria-selected="true">전체</button><button data-f="clear" aria-selected="false">클리어</button></div><button class="gh" id="mlchain" aria-pressed="false">🔁 연속 재생 OFF</button></div>
+   <div class="note" style="margin:6px 0">재생바 옆 <b>＋</b>로 플레이리스트에 담고, Spotify에도 저장해요. <b>곡 퀘스트 만점 + 시험 모드 100점</b>이면 자동으로 ✅ 클리어돼요. 체크한 곡들로 퀴즈·카드를 만들 수 있어요.</div>
+   <div class="row" style="gap:6px;flex-wrap:wrap"><select id="mlf" aria-label="플레이리스트 선택" style="width:auto;max-width:60%"></select><button class="gh" id="plnew">＋ 새 목록</button><button class="gh" id="plsync">🎧 Spotify에 저장</button><button class="gh" id="pldel" hidden>🗑 삭제</button><button class="gh" id="mlchain" aria-pressed="false">🔁 연속 재생 OFF</button></div>
    <ul class="res" id="mllist"></ul>
    <div class="sm" id="mlsel" style="margin:4px 0"></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn" id="mlplay">▶ 이어서 재생</button><button class="gh" id="mlquiz">🧠 모은 곡 퀴즈</button><button class="gh" id="mlcards">🃏 단어 카드</button></div>
    <div id="mlimp" class="row" style="gap:6px;margin-top:8px" hidden><input id="mlurl" class="field" placeholder="Spotify 플레이리스트 링크" style="flex:1;min-width:0"><button class="gh" id="mlgo">불러오기</button></div>
@@ -1113,7 +1123,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
     <div class="ctrl seekrow">
      <span class="sm" id="tm0">0:00</span>
      <input type="range" id="seek" min="0" max="1000" value="0" disabled>
-     <span class="sm" id="tm1">0:00</span>
+     <span class="sm" id="tm1">0:00</span><button class="ib plusb" id="plplus" aria-label="플레이리스트에 담기" title="플레이리스트에 담기">＋</button>
     </div>
     <div class="tport">
      <button class="ib" id="b5m" aria-label="5초 뒤로"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5a7.5 7.5 0 1 1-7.1 5.1"/><path d="M12 1.5 8.5 4.5 12 7.5"/><text x="12" y="15.2" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none">5</text></svg></button>
@@ -1125,7 +1135,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
     </div>
     <div class="sub">
      <button class="gh sb" id="relyr">🔁 다른 가사</button>
-     <button class="gh sb" id="mlclear" aria-pressed="false">🎯 클리어 0/2</button><button class="gh sb" id="mladd" aria-pressed="false">➕ 내 목록</button><button class="gh sb" id="mlnext" hidden>⏭ 다음 곡</button>
+     <button class="gh sb" id="mlnext" hidden>⏭ 다음 곡</button>
      <details class="mini sb2"><summary>⚙️ 싱크</summary>
       <div class="opts"><button class="gh" id="anch">🎯 싱크 맞추기</button></div>
       <div class="opts" style="flex-wrap:nowrap">보정 <button class="gh" id="offm">−0.1</button><span id="offv">0.0초</span><button class="gh" id="offp">+0.1</button></div><div class="sm">마이너스(−)일수록 가사가 더 일찍 나와요</div>
@@ -1255,7 +1265,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1310</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1340</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1276,6 +1286,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
   <button class="btn onnext" id="onnext">다음</button>
  </div>
 </div>
+<div id="plsheet" hidden role="dialog" aria-modal="true" aria-label="플레이리스트에 담기"><div class="shbg" id="plbg"></div><div class="shcard"><button class="gh shx" id="plx">닫기</button><h2>플레이리스트에 담기</h2><div class="sm" id="plsong"></div><div id="plrows"></div><div class="row" style="margin-top:10px"><input id="plname" class="field" placeholder="새 플레이리스트 이름" maxlength="40" style="flex:1;min-width:0"><button class="btn" id="plmk">만들기</button></div><div id="plspst" class="sm" style="margin-top:10px"></div></div></div>
 <div id="sharesheet" hidden role="dialog" aria-modal="true" aria-label="친구에게 공유">
  <div class="shbg"></div>
  <div class="shcard">
@@ -2569,7 +2580,7 @@ function applyTheme(t){
 /* ---------- Spotify (로그인 · 검색 · 재생 · 가사 싱크) ---------- */
 const SPK={cid:"ut_sp_cid",tok:"ut_sp_tok",ver:"ut_sp_ver"};
 const REDIR=location.origin+"/";
-const SCOPES="streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state";
+const SCOPES="streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-modify-private playlist-modify-public";
 let SPCID=localStorage.getItem(SPK.cid)||"",SPENV=false,SPTOK=null,SPME=null;
 try{SPTOK=JSON.parse(localStorage.getItem(SPK.tok)||"null")}catch(e){}
 const PP_PLAY='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11-6.8a1 1 0 0 0 0-1.72l-11-6.8A1 1 0 0 0 8 5.2z" transform="translate(-1.5 0)"/></svg>',PP_PAUSE='<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.6"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.6"/></svg>';
@@ -2590,7 +2601,7 @@ async function spToken(body){
  const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:SPCID,...body})});
  const j=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(j.error_description||j.error||"Spotify 로그인에 실패했어요.");
- SPTOK={access:j.access_token,refresh:j.refresh_token||(SPTOK&&SPTOK.refresh),exp:Date.now()+(j.expires_in-60)*1000};
+ SPTOK={access:j.access_token,refresh:j.refresh_token||(SPTOK&&SPTOK.refresh),exp:Date.now()+(j.expires_in-60)*1000,scope:j.scope||(SPTOK&&SPTOK.scope)||""};
  localStorage.setItem(SPK.tok,JSON.stringify(SPTOK));
 }
 function spLogout(){
@@ -4493,20 +4504,22 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  const $=id=>document.getElementById(id),LS="ut_mylist";
  const get=()=>{try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return[]}};
  const save=a=>{try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}render()};
+ const PK="ut_pls",PLS=()=>{try{return JSON.parse(localStorage.getItem(PK)||"[]")}catch(e){return[]}},PSAVE=a=>{try{localStorage.setItem(PK,JSON.stringify(a))}catch(e){}};
+ const listOf=a=>FILT==="all"?a:FILT==="clear"?a.filter(x=>x.cleared):(()=>{const p=PLS().find(x=>x.id===FILT);return p?p.songs.map(id=>a.find(x=>x.id===id)).filter(Boolean):[]})();
  let FILT="all",CHAIN=false,QUEUE=null;try{CHAIN=localStorage.getItem("ut_chain")==="1"}catch(e){}
  const msg=t=>{$("mlmsg").textContent=t||""};
  const itemOf=T=>({id:T.id,name:T.name,artists:T.artists||[],dur:T.dur||0,art:T.art||"",uri:T.uri,lyric:T.lyric,yt:String(T.id||"").startsWith("yt_")?T.id.slice(3):undefined});
  const playable=it=>!!(it.uri||it.yt||it.lyric);
  function cur(){return window.CURT||null}
- function upd(){const T=cur(),a=get(),it=T&&a.find(x=>x.id===T.id);
-  const c=$("mlclear"),d=$("mladd");if(!c)return;
-  const pr=prog(T&&T.id);c.setAttribute("aria-pressed",!!(it&&it.cleared));c.textContent=it&&it.cleared?"✅ 클리어함":`🎯 클리어 ${(pr.quest?1:0)+(pr.exam?1:0)}/2`;
-  d.setAttribute("aria-pressed",!!it);d.textContent=it?"✔ 목록에 있음":"➕ 내 목록";
-  c.disabled=d.disabled=!T;$("mlnext").hidden=!QUEUE;
+ function upd(){const T=cur(),a=get(),it=T&&a.find(x=>x.id===T.id),b=$("plplus");
+  if(b){b.disabled=!T;b.classList.toggle("on",!!(T&&(PLS().some(p=>p.songs.includes(T.id))||(it&&it.cleared))))}
+  $("mlnext").hidden=!QUEUE;
   $("mlchain").setAttribute("aria-pressed",CHAIN);$("mlchain").textContent=CHAIN?"🔁 연속 재생 ON":"🔁 연속 재생 OFF"}
+ function fillSel(){const s=$("mlf"),a=get(),v=FILT;s.innerHTML=`<option value="all">전체 (${a.length})</option><option value="clear">✅ 클리어한 곡 (${a.filter(x=>x.cleared).length})</option>`+PLS().map(p=>`<option value="${p.id}">🎵 ${esc(p.name)} (${p.songs.length})</option>`).join("");
+  if(![...s.options].some(o=>o.value===v))FILT="all";s.value=FILT;$("pldel").hidden=FILT==="all"||FILT==="clear"}
  function selmsg(){const n=[...SELS].filter(id=>get().some(x=>x.id===id)).length;const e=$("mlsel");if(e)e.textContent=n?`선택한 ${n}곡으로 문제를 만들어요`:"곡을 체크하면 그 곡들로만 문제를 만들어요 (선택 없으면 목록 전체)"}
  function render(){
-  const a=get(),L=FILT==="clear"?a.filter(x=>x.cleared):a,ul=$("mllist");if(!ul)return;
+  const a=get(),L=listOf(a),ul=$("mllist");if(!ul)return;fillSel();
   $("mlcount").textContent=a.length?`(${a.length}곡 · 클리어 ${a.filter(x=>x.cleared).length})`:"";
   $("mlimp").hidden=!(typeof SPTOK!=="undefined"&&SPTOK);
   ul.innerHTML="";
@@ -4543,18 +4556,53 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  window.mlProgress=(kind,pass,pts)=>{const T=cur();if(!T||!T.id)return null;const pr=prog(T.id);
   if(pass)pr[kind]=true;pr[kind+"Best"]=Math.max(pr[kind+"Best"]||0,pts||0);try{localStorage.setItem("ut_cq_"+T.id,JSON.stringify(pr))}catch(e){}
   let now=false,a=get(),it=a.find(x=>x.id===T.id);
-  if(pr.quest&&pr.exam){if(!it){it=itemOf(T);a.unshift(it)}if(!it.cleared){it.cleared=true;it.at=Date.now();now=true}save(a)}
+  if(pr.quest&&pr.exam){if(!it){it=itemOf(T);a.unshift(it)}if(!it.cleared){it.cleared=true;it.at=Date.now();now=true}save(a);if(now)window.mlAutoSyncClear()}
   upd();return{cleared:!!(pr.quest&&pr.exam),now}};
  window.mlCond=box=>{const T=cur();if(!T){box.innerHTML="<div class='sm'>곡을 재생하면 클리어 기록이 쌓여요.</div>";return}
   const pr=prog(T.id),it=get().find(x=>x.id===T.id),done=it&&it.cleared;
   box.innerHTML=`<b>🎯 이 곡 클리어 조건</b><div class="exp">${pr.quest?"✅":"⬜"} 곡 퀘스트 <b>만점</b>${pr.questBest?` <span class="sm">(최고 ${pr.questBest}점)</span>`:""}</div><div class="exp">${pr.exam?"✅":"⬜"} 시험 모드 <b>100점</b>${pr.examBest?` <span class="sm">(최고 ${pr.examBest}점)</span>`:""}</div><div class="sm">${done?"🎉 클리어한 곡이에요!":"두 가지를 모두 채우면 자동으로 클리어돼요."}</div>`};
- $("mlclear").onclick=()=>{const q=document.querySelector('#ntabs [data-n=quest]');if(q)q.click();const n=$("notescard");if(n)n.scrollIntoView({behavior:"smooth",block:"start"})};
- $("mladd").onclick=()=>{const T=cur();if(!T)return;let a=get();if(a.some(x=>x.id===T.id))a=a.filter(x=>x.id!==T.id);else a.unshift(itemOf(T));save(a)};
+
+ const hasScope=()=>!!(SPTOK&&/playlist-modify-private/.test(SPTOK.scope||""));
+ const CKEY="ut_clear_sp";
+ async function syncPl(id,quiet){
+  if(!SPTOK){msg("Spotify에 로그인하면 저장할 수 있어요 (🎧 Spotify 연결 카드)");return false}
+  if(!hasScope()){msg("플레이리스트 저장 권한이 필요해요. 곡 화면의 Spotify 연결에서 로그아웃 후 다시 로그인해 주세요.");return false}
+  const a=get(),isC=id==="clear",pl=isC?null:PLS().find(x=>x.id===id);if(!isC&&!pl)return false;
+  const name=isC?"클리어한 곡":pl.name,songs=isC?a.filter(x=>x.cleared):pl.songs.map(i=>a.find(x=>x.id===i)).filter(Boolean);
+  const uris=songs.map(x=>x.uri).filter(Boolean).slice(0,100),skip=songs.length-uris.length;
+  const getSp=()=>isC?localStorage.getItem(CKEY):pl.sp,setSp=v=>{if(isC)localStorage.setItem(CKEY,v);else{const L=PLS(),q=L.find(x=>x.id===id);if(q){q.sp=v;PSAVE(L)}}};
+  try{
+   for(let t=0;t<2;t++){
+    let sp=getSp();
+    if(!sp){const j=await spApi("/me/playlists",{method:"POST",body:JSON.stringify({name:"🎌 일본어 · "+name,public:false,description:"노래로 배우는 일본어에서 만든 플레이리스트"})});sp=j.id;setSp(sp)}
+    try{await spApi(`/playlists/${sp}/tracks`,{method:"PUT",body:JSON.stringify({uris})});break}
+    catch(e){if(e.status===404&&t===0){setSp("");pl&&(pl.sp="");continue}throw e}}
+   if(!quiet)msg(`Spotify에 저장했어요 (${uris.length}곡${skip?` · Spotify 곡이 아닌 ${skip}곡은 제외`:""})`);return true
+  }catch(e){msg(e.status===403?"저장 권한이 없어요. Spotify에서 로그아웃 후 다시 로그인해 주세요.":"Spotify 저장 실패: "+e.message);return false}}
+ let _t={};const autoSync=id=>{if(!hasScope())return;clearTimeout(_t[id]);_t[id]=setTimeout(()=>syncPl(id,true),1200)};
+ window.mlAutoSyncClear=()=>autoSync("clear");
+ function openSheet(){const T=cur();if(!T)return;const sh=$("plsheet");sh.hidden=false;$("plsong").textContent=T.name+" · "+((T.artists||[]).join(", "));drawSheet()}
+ function drawSheet(){const T=cur();if(!T)return;const box=$("plrows"),L=PLS();
+  box.innerHTML=L.length?"":'<div class="sm" style="padding:10px 0">아직 플레이리스트가 없어요. 아래에서 만들어 보세요.</div>';
+  L.forEach(p=>{const on=p.songs.includes(T.id),d=document.createElement("div");d.className="plr"+(on?" on":"");
+   d.innerHTML=`<span class="ck">${on?"✓":""}</span><span style="flex:1"><b>${esc(p.name)}</b><br><span class="sm">${p.songs.length}곡${p.sp?" · Spotify 저장됨":""}</span></span>`;
+   d.onclick=()=>{const Q=PLS(),q=Q.find(x=>x.id===p.id);if(!q)return;if(q.songs.includes(T.id))q.songs=q.songs.filter(i=>i!==T.id);else{q.songs.push(T.id);const m=get();if(!m.some(x=>x.id===T.id)){m.unshift(itemOf(T));try{localStorage.setItem(LS,JSON.stringify(m))}catch(e){}}}
+    PSAVE(Q);render();drawSheet();autoSync(p.id)};box.appendChild(d)});
+  const it=get().find(x=>x.id===T.id);if(it&&it.cleared){const d=document.createElement("div");d.className="plr on";d.innerHTML='<span class="ck">✓</span><span style="flex:1"><b>✅ 클리어한 곡</b><br><span class="sm">퀘스트 만점 + 시험 100점으로 자동 추가</span></span>';box.appendChild(d)}
+  $("plspst").innerHTML=!SPTOK?"🎧 Spotify에 로그인하면 만든 플레이리스트가 Spotify에도 저장돼요.":hasScope()?"🎧 Spotify에 자동으로 저장돼요 (Spotify 곡만).":'🎧 Spotify 저장 권한이 필요해요. <button class="gh" id="plre">권한 받기 (다시 로그인)</button>';
+  const r=$("plre");if(r)r.onclick=()=>spLogin()}
+ $("plplus").onclick=openSheet;$("plx").onclick=$("plbg").onclick=()=>{$("plsheet").hidden=true};
+ $("plmk").onclick=()=>{const T=cur(),n=$("plname").value.trim();if(!n)return;const L=PLS(),p={id:"p"+Date.now().toString(36),name:n,songs:T?[T.id]:[]};L.push(p);PSAVE(L);
+  if(T){const m=get();if(!m.some(x=>x.id===T.id)){m.unshift(itemOf(T));try{localStorage.setItem(LS,JSON.stringify(m))}catch(e){}}}
+  $("plname").value="";render();drawSheet();autoSync(p.id)};
+ $("plnew").onclick=()=>{const n=prompt("새 플레이리스트 이름");if(!n||!n.trim())return;const L=PLS();const p={id:"p"+Date.now().toString(36),name:n.trim().slice(0,40),songs:[]};L.push(p);PSAVE(L);FILT=p.id;render()};
+ $("plsync").onclick=async()=>{if(FILT==="all"){msg("저장할 플레이리스트를 선택해 주세요 (전체는 저장하지 않아요).");return}msg("저장 중…");await syncPl(FILT);render()};
+ $("pldel").onclick=()=>{if(FILT==="all"||FILT==="clear")return;if(!confirm("이 플레이리스트를 지울까요? (곡 자체와 Spotify에 저장된 목록은 그대로예요)"))return;PSAVE(PLS().filter(x=>x.id!==FILT));FILT="all";render()};
  $("mlnext").onclick=next;
  $("mlchain").onclick=()=>{CHAIN=!CHAIN;try{localStorage.setItem("ut_chain",CHAIN?"1":"0")}catch(e){}upd()};
- document.querySelectorAll("#mlf button").forEach(b=>b.onclick=()=>{FILT=b.dataset.f;document.querySelectorAll("#mlf button").forEach(x=>x.setAttribute("aria-selected",x===b));render()});
- $("mlplay").onclick=()=>{const a=get(),L=FILT==="clear"?a.filter(x=>x.cleared):a,f=L.find(playable);if(!f){msg("재생할 곡이 없어요.");return}CHAIN=true;try{localStorage.setItem("ut_chain","1")}catch(e){}playFrom(f,L)};
- function poolOf(){const a=get();let L=FILT==="clear"?a.filter(x=>x.cleared):a;const ch=a.filter(x=>SELS.has(x.id));if(ch.length)L=ch;const keep=[...SEL];for(let u=1;u<=8;u++)SEL.add(u);const S=new Set();let have=0;
+ $("mlf").onchange=e=>{FILT=e.target.value;SELS.clear();render()};
+ $("mlplay").onclick=()=>{const a=get(),L=listOf(a),f=L.find(playable);if(!f){msg("재생할 곡이 없어요.");return}CHAIN=true;try{localStorage.setItem("ut_chain","1")}catch(e){}playFrom(f,L)};
+ function poolOf(){const a=get();let L=listOf(a);const ch=a.filter(x=>SELS.has(x.id));if(ch.length)L=ch;const keep=[...SEL];for(let u=1;u<=8;u++)SEL.add(u);const S=new Set();let have=0;
   try{L.forEach(it=>{let sv=null;try{sv=JSON.parse(localStorage.getItem("ut_pl_"+it.id)||"null")}catch(e){}if(!sv||!sv.lines)return;have++;
    findVocab(sv.lines.map(l=>l.text).join("\n")).forEach(h=>{if(VOCAB[h.i]&&VOCAB[h.i].m.length<22)S.add(h.i)})})}finally{SEL.clear();keep.forEach(u=>SEL.add(u))}
   return{pool:[...S],have,total:L.length}}
