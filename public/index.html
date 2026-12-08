@@ -1290,7 +1290,8 @@ button,.gh{font-weight:600}
 .ytof.au{background:#2563eb}.ytof.ly{background:#8b8b94}
 
 /* 가사 가독성: 단어 표시는 글자색을 따라가는 은은한 배경 + 밑줄, 비활성 줄은 흐리지 않게 */
-#lyr mark,#lyr mark.tb,#lyr mark.g1,#lyr mark.g2,#lyr mark.g3,#lyr mark.ws{background:color-mix(in srgb,currentColor 13%,transparent)!important;color:inherit!important;box-shadow:inset 0 -2px 0 color-mix(in srgb,currentColor 45%,transparent);border-radius:6px;padding:0 3px}
+#lyr mark,#lyr mark.tb,#lyr mark.g1,#lyr mark.g2,#lyr mark.g3,#lyr mark.ws{--hc:rgba(255,214,70,.8);background:linear-gradient(transparent 40%,var(--hc) 40%,var(--hc) 94%,transparent 94%)!important;color:inherit!important;box-shadow:none;border-radius:3px;padding:0 3px}
+#lyr mark.g1{--hc:rgba(110,180,255,.75)}#lyr mark.g2,#lyr mark.ws{--hc:rgba(110,225,130,.75)}#lyr mark.g3{--hc:rgba(255,150,225,.75)}
 #lyr mark.oth{background:none!important;box-shadow:none;border-bottom:2px dotted color-mix(in srgb,currentColor 40%,transparent)}
 #stage.playing .ln:not(.on),body:not(.mood) #stage.playing .ln:not(.on){opacity:.62!important;filter:none!important}
 #stage .ln .jp,#stage .ln .ko{color:var(--ink)}
@@ -1530,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3210</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3220</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1951,14 +1952,7 @@ function drawCard(){
  $("mshow").hidden=CSHOW;
  $("mknow").textContent=KNOWN.has(kkey(v))?"✔ 외웠어요 (취소)":"외웠어요";
  const W=$("mwhere");W.innerHTML="";
- try{window.cardExtra?window.cardExtra(W,CL[CI]):(window.wsrcShow&&window.wsrcShow(W,CL[CI]))}catch(e){}
- const oc=LINES.length?occ(CL[CI]):[];
- if(oc.length){
-  const t=document.createElement("div");t.className="sm";t.textContent="이 곡에서 나오는 구간 (누르면 그 부분으로 이동)";W.appendChild(t);
-  oc.slice(0,6).forEach(li=>{const a=document.createElement("button");a.className="gh";a.style.margin="3px 3px 0 0";
-   const L=LINES[li];a.textContent=(L.t!=null?"▶ "+fmt(Math.max(0,L.t+OFF))+" ":"")+"「"+L.text.slice(0,16)+"」";
-   a.onclick=()=>{closeModal();jumpLine(li)};W.appendChild(a)});
- }
+ try{window.cardExtra&&window.cardExtra(W,CL[CI])}catch(e){}
 }
 function occ(i){const r=[];LINES.forEach((l,li)=>{if(l.hits.some(h=>h.i===i))r.push(li)});return r}
 function jumpLine(li){
@@ -5352,26 +5346,8 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   if(!b){const host=document.getElementById("nopl")||document.getElementById("pp")&&document.getElementById("pp").parentNode;if(!host)return;b=document.createElement("button");b.id="albopen";b.className="gh";b.textContent="💿 앨범";b.onclick=()=>{const t=window.CURT;if(t&&t.alb)openAlbum(t.alb,t.art)};host.parentNode.insertBefore(b,host.nextSibling)}
   b.hidden=!ok;
  }
- /* ---- 단어 → 곡/줄 기록 ---- */
- const WK="ut_wsrc";
- function recordWords(){
-  const T=window.CURT;if(!T||!T.id||!LINES.length)return;
-  const m=jget(WK,{});if(typeof m!=="object"||Array.isArray(m))return;let ch=false;
-  LINES.forEach((l,li)=>{(l.hits||[]).forEach(h=>{if(h==null||h.i==null)return;const a=m[h.i]=m[h.i]||[];
-   if(a.some(x=>x.id===T.id))return;
-   a.unshift({id:T.id,name:T.name,artists:T.artists||[],uri:T.uri,dur:T.dur||0,art:T.art||"",lyric:T.lyric,alb:T.alb,li,t:l.t0!=null?l.t0:l.t,tx:String(l.text||"").slice(0,20)});if(a.length>4)a.length=4;ch=true})});
-  if(ch){const ks=Object.keys(m);if(ks.length>700)ks.slice(0,ks.length-700).forEach(k=>delete m[k]);jset(WK,m)}
- }
- window.wsrcShow=function(W,vid){
-  const m=jget(WK,{}),a=(m[vid]||[]).filter(x=>!(window.CURT&&x.id===window.CURT.id));if(!a.length)return;
-  const t=document.createElement("div");t.className="sm";t.style.marginTop="6px";t.textContent="다른 곡에서 나온 곳 (누르면 그 곡의 그 줄로 이동)";W.appendChild(t);
-  a.slice(0,4).forEach(x=>{const b=document.createElement("button");b.className="gh";b.style.margin="3px 3px 0 0";
-   b.textContent="🎵 "+x.name+(x.t!=null?" "+fmt(Math.max(0,x.t)):"")+" 「"+x.tx+"」";
-   b.onclick=()=>{if(x.lyric&&!x.uri){try{closeModal()}catch(e){}pickLyric({id:x.lyric,title:x.name,artist:(x.artists||[])[0]||""});return}playT(x,x.t!=null?Math.max(0,x.t+(typeof OFF==="number"?OFF:0)):0)};W.appendChild(b)});
- };
  /* ---- 훅 ---- */
  setInterval(()=>{try{albBtn();window.homeRender()}catch(e){}},4000);
- let lastLen=-1,lastId=null;setInterval(()=>{try{const id=window.CURT&&window.CURT.id;if(LINES.length&&(LINES.length!==lastLen||id!==lastId)){lastLen=LINES.length;lastId=id;if(id)recordWords()}}catch(e){}},1500);
  setTimeout(()=>{try{window.homeRender();albBtn()}catch(e){}},1200);
  /* 클리어 갱신 시 홈 즉시 갱신 */
  const _mp=window.mlProgress;if(_mp)window.mlProgress=function(){const r=_mp.apply(this,arguments);try{window.homeRender()}catch(e){}return r};
@@ -5417,7 +5393,6 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   try{const w=clean(v.w);if(w&&/^[ぁ-んァ-ヶ一-龥ー]+$/.test(w)){
    if(v.g){const f=vforms(v.w,v.g).find(q=>/^ます형/.test(q[1]));if(f)return{ja:f[0]+"。",ko:"",src:"교과서 문형(～ます)으로 만든 예문",hit:clean(f[0]).slice(0,Math.max(1,clean(f[0]).length-2)),gen:true}}
    if(v.pos==="い형"&&w.endsWith("い"))return{ja:"これは"+w+"です。",ko:"",src:"교과서 문형(これは～です)으로 만든 예문",hit:w,gen:true}}}catch(e){}
-  const m=jget("ut_wsrc",{})[vid];if(m&&m[0])return{ja:m[0].tx,ko:"",src:"노래 「"+m[0].name+"」 가사",song:true};
   return null;
  }
  window.exSent=exSent;
@@ -5469,7 +5444,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   if(t&&t.d===k&&Array.isArray(t.ids)&&t.ids.length)return t;
   const unk=unknownIds();if(!unk.length)return{d:k,ids:[],n:0};
   const dl=Math.max(1,daysLeft()),n=Math.min(60,Math.max(3,Math.ceil(unk.length/dl)));
-  const src=jget("ut_wsrc",{}),carry=t&&Array.isArray(t.ids)?t.ids.filter(i=>unk.includes(i)):[];
+  const src={},carry=t&&Array.isArray(t.ids)?t.ids.filter(i=>unk.includes(i)):[];
   const rest=unk.filter(i=>!carry.includes(i)).sort((a,b)=>{const sa=src[a]?0:1,sb=src[b]?0:1;if(sa!==sb)return sa-sb;const A=VOCAB[a],B=VOCAB[b];return (A.u-B.u)||((A.p||0)-(B.p||0))});
   t={d:k,ids:carry.concat(rest).slice(0,n),n};jset(TD,t);return t;
  }
