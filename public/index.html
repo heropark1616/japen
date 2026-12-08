@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3570</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3580</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3122,7 +3122,7 @@ async function playUri(uri){
 
 /* 가사 찾기 (곡 이름·길이로 LRCLIB에서 가장 맞는 것) */
 async function loadLyricsFor(T){
- recAdd(T);PASTED=false;const my=++LTOKEN;CURTRACK=T.id;window.CURT=T;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;try{$("lyr").innerHTML="";$("kpop").hidden=true;$("lyr").scrollTop=0}catch(e){}SQUERY=T.name+" "+T.artists[0];
+ try{recAdd(T)}catch(e){}PASTED=false;const my=++LTOKEN;CURTRACK=T.id;window.CURT=T;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;try{$("lyr").innerHTML="";$("kpop").hidden=true;$("lyr").scrollTop=0}catch(e){}SQUERY=T.name+" "+T.artists[0];
  $("qerr").hidden=true;$("tstat").textContent="가사 찾는 중…";try{$("pickbtn").hidden=false;$("pickbtn").textContent="⏳ 가사 찾는 중…"}catch(e){}
  try{
   const sv=JSON.parse(localStorage.getItem("ut_pl_"+T.id)||"null");
@@ -5316,7 +5316,9 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   try{closeModal&&closeModal()}catch(e){}
   try{if(SPP&&SPP.activateElement)SPP.activateElement()}catch(e){}
   try{pickCollapse(true);ytOff();spMsg("")}catch(e){}
-  recAdd(T);pendTrack(T.id,T.dur,T.name);loadLyricsFor(T);
+  try{recAdd(T)}catch(e){window.__showErr&&window.__showErr(e)}
+  try{pendTrack(T.id,T.dur,T.name)}catch(e){window.__showErr&&window.__showErr(e)}
+  loadLyricsFor(T).catch(e=>{try{$("tstat").textContent="";$("qerr").hidden=false;$("qerr").textContent="가사 불러오기 오류: "+(e&&e.message||e);pickCollapse(false)}catch(_){}});
   try{await playUri(T.uri)}catch(e){playFail(e);return}
   if(seek>0){let n=0;const iv=setInterval(()=>{n++;try{if(CURTRACK===T.id&&SPS&&!SPS.paused&&Date.now()-SPS.ts<3000){clearInterval(iv);pSeek(seek);return}}catch(e){}if(n>16)clearInterval(iv)},500)}
  }
@@ -5878,5 +5880,9 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
  try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}}catch(e){}
  location.replace(location.pathname)};
  const a=document.getElementById("shreset"),b=document.getElementById("shresetall");if(a)a.onclick=()=>go(false);if(b)b.onclick=()=>go(true)})()</script>
+<script>(function(){let box=null,n=0;
+window.__showErr=function(e){try{n++;if(n>5)return;const m=String((e&&e.message)||e||"").slice(0,160);if(!box){box=document.createElement("div");box.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;background:#fff;color:#c00;border:1px solid #f3b;border-radius:12px;padding:10px 12px;font:12px/1.4 system-ui;box-shadow:0 6px 24px rgba(0,0,0,.2);white-space:pre-wrap";box.onclick=()=>{box.remove();box=null};document.body.appendChild(box)}box.textContent="⚠ 오류(눌러서 닫기): "+m}catch(_){}};
+addEventListener("error",ev=>window.__showErr(ev.error||ev.message));
+addEventListener("unhandledrejection",ev=>window.__showErr(ev.reason))})()</script>
 </body>
 </html>
