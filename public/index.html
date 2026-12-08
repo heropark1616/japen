@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2940</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2960</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5336,12 +5336,12 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   let html="";
   if(rec.length){const T=rec[0];html+=grp("이어서 듣기",`<button class="hmr" id="hmcont">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmp" aria-hidden="true">▶</span></button>`)}
   if(rec.length>1){html+=grp("최근",rec.slice(1,5).map((T,i)=>`<button class="hmr hmrc" data-r="${i+1}">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmc" aria-hidden="true">›</span></button>`).join(""),'<button class="hmlk" id="hmrclr">비우기</button>')}
-  if(al.length){html+=grp("앨범",al.slice(0,3).map(A=>{const s=albStat(A),pct=s.n?Math.round(s.done/s.n*100):0;return `<button class="hmr hmac" data-a="${esc2(A.id)}">${cv(A.art,"💿")}<span class="hmt"><b>${esc2(A.name)}</b><span class="hmb"><i style="width:${pct}%"></i></span></span><span class="hmn">${s.done}/${s.n}${s.n&&s.done===s.n?" 🏆":""}</span></button>`}).join(""))}
+  if(al.length){html+=grp("앨범",al.slice(0,3).map(A=>{const s=albStat(A),pct=s.n?Math.round(s.done/s.n*100):0;return `<button class="hmr hmra" data-a="${esc2(A.id)}">${cv(A.art,"💿")}<span class="hmt"><b>${esc2(A.name)}</b><span class="hmb"><i style="width:${pct}%"></i></span></span><span class="hmn">${s.done}/${s.n}${s.n&&s.done===s.n?" 🏆":""}</span></button>`}).join(""))}
   h.innerHTML=html;h.hidden=false;
   const c=h.querySelector("#hmcont");if(c)c.onclick=()=>playT(rec[0]);
   const rc=h.querySelector("#hmrclr");if(rc)rc.onclick=()=>{try{recSet([])}catch(e){}window.homeRender()};
   h.querySelectorAll(".hmrc").forEach(b=>b.onclick=()=>{const T=rec[+b.dataset.r];if(!T)return;if(T.lyric&&!T.uri){pickLyric({id:T.lyric,title:T.name,artist:(T.artists||[])[0]||""});return}playT(T)});
-  h.querySelectorAll(".hmac").forEach(b=>b.onclick=()=>{const A=al.find(x=>x.id===b.dataset.a);if(A)openAlbum({id:A.id,name:A.name},A.art)});
+  h.querySelectorAll(".hmra").forEach(b=>b.onclick=()=>{const A=al.find(x=>x.id===b.dataset.a);if(A)openAlbum({id:A.id,name:A.name},A.art)});
  }
  window.homeRender=home;
  /* ---- 지금 곡 영역: 앨범 버튼 ---- */
@@ -5384,9 +5384,6 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 .albhd{display:flex;gap:12px;align-items:center}.albhd img{width:84px;height:84px;border-radius:12px;object-fit:cover}.albhd>div{flex:1;min-width:0}
 .albbar{display:block;height:7px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:6px 0;overflow:hidden}.albbar i{display:block;height:100%;background:var(--ac);border-radius:9px}
 .alul{list-style:none;padding:0;margin:0}.alr{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}.alr .ai{width:22px;text-align:center;color:var(--mute);font-size:13px}.alr .atx{flex:1;min-width:0}.alr .atx b{font-weight:700}.alr .ast{color:#f5a623;letter-spacing:1px;font-size:15px}
-#homecard h2{font-size:19px}.hmrow{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;padding:6px 2px}.hmrow .who{display:flex;gap:10px;align-items:center;min-width:0}.hmrow img{width:52px;height:52px;border-radius:10px;object-fit:cover}
-.hmal{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}.hmal::-webkit-scrollbar{display:none}
-.hmac{flex:none;width:112px;text-align:left;background:color-mix(in srgb,var(--ink) 5%,transparent);border:0;border-radius:14px;padding:8px;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px}.hmac img,.hmac .ph{width:96px;height:96px;border-radius:10px;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:30px;background:color-mix(in srgb,var(--ink) 8%,transparent)}.hmac b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #albopen{margin:6px 0 0}
 </style>
 
@@ -5650,7 +5647,6 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 #recent{display:none!important}
 .rt td,.rt th{white-space:nowrap}.rt{font-size:13px}.rt th,.rt td{padding:6px 3px!important}.rt thead th{font-size:12px}
 #resume{display:none!important}
-.hmac{width:96px!important}.hmac img,.hmac .ph{width:80px!important;height:80px!important}
 /* 홈: 애플 설정앱 같은 묶음 리스트 — 한 줄에 하나씩 */
 #homecard{background:transparent!important;box-shadow:none!important;border:0!important;padding:0 2px!important;margin:6px 0 14px!important}
 #homecard .hmh{display:flex;justify-content:space-between;align-items:center;margin:14px 12px 6px;font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.01em}
@@ -5722,6 +5718,13 @@ button.pn.pr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)!impo
 #utools{display:none!important}
 @media (max-width:600px){#srsbar{flex-wrap:wrap!important}#srsgo{flex:1 1 auto;white-space:normal!important;text-align:center}#srsbar #streak{flex-basis:100%}}
 #utq,#tqbox,[data-sec="exam"]>.note{display:none!important}#pweak{display:none!important}
+#pastebox{margin:0!important}#songpick,#pastebox summary{margin:0}
+/* 단원 안 섹션 탭: 한 줄로 가로 스크롤되는 애플식 알약 탭 */
+#utoc{display:flex!important;flex-wrap:nowrap!important;grid-template-columns:none!important;overflow-x:auto!important;gap:8px!important;padding:2px 2px 8px!important;margin:0 0 6px!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;scrollbar-width:none;position:sticky!important;top:0;z-index:5}
+#utoc::-webkit-scrollbar{display:none}
+#utoc button{flex:none!important;width:auto!important;min-height:36px!important;padding:6px 14px!important;border-radius:99px!important;border:0!important;background:var(--card)!important;box-shadow:0 0 0 .5px var(--line)!important;color:var(--ink)!important;font-size:14px!important;font-weight:600;white-space:nowrap!important;display:inline-flex;align-items:center;justify-content:center}
+#utoc button:last-child{grid-column:auto;min-height:36px}
+#utoc button[aria-selected=true]{background:var(--ac)!important;color:#fff!important;box-shadow:none!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
