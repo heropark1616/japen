@@ -10,7 +10,9 @@ async function models(key) {
   const ok = all.filter((n) => /^gemini-[\d.]+-flash(-lite)?(-\d+)?$/.test(n) || /^gemini-flash-(lite-)?latest$/.test(n));
   const ver = (n) => { const m = /gemini-(\d+(?:\.\d+)?)/.exec(n); return m ? parseFloat(m[1]) : 0; };
   ok.sort((a, b) => (ver(b) - ver(a)) || (/lite/.test(a) - /lite/.test(b)) || a.localeCompare(b));
-  const list = [process.env.GEMINI_MODEL, ...ok].filter(Boolean);
+  // 최신 모델은 몰려서 과부하가 잦아요: 안정적인 2.5 flash 계열을 먼저 쓰고, 나머지는 뒤에 둬요.
+  const pref = ["gemini-2.5-flash", "gemini-2.5-flash-lite"].filter((n) => ok.includes(n));
+  const list = [process.env.GEMINI_MODEL, ...pref, ...ok.filter((n) => !pref.includes(n))].filter(Boolean);
   if (list.length) cache = { t: Date.now(), list };
   return list;
 }
@@ -21,7 +23,7 @@ async function gem(prompt, schema, temperature = 0.6, only) {
   const list = only ? [only] : await models(key);
   if (!list.length) throw new Error("no_models");
   for (const m of list.slice(0, 4)) {
-    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
     let r;
     try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
       method: "POST",
