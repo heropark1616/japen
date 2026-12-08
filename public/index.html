@@ -992,13 +992,25 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
 .ytitem span{display:flex;flex-direction:column;min-width:0}
 .ytitem b{font-size:14px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .ytitem small{font-size:12px;color:var(--mute)}
+
+#sharesheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+#sharesheet[hidden]{display:none}
+#sharesheet .shbg{position:absolute;inset:0;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:mfade .25s var(--ap,ease) both}
+#sharesheet .shcard{position:relative;width:min(560px,100%);max-height:86svh;overflow:auto;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));animation:shup .35s var(--ap,ease) both}
+@keyframes shup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+#sharesheet h2{margin:0 0 6px;font-size:19px}
+#sharesheet h3{margin:16px 0 4px;font-size:15px}
+#sharesheet .shx{position:absolute;top:12px;right:12px;padding:4px 10px}
+#sharesheet .shlink{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;word-break:break-all}
+#sharesheet .row{display:flex;gap:8px}
+@media (min-width:700px){#sharesheet{align-items:center}#sharesheet .shcard{border-radius:22px}}
 </style>
 </head>
 <body>
 <div id="bgfx" aria-hidden="true"><div id="bgart"></div><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><div id="bgvig"></div><div id="bggrain"></div></div>
 <div class="wrap">
 <div class="top">
- <div class="tools"><button class="gh" id="moodtop" aria-label="어둡게 전환">🌙</button><button class="gh" id="fzm" aria-label="글자 작게">가−</button><button class="gh" id="fzp" aria-label="글자 크게">가＋</button></div>
+ <div class="tools"><button class="gh" id="sharebtn" aria-label="친구에게 공유·사용법">📤</button><button class="gh" id="moodtop" aria-label="어둡게 전환">🌙</button><button class="gh" id="fzm" aria-label="글자 작게">가−</button><button class="gh" id="fzp" aria-label="글자 크게">가＋</button></div>
  <div class="brand"><h1><svg class="mochi" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="17" ry="3.5" fill="#4a3b35" opacity=".15"/><path d="M32 8c-2 5-1 9 1 11" stroke="#4a3b35" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 12c5-6 12-4 12-4-1 6-6 8-12 4z" fill="#a8e6a3" stroke="#4a3b35" stroke-width="2.4" stroke-linejoin="round"/><path d="M32 18c15 0 25 9 25 21 0 11-9 18-25 18S7 50 7 39c0-12 10-21 25-21z" fill="#fff" stroke="#4a3b35" stroke-width="2.8"/><circle cx="23" cy="38" r="2.6" fill="#4a3b35"/><circle cx="41" cy="38" r="2.6" fill="#4a3b35"/><ellipse cx="17" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><ellipse cx="47" cy="44" rx="4.2" ry="2.8" fill="#ffb3c8"/><path d="M28.5 43c1.5 2.6 5.5 2.6 7 0" stroke="#4a3b35" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>노래로 배우는 일본어 회화</h1><span>고등학교 일본어 회화(길벗) 연동</span></div>
  <div class="scope" id="scopebox">
   <div class="row" id="srsbar" style="flex-basis:100%;margin-top:0"><button class="btn" id="srsgo">🔁 오늘 복습 <span id="srsn"></span></button><button class="gh" id="resume" hidden></button><span class="sm" id="streak"></span><button class="gh" id="scopetog" aria-expanded="false" aria-label="오늘 현황 펼치기">📊 현황 ▾</button></div>
@@ -1212,11 +1224,28 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1230</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1300</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
 <div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button><a class="gh" id="kpnv" target="_blank" rel="noopener" style="text-decoration:none">📖 네이버 일본어사전</a></div></div>
+
+<div id="sharesheet" hidden role="dialog" aria-modal="true" aria-label="친구에게 공유">
+ <div class="shbg"></div>
+ <div class="shcard">
+  <button class="gh shx" id="shclose" aria-label="닫기">✕</button>
+  <h2>📤 친구에게 공유</h2>
+  <p class="note" style="margin-top:0">링크만 열면 바로 써요. 가입이나 설치는 필요 없어요.</p>
+  <div class="shlink" id="shurl"></div>
+  <div class="row"><button class="btn" id="shshare">링크 공유하기</button><button class="gh" id="shcopy">복사</button></div>
+  <h3>① 앱처럼 쓰기 (선택)</h3>
+  <p class="note"><b>아이폰</b> Safari에서 열고 공유 버튼 → <b>홈 화면에 추가</b><br><b>안드로이드</b> Chrome 메뉴 → <b>홈 화면에 추가</b></p>
+  <h3>② 노래 틀기</h3>
+  <p class="note">노래 탭에서 제목을 검색해 가사를 고르고, YouTube나 YouTube Music에서 곡 링크를 복사해 <b>▶ YouTube로 재생</b> 칸에 붙여넣으면 가사가 따라와요. Spotify가 있다면 연결해서 자동으로 맞출 수도 있어요 (내가 허용한 사람만).</p>
+  <h3>③ 공부하기</h3>
+  <p class="note"><b>학습</b> 탭에서 단원과 단어를 외우고, <b>시험</b> 탭에서 점검해요. 외운 기록은 각자 폰에만 저장돼요.</p>
+ </div>
+</div>
 <div id="modal" hidden>
  <div id="mc" role="dialog" aria-modal="true">
   <div id="mn"></div><div id="mw"></div><div id="mr"></div><div id="mm"></div><div id="mcj" class="item" hidden style="margin-top:8px"></div>
@@ -4270,6 +4299,16 @@ addEventListener("scroll",()=>{const y=scrollY,d=y-ly;ly=y;
  if(d*acc<0)acc=0;acc+=d;
  if(acc>28)b.classList.add("navhide");else if(acc<-14)show()},{passive:true});
 document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] button"))b.classList.remove("navhide","navshow")},true)})();
+</script>
+<script>
+(function(){const $=id=>document.getElementById(id),sh=$("sharesheet");if(!sh)return;
+ const url=location.origin+"/";$("shurl").textContent=url;
+ const open=()=>{sh.hidden=false},close=()=>{sh.hidden=true};
+ $("sharebtn").onclick=open;$("shclose").onclick=close;sh.querySelector(".shbg").onclick=close;
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sh.hidden)close()});
+ $("shcopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("shcopy").textContent="복사됨 ✓"}catch(e){const r=document.createRange();r.selectNode($("shurl"));getSelection().removeAllRanges();getSelection().addRange(r);$("shcopy").textContent="길게 눌러 복사"}setTimeout(()=>$("shcopy").textContent="복사",1800)};
+ $("shshare").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"노래로 배우는 일본어 회화",text:"노래 가사로 일본어 공부하는 사이트예요",url})}catch(e){}}else $("shcopy").click()};
+})();
 </script>
 </body>
 </html>
