@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2740</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2750</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2141,7 +2141,7 @@ function romajiFix(lines){
  return lines.map(l=>({...l,text:String(l.text).replace(/[A-Za-zĀāĪīŪūĒēŌō']+/g,conv)}))}
 function startSong(title,lines,kos,nts){
  const rf=romajiFix(lines);if(rf){lines=rf;setTimeout(()=>{$("tstat").textContent="로마자 가사라서 히라가나로 바꿨어요. 한자는 복원되지 않아요. 「🔁 다른 가사 고르기」에서 일본어 표기 가사를 찾아볼 수 있어요."},50)}
- STITLE=title;
+ STITLE=title;try{$("kpop").hidden=true;document.querySelectorAll(".kw.on").forEach(x=>x.classList.remove("on"))}catch(e){}
  LINES=lines.map((l,i)=>({t:l.t,t0:l.t,text:l.text,ko:kos?kos[i]:"",nt:nts?nts[i]:"",hits:[],ph:[]}));
  analyzeLines();
  ANCH=[];ANCHMODE=false;CUR=-1;OFF=GOFF;$("offv").textContent=(OFF>0?"+":"")+OFF.toFixed(1)+"초";$("stage").classList.remove("playing");
@@ -5639,5 +5639,9 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 .hmac{width:96px!important}.hmac img,.hmac .ph{width:80px!important;height:80px!important}
 @media (min-width:1000px){#scopebox #scopedet,#scopebox #progdet{flex-basis:auto!important;width:auto!important;display:inline-block!important;vertical-align:top;margin-right:8px}#scopebox{align-items:center}}
 </style>
+<script>
+/* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
+(function(){let last=null;setInterval(()=>{try{const id=(window.CURT&&window.CURT.id)||(typeof CURTRACK!=="undefined"?CURTRACK:null);if(id!==last){if(last!==null){const k=document.getElementById("kpop");if(k)k.hidden=true;document.querySelectorAll(".kw.on").forEach(x=>x.classList.remove("on"))}last=id}}catch(e){}},300)})();
+</script>
 </body>
 </html>
