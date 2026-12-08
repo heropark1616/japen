@@ -1531,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3490</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5470,13 +5470,15 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  };
  window.cardExtra=function(W,vid){
   const v=VOCAB[vid];if(!v)return;
-  const more=document.createElement("details");more.className="cxm";more.innerHTML="<summary>예문</summary>";
+  const more=document.createElement("div");more.className="cxm";more.innerHTML='<button type="button" class="gh cxb" aria-expanded="false">📖 예문 보기</button><div class="cxc" hidden></div>';
+  const host=more;more.appendChild=function(n){return more.querySelector(".cxc").appendChild(n)};
   const ex=exSent(vid);
   if(ex){const d=document.createElement("div");d.className="exbox";
    d.innerHTML=`<div class="sm">예문 · ${e2(ex.src)}</div><div class="exja">${hl(ex.ja,ex.hit)} <button class="gh exsp" aria-label="예문 듣기">🔊</button></div>${ex.ko&&(typeof CSHOW!=="undefined"&&CSHOW||typeof REV!=="undefined"&&REV)?`<div class="sm exko">${e2(ex.ko)}</div>`:""}`;
    d.querySelector(".exsp").onclick=()=>{try{say([ex.ja])}catch(e){}};more.appendChild(d)}
   if(/[一-龥]/.test(v.w)){const g=typeof kanjiGloss==="function"?kanjiGloss(v.w):"";if(g){const d=document.createElement("div");d.className="sm";d.style.marginTop="6px";d.textContent="한자 · "+g;more.appendChild(d)}}
-  if(more.children.length>1)W.appendChild(more);
+  const cxc=host.querySelector(".cxc"),cxb=host.querySelector(".cxb");
+  if(cxc.children.length){cxb.onclick=()=>{const o=cxc.hidden;cxc.hidden=!o;cxb.setAttribute("aria-expanded",String(o));cxb.textContent=o?"예문 접기":"📖 예문 보기"};W.appendChild(host)}
  };
  /* ---- 시험 D-day 플랜 · 오늘의 단어 ---- */
  const EX="ut_exam",TD="ut_today";
@@ -5839,6 +5841,12 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
 .hrow .hdet{flex:0 0 100%;order:9;padding:8px 4px 4px 44px;border-top:.5px solid var(--line);margin-top:6px}
 .hrow .hdet .exbox{margin-top:6px}
 .hrow.open{opacity:1!important}
+/* 예문 토글: 화살표 대신 작은 버튼 */
+.cxm{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cxm>.cxb{font-size:13px;padding:7px 14px;min-height:0;height:auto;width:auto;align-self:center}
+.cxm>.cxc{width:100%;text-align:left}
+#mc .cxm{max-height:none;overflow:visible}
+#mc .cxc{max-height:34vh;overflow:auto}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
