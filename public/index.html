@@ -1343,7 +1343,7 @@ button,.gh{font-weight:600}
   <div id="pickbody">
   <div id="spbox"></div>
   <div id="spsearch" hidden>
-   <div class="row"><input type="text" id="q" placeholder="곡 제목, 가수 검색 (로그인 없이 가사 찾기)"><button class="btn" id="qgo">검색</button></div>
+   <div class="row"><input type="text" id="q" placeholder="곡 제목, 가수 검색 (로그인 없이 가사 찾기)"><button class="btn" id="qgo" aria-label="검색">🔍</button></div>
    <div class="srcm" id="srcmode" role="tablist" aria-label="검색 방식"><button type="button" data-m="lyr" aria-pressed="true">🎵 가사·Spotify 검색</button><button type="button" data-m="yt" aria-pressed="false">▶ YouTube 검색</button></div>
    <p class="note" id="autohint" style="margin:6px 0 0" hidden></p>
    <div class="chips" id="samples" hidden></div>
@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3190</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3210</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5434,31 +5434,29 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  }
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  window.__sp={norm,lev,get SR(){return SR}};
- function listen(){return new Promise((res,rej)=>{if(!SR)return rej(new Error("nosr"));const r=new SR();r.lang="ja-JP";r.interimResults=false;r.maxAlternatives=5;let done=false;
-  r.onresult=e=>{done=true;const a=[];for(const x of e.results[0])a.push(x.transcript);res(a)};
-  r.onerror=e=>{if(!done){done=true;rej(new Error(e.error||"err"))}};r.onend=()=>{if(!done){done=true;rej(new Error("nospeech"))}};
-  try{r.start()}catch(e){rej(e)}})}
+ let LREC=null;
+ function listen(){return new Promise((res,rej)=>{if(!SR)return rej(new Error("nosr"));
+  try{speechSynthesis.cancel()}catch(e){}
+  try{LREC&&LREC.abort()}catch(e){}
+  const r=new SR();LREC=r;r.lang="ja-JP";r.continuous=false;r.interimResults=true;r.maxAlternatives=5;
+  let done=false,got=[],tm=null;
+  const fin=(ok,err)=>{if(done)return;done=true;clearTimeout(tm);try{r.abort()}catch(e){}if(LREC===r)LREC=null;ok?res(got):rej(new Error(err||"nospeech"))};
+  r.onresult=e=>{const x=e.results[e.results.length-1];const a=[];for(const y of x)a.push(y.transcript);got=a.concat(got.filter(t=>!a.includes(t)));if(x.isFinal)fin(true)};
+  r.onerror=e=>{if(got.length)fin(true);else fin(false,e.error||"err")};
+  r.onend=()=>{if(got.length)fin(true);else fin(false,"nospeech")};
+  tm=setTimeout(()=>{if(got.length)fin(true);else fin(false,"nospeech")},7000);
+  try{r.start()}catch(e){fin(false,String(e&&e.message||e))}})}
  window.__listen=()=>listen();
  /* ---- 카드 확장 ---- */
  window.cardExtra=function(W,vid){
   const v=VOCAB[vid];if(!v)return;
-  const more=document.createElement("details");more.className="cxm";more.innerHTML="<summary>예문 · 말하기 · 나온 노래</summary>";
+  const more=document.createElement("details");more.className="cxm";more.innerHTML="<summary>예문</summary>";
   const ex=exSent(vid);
   if(ex){const d=document.createElement("div");d.className="exbox";
    d.innerHTML=`<div class="sm">예문 · ${e2(ex.src)}</div><div class="exja">${hl(ex.ja,ex.hit)} <button class="gh exsp" aria-label="예문 듣기">🔊</button></div>${ex.ko&&(typeof CSHOW!=="undefined"&&CSHOW||typeof REV!=="undefined"&&REV)?`<div class="sm exko">${e2(ex.ko)}</div>`:""}`;
    d.querySelector(".exsp").onclick=()=>{try{say([ex.ja])}catch(e){}};more.appendChild(d)}
   if(/[一-龥]/.test(v.w)){const g=typeof kanjiGloss==="function"?kanjiGloss(v.w):"";if(g){const d=document.createElement("div");d.className="sm";d.style.marginTop="6px";d.textContent="한자 · "+g;more.appendChild(d)}}
-  const mb=document.createElement("div");mb.className="micbox";
-  mb.innerHTML=`<div class="row" style="gap:6px;flex-wrap:wrap;justify-content:center"><button class="gh micb">🎤 말해 보기</button><button class="gh keyb">⌨ 직접 입력</button></div><div class="micres sm" aria-live="polite"></div><div class="row keyrow" style="gap:6px;margin-top:6px" hidden><input class="field keyin" placeholder="읽는 법이나 단어를 입력" style="flex:1;min-width:0"><button class="btn keyok">확인</button></div>`;
-  const out=mb.querySelector(".micres"),show=(ok,h)=>{out.innerHTML=ok?`<span style="color:var(--ok);font-weight:800">✅ 좋아요! 정확해요</span>${h?` <span class="sm">(들린 말: ${e2(h)})</span>`:""}`:`<span style="color:var(--bad);font-weight:800">다시 해 볼까요?</span>${h?` <span class="sm">(들린 말: ${e2(h)})</span>`:""} <span class="sm">정답: ${e2(v.r)}${v.r!==v.w?" · "+e2(v.w):""}</span>`;if(ok){try{const mk=document.getElementById("mknow");}catch(e){}}};
-  const mic=mb.querySelector(".micb");
-  if(!SR){mic.hidden=true;mb.querySelector(".keyrow").hidden=false;mb.querySelector(".keyb").hidden=true}
-  mic.onclick=async()=>{out.textContent="듣는 중… 말해 주세요";mic.disabled=true;try{const a=await listen();show(a.some(x=>judge(v,x)),a[0])}catch(e){out.textContent=e.message==="not-allowed"||e.message==="service-not-allowed"?"마이크 권한을 허용해 주세요. 아니면 ⌨ 직접 입력을 써 보세요.":"잘 못 들었어요. 한 번 더 말해 주세요."}mic.disabled=false};
-  mb.querySelector(".keyb").onclick=()=>{mb.querySelector(".keyrow").hidden=false;mb.querySelector(".keyin").focus()};
-  const ok=()=>{const t=mb.querySelector(".keyin").value;show(judge(v,t),t)};mb.querySelector(".keyok").onclick=ok;mb.querySelector(".keyin").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)ok()});
-  more.appendChild(mb);
-  try{window.wsrcShow&&window.wsrcShow(more,vid)}catch(e){}
-   W.appendChild(more);
+  if(more.children.length>1)W.appendChild(more);
  };
  /* ---- 시험 D-day 플랜 · 오늘의 단어 ---- */
  const EX="ut_exam",TD="ut_today";
@@ -5591,9 +5589,9 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
    c.querySelectorAll(".misph").forEach(b=>b.onclick=()=>sayJ(b.dataset.ja));
    const out=c.querySelector(".misres"),mic=c.querySelector(".mismic");
    const SRok=window.__sp&&window.__sp.SR;if(!SRok)mic.hidden=true;
-   mic.onclick=async()=>{out.textContent="듣는 중… 말해 주세요";mic.disabled=true;try{const a=await window.__listen();const h=window.__sp.norm(a[0]);
-     const used=pats.filter(p=>{const w=window.__sp.norm(p.ja.replace(/[。？！]/g,""));return w&&(h.includes(w)||(w.length>=5&&window.__sp.lev(h,w)<=Math.floor(w.length/4)))});
-     out.innerHTML=`들린 말: <b>${e2(a[0])}</b><br>${used.length?"✅ 이 단원 표현을 썼어요: "+used.map(p=>"「"+e2(p.ja.replace(/。$/,""))+"」").join(" "):"이 단원 표현이 아직 안 들렸어요. 힌트를 눌러 따라 해 보세요."}`}catch(e){out.textContent="잘 못 들었어요. 마이크 권한을 확인하고 다시 해 보세요."}mic.disabled=false};
+   mic.onclick=async()=>{out.textContent="듣는 중… 말해 주세요";mic.disabled=true;try{const a=await window.__listen();const hs=a.map(window.__sp.norm);
+     const used=pats.filter(p=>{const w=window.__sp.norm(p.ja.replace(/[。？！]/g,""));return w&&hs.some(h=>h.includes(w)||(w.length>=5&&window.__sp.lev(h,w)<=Math.floor(w.length/4)))});
+     out.innerHTML=`들린 말: <b>${e2(a[0])}</b><br>${used.length?"✅ 이 단원 표현을 썼어요: "+used.map(p=>"「"+e2(p.ja.replace(/。$/,""))+"」").join(" "):"이 단원 표현이 아직 안 들렸어요. 힌트를 눌러 따라 해 보세요."}`}catch(e){out.textContent=/not-allowed|service-not/.test(e.message)?"마이크 권한이 꺼져 있어요. 설정에서 허용해 주세요.":"소리가 안 들렸어요. 조용한 곳에서 7초 안에 또박또박 말해 보세요."}finally{mic.disabled=false}};
    c.querySelector(".misok").onclick=()=>{const d=jget(key,[]);d[i]=!d[i];jset(key,d);c.querySelector(".misdone").textContent=d[i]?"✅":""};
   });
  }
@@ -5788,6 +5786,9 @@ body.mood .card:not(.card .card),body.mood #homecard{background:rgba(30,30,34,.5
 @media (max-width:760px){.top{padding-top:30px!important;padding-bottom:6px!important}.card{margin-bottom:16px!important}#homecard{margin:0 0 16px!important}.wrap{padding-bottom:140px!important}}
 .top{padding-top:calc(env(safe-area-inset-top) + 30px)!important}
 body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:60;pointer-events:none}
+#spsearch>.row:first-child{position:relative;display:block}
+#spsearch #q{width:100%;box-sizing:border-box;padding-right:52px}
+#qgo{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;min-width:0;padding:0;border-radius:50%;background:transparent!important;color:var(--mute)!important;box-shadow:none!important;font-size:18px;display:flex;align-items:center;justify-content:center}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
