@@ -1093,6 +1093,15 @@ footer{color:var(--mute)}
 #tcard .tdots{display:flex;gap:5px;margin:0 0 10px}
 #tcard .tdots i{width:6px;height:6px;border-radius:99px;background:rgba(120,120,128,.3)}
 #tcard .tdots i.on{width:18px;background:var(--ac)}
+
+/* 첫 가사 전(인트로): 가사 전체를 흐리게, 조금 아래에서 대기 → 시작되면 위로 올라오며 선명해져요 */
+#stage.intro:not(.usr) #lyr .ln{opacity:.3!important;filter:blur(1.4px)!important;transform:translateY(7vh) scale(.95)!important;transition:transform 1s cubic-bezier(.25,1,.3,1),opacity .9s ease,filter .9s ease}
+#stage.intro:not(.usr) #lyr .ln:first-child{opacity:.55!important;filter:blur(.6px)!important}
+#stage:not(.intro) #lyr .ln{transition:transform 1s cubic-bezier(.25,1,.3,1),opacity .7s ease,filter .7s ease}
+@keyframes lnrise{from{opacity:0;transform:translateY(34px) scale(.96);filter:blur(6px)}}
+#lyr.fresh .ln{animation:lnrise .9s cubic-bezier(.2,.9,.3,1) both}
+#lyr.fresh .ln:nth-child(2){animation-delay:.08s}#lyr.fresh .ln:nth-child(3){animation-delay:.16s}#lyr.fresh .ln:nth-child(4){animation-delay:.24s}#lyr.fresh .ln:nth-child(5){animation-delay:.32s}#lyr.fresh .ln:nth-child(n+6){animation-delay:.4s}
+@media (prefers-reduced-motion:reduce){#lyr.fresh .ln{animation:none}}
 </style>
 </head>
 <body>
@@ -1325,7 +1334,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1520</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4817,6 +4826,14 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  const g=$("shguide");if(g)g.onclick=()=>{$("sharesheet").hidden=true;window.startTour()};
  window.addEventListener("resize",()=>{if(spot)show(k)});
 })();
+</script>
+<script>
+(function(){let lastN=-1,lastT="";
+ setInterval(()=>{try{const st=document.getElementById("stage"),ly=document.getElementById("lyr");if(!st||!ly||typeof LINES==="undefined")return;
+  const sync=LINES.length&&LINES.some(l=>l.t!=null);
+  const f0=sync?LINES.find(l=>l.t!=null).t:0;st.classList.toggle("intro",!!(sync&&CUR<0&&(SPS.paused?SPS.pos<1500:pTime()+OFF<f0)));
+  if(LINES.length&&(LINES.length!==lastN||STITLE!==lastT)){lastN=LINES.length;lastT=STITLE;ly.classList.remove("fresh");void ly.offsetWidth;ly.classList.add("fresh");setTimeout(()=>ly.classList.remove("fresh"),1600)}
+ }catch(e){}},150)})();
 </script>
 </body>
 </html>
