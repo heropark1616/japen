@@ -4,7 +4,6 @@ module.exports = (req, res) => {
   res.json({
     spotifyClientId: process.env.SPOTIFY_CLIENT_ID || "",
     hasDeepL: !!process.env.DEEPL_API_KEY,
-    hasGemini: !!process.env.GEMINI_API_KEY,
     hasAI: !!process.env.ANTHROPIC_API_KEY,
     myMemoryEmail: process.env.MYMEMORY_EMAIL || "",
   });

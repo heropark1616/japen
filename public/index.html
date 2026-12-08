@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2930</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2940</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4245,17 +4245,6 @@ function vocabQ(i,kind,U){
  if(kind==="vk")return{vi:i,q:v.m,ko:"알맞은 일본어를 고르세요",choices:c,answer:c.indexOf(ans),why,u:v.u,t:"vk"};
  return{vi:i,q:"🎧 듣고 뜻을 고르세요 (🔊를 눌러요)",ko:"들은 단어의 뜻은?",choices:c,answer:c.indexOf(ans),why,say:rd,u:v.u,t:"vl"};
 }
-let EXAI=(()=>{try{return localStorage.getItem("ut_exai")!=="0"}catch(e){return true}})();
-async function aiQs(U,n){
- const seeds=[];try{const P=(await (await fetch("patterns.json")).json()).patterns||[],D=(await (await fetch("dialogs.json")).json()).dialogs||[];
-  P.filter(p=>U.has(p.u)).forEach(p=>seeds.push({ja:p.ja,ko:p.ko}));
-  D.filter(d=>U.has(d.u)).forEach(d=>(d.lines||[]).forEach(l=>seeds.push({ja:l.ja,ko:l.ko})))}catch(e){}
- const pick=shuf(seeds).slice(0,20);if(!pick.length)return[];
- const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),20000);
- try{let h={"content-type":"application/json"};try{const c=localStorage.getItem("ut_code");if(c)h["x-access-code"]=c}catch(e){}
-  const r=await fetch("/api/genq",{method:"POST",headers:h,body:JSON.stringify({seeds:pick,n:n}),signal:ctl.signal});if(!r.ok)return[];
-  const j=await r.json();return(j.questions||[]).map(x=>({...x,why:"✨ AI 문제 · "+x.why}))}finally{clearTimeout(t)}
-}
 let QBANK=[];fetch("qbank.json").then(r=>r.json()).then(j=>{QBANK=j}).catch(()=>{});
 function bankQs(U,n){return shuf(QBANK.filter(x=>U.has(x.u))).slice(0,n).map(x=>{const a=x.c[0],c=shuf(x.c);return{q:x.q,ko:x.ko,choices:c,answer:c.indexOf(a),why:x.why}})}
 function makeMock(U,N){
@@ -4275,21 +4264,14 @@ function renderExamHome(){
  let h=`<h2>📝 모의시험</h2><p class="note" style="margin-top:0">고른 단원에서 단어·표현·문법·듣기 문제를 섞어서 내요. 시험처럼 풀고 나서 한꺼번에 채점해요. 80점 이상이면 합격!</p>`;
  h+=`<div class="sm" style="margin:8px 0 4px">시험 범위</div><div class="sc" id="exunits"></div>`;
  h+=`<div class="row" style="margin-top:10px"><label class="sm">문제 수 <select id="exn" style="width:auto">${[10,20,30].map(n=>`<option${n===EXN?" selected":""}>${n}</option>`).join("")}</select></label><label class="sm"><input type="checkbox" id="extime"${EXTIME?" checked":""}> 제한 시간 (문제당 30초)</label></div>`;
- h+=`<div class="row" id="exaibox" hidden style="margin-top:8px"><label class="sm"><input type="checkbox" id="exai"${EXAI?" checked":""}> ✨ AI가 새 문제 만들어 섞기 <span class="sm">(Gemini)</span></label></div>`;
  h+=`<div class="row" style="margin-top:12px"><button class="btn" id="exgo">시험 시작</button><button class="gh" id="exwr"${wn?"":" disabled"}>오답 노트로 시험 (${wn})</button></div>`;
  if(hist.length)h+=`<div class="sm" style="margin:16px 0 4px">최근 성적</div>`+hist.map(r=>`<div class="exh"><span>${esc(r.date)}</span><b>${r.s}점</b><span class="sm">${r.c}/${r.n}문제 · ${esc(r.units)}과 · ${Math.floor(r.sec/60)}분 ${r.sec%60}초</span></div>`).join("");
  $("exhome").innerHTML=h;
  const U=$("exunits");
  UNITS.forEach((u,i)=>{const b=document.createElement("button");b.textContent=i+1;b.style.setProperty("--c",u.color);b.setAttribute("aria-pressed",EXU.has(i+1));
   b.onclick=()=>{if(EXU.has(i+1)){if(EXU.size>1)EXU.delete(i+1)}else EXU.add(i+1);b.setAttribute("aria-pressed",EXU.has(i+1))};U.appendChild(b)});
- try{CFG.then(c=>{if(c&&c.hasGemini&&$("exaibox"))$("exaibox").hidden=false})}catch(e){}
- if($("exai"))$("exai").onchange=e=>{EXAI=e.target.checked;try{localStorage.setItem("ut_exai",EXAI?"1":"0")}catch(e2){}};
  $("exn").onchange=e=>{EXN=+e.target.value};$("extime").onchange=e=>{EXTIME=e.target.checked};
- $("exgo").onclick=async()=>{const go=$("exgo");let qs=makeMock(EXU,EXN);if(!qs.length){alert("문제를 만들 수 없어요. 범위를 확인해 주세요.");return}
-  if(EXAI&&!$("exaibox").hidden){go.disabled=true;go.textContent="✨ AI가 문제 만드는 중…";
-   try{const ai=await aiQs(EXU,Math.max(3,Math.round(EXN*.3)));if(ai.length){qs=shuf(qs.slice(0,Math.max(0,EXN-ai.length)).concat(ai))}}catch(e){}
-   go.disabled=false;go.textContent="시험 시작"}
-  examRun(qs,[...EXU].sort().join("·"))};
+ $("exgo").onclick=()=>{const qs=makeMock(EXU,EXN);if(!qs.length){alert("문제를 만들 수 없어요. 범위를 확인해 주세요.");return}examRun(qs,[...EXU].sort().join("·"))};
  $("exwr").onclick=()=>{const w=loadWrong();if(!w.length)return;examRun(shuf(w).slice(0,EXN).map(q=>{const a=q.choices[q.answer],c=shuf(q.choices);return{...q,choices:c,answer:c.indexOf(a)}}),"오답")};
 }
 function examRun(qs,unitsLabel){
@@ -5744,73 +5726,6 @@ button.pn.pr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)!impo
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
 (function(){let last=null;setInterval(()=>{try{const id=(window.CURT&&window.CURT.id)||(typeof CURTRACK!=="undefined"?CURTRACK:null);if(id!==last){if(last!==null){const k=document.getElementById("kpop");if(k)k.hidden=true;document.querySelectorAll(".kw.on").forEach(x=>x.classList.remove("on"))}last=id}}catch(e){}},300)})();
-</script>
-<script>
-/* ✨ AI 도우미 (Gemini 무료 키가 있을 때만): 가사 줄 설명 · 오답 해설 · 역할극. 틀릴 수 있어서 항상 ✨AI 표시를 달아요. */
-(function(){
-const $=id=>document.getElementById(id),E=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let ON=false;
-async function ask(payload){
- const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),25000);
- try{const h={"content-type":"application/json"};try{const c=localStorage.getItem("ut_code");if(c)h["x-access-code"]=c}catch(e){}
-  const r=await fetch("/api/ai",{method:"POST",headers:h,body:JSON.stringify(payload),signal:ctl.signal});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(r.status===429||/quota|exhaust|rate/i.test(j.error||"")?"오늘은 AI 사용량이 다 찼어요. 잠시 뒤에 다시 해 보세요.":"AI가 지금 대답하지 못해요.");
-  return j}
- catch(e){throw new Error(e.name==="AbortError"?"AI 응답이 너무 늦어요.":e.message)}
- finally{clearTimeout(t)}
-}
-const NOTE='<div class="sm" style="margin-top:6px">✨ AI가 만든 설명이라 틀릴 수 있어요. 교과서와 다르면 교과서가 맞아요.</div>';
-/* 1) 가사 줄 설명 */
-function lineBtn(){
- const sub=document.querySelector(".np .sub");if(!sub||$("ailine"))return;
- const b=document.createElement("button");b.className="gh sb";b.id="ailine";b.textContent="✨ AI 줄 설명";
- const out=document.createElement("div");out.id="aiout";out.className="note";out.hidden=true;
- b.onclick=async()=>{
-  const l=(typeof LINES!=="undefined"&&typeof CUR!=="undefined")?LINES[CUR]:null;
-  if(!l||CUR<0){out.hidden=false;out.textContent="먼저 노래를 재생해서 설명받고 싶은 줄이 나오게 해 주세요.";return}
-  out.hidden=false;out.textContent="✨ AI가 설명하는 중…";b.disabled=true;
-  try{const j=await ask({mode:"line",ja:l.text,ko:l.ko||""});out.innerHTML='<b>✨ AI 설명</b><br>'+E(j.text).replace(/\n/g,"<br>")+NOTE}
-  catch(e){out.textContent=e.message}
-  b.disabled=false};
- sub.appendChild(b);sub.parentNode.insertBefore(out,sub.nextSibling)}
-/* 3) 오답 해설 */
-function wrapExam(){
- if(typeof examResult!=="function"||examResult.__ai)return;
- const _er=examResult;
- examResult=function(qs,ans){_er.apply(this,arguments);if(!ON)return;
-  try{const w=qs.map((q,k)=>({q,k})).filter(x=>ans[x.k]!==x.q.answer),items=document.querySelectorAll("#exres .item");
-   items.forEach((it,i)=>{const x=w[i];if(!x)return;const b=document.createElement("button");b.className="gh";b.textContent="✨ AI 해설";
-    const out=document.createElement("div");out.className="exp";out.hidden=true;
-    b.onclick=async()=>{out.hidden=false;out.textContent="✨ AI가 설명하는 중…";b.disabled=true;
-     try{const j=await ask({mode:"why",q:x.q.q,ko:x.q.ko,choices:x.q.choices,answer:x.q.choices[x.q.answer],picked:ans[x.k]>=0?x.q.choices[ans[x.k]]:""});out.innerHTML='<b>✨ AI 해설</b><br>'+E(j.text).replace(/\n/g,"<br>")+NOTE}
-     catch(e){out.textContent=e.message}b.disabled=false};
-    it.appendChild(b);it.appendChild(out)})}catch(e){}};
- examResult.__ai=1}
-/* 4) AI 역할극 */
-async function seedFor(u){try{const D=(await (await fetch("dialogs.json")).json()).dialogs||[];const d=D.find(x=>x.u===u)||D[0];
-  return{scene:d.title,seed:(d.lines||[]).slice(0,6).map(l=>l.ja).join(" / ")}}catch(e){return{scene:"",seed:""}}}
-function roleBtn(){
- const host=document.querySelector('#p-unit .usec[data-sec="dlg"]');if(!host||$("airole"))return;
- const wrap=document.createElement("div");wrap.id="airole";wrap.style.marginTop="12px";
- wrap.innerHTML='<button class="gh" id="airolego">✨ AI와 역할극</button><div id="airolebox" hidden></div>';
- host.appendChild(wrap);
- $("airolego").onclick=async()=>{
-  const box=$("airolebox");box.hidden=false;box.innerHTML='<div class="sm">✨ AI가 상황을 준비하는 중…</div>';
-  const u=(typeof CU!=="undefined"&&CU)||1,sd=await seedFor(u),hist=[];
-  box.innerHTML='<div class="sm">✨ AI 역할극 · 상황: '+E(sd.scene)+'<br>일본어로 답해 보세요. 틀린 곳은 AI가 고쳐 줘요(틀릴 수 있어요).</div><div id="aichat" style="margin:8px 0"></div><div class="row"><input type="text" id="aiin" placeholder="일본어로 말해 보세요" style="flex:1"><button class="btn" id="aisend">보내기</button></div>';
-  const chat=$("aichat");
-  const add=(cls,h)=>{const d=document.createElement("div");d.className=cls;d.style.cssText="margin:6px 0;padding:8px 10px;border-radius:12px;background:var(--soft);"+(cls==="me"?"margin-left:24px":"margin-right:24px");d.innerHTML=h;chat.appendChild(d);return d};
-  const turn=async(user)=>{const w=add("ai","…");$("aisend").disabled=true;
-   try{const j=await ask({mode:"chat",scene:sd.scene,seed:sd.seed,history:hist,user});hist.push({r:"ai",t:j.reply});
-    w.innerHTML='<b class="jp">'+E(j.reply)+'</b><div class="sm">'+E(j.ko)+'</div>'+(j.fix?'<div class="sm" style="margin-top:4px">✏️ '+E(j.fix)+'</div>':"");try{speak(j.reply)}catch(e){}}
-   catch(e){w.textContent=e.message}$("aisend").disabled=false};
-  $("aisend").onclick=()=>{const v=$("aiin").value.trim();if(!v)return;$("aiin").value="";hist.push({r:"me",t:v});add("me",'<span class="jp">'+E(v)+"</span>");turn(v)};
-  $("aiin").onkeydown=e=>{if(e.key==="Enter"&&!e.isComposing)$("aisend").onclick()};
-  turn("")}}
-function init(){lineBtn();roleBtn()}
-(window.CFG||(typeof CFG!=="undefined"?CFG:Promise.resolve({}))).then(c=>{if(!c||!c.hasGemini)return;ON=true;wrapExam();init();setInterval(init,2500)}).catch(()=>{});
-})();
 </script>
 </body>
 </html>
