@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3580</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3600</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1616,8 +1616,7 @@ const CFG=fetch("/api/config").then(r=>r.json()).catch(()=>({}));
 async function api(path,opt){
  const h={"content-type":"application/json"};const c=getCode();if(c)h["x-access-code"]=c;
  const ac=typeof AbortController!=="undefined"?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),15000):0;
- let r;try{r=await fetch(path,Object.assign({headers:h},ac?{signal:ac.signal}:{},opt||{}))}catch(e){if(e&&e.name==="AbortError")throw new Error("서버 응답이 너무 늦어요. 잠시 뒤 다시 눌러 주세요.");throw e}finally{clearTimeout(tm)}
- let j={};try{j=await r.json()}catch(e){}
+ let r,j={};try{r=await fetch(path,Object.assign({headers:h},ac?{signal:ac.signal}:{},opt||{}));try{j=await r.json()}catch(e){if(e&&e.name==="AbortError")throw e}}catch(e){if(e&&e.name==="AbortError")throw new Error("서버 응답이 너무 늦어요. 잠시 뒤 다시 눌러 주세요.");throw e}finally{clearTimeout(tm)}
  if(r.status===401){$("codebox").hidden=false;throw new Error("접속 코드를 입력해 주세요.")}
  if(r.status===429)throw new Error("요청이 많아요. 잠시 후 다시 해 주세요.");
  if(!r.ok){const e=new Error(j.error||("오류 "+r.status));e.status=r.status;throw e}
@@ -3122,12 +3121,12 @@ async function playUri(uri){
 
 /* 가사 찾기 (곡 이름·길이로 LRCLIB에서 가장 맞는 것) */
 async function loadLyricsFor(T){
- try{recAdd(T)}catch(e){}PASTED=false;const my=++LTOKEN;CURTRACK=T.id;window.CURT=T;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;try{$("lyr").innerHTML="";$("kpop").hidden=true;$("lyr").scrollTop=0}catch(e){}SQUERY=T.name+" "+T.artists[0];
+ try{recAdd(T)}catch(e){}PASTED=false;const my=++LTOKEN;window.__llog&&__llog('시작 #'+my+' '+T.id.slice(0,6)+' '+(T.name||'').slice(0,12));CURTRACK=T.id;window.CURT=T;ART=T.art;resetTheme();if(T.art)themeFromArt(T.art).then(t=>{if(my===LTOKEN)applyTheme(t)});LINES=[];CUR=-1;try{$("lyr").innerHTML="";$("kpop").hidden=true;$("lyr").scrollTop=0}catch(e){}SQUERY=T.name+" "+T.artists[0];
  $("qerr").hidden=true;$("tstat").textContent="가사 찾는 중…";try{$("pickbtn").hidden=false;$("pickbtn").textContent="⏳ 가사 찾는 중…"}catch(e){}
  try{
   const sv=JSON.parse(localStorage.getItem("ut_pl_"+T.id)||"null");
   if(sv&&sv.lines&&sv.lines.length){
-   if(my!==LTOKEN)return;
+   if(my!==LTOKEN){window.__llog&&__llog('취소됨 #'+my+'→#'+LTOKEN);return}
    startSong(`${[T.name,T.artists.filter(Boolean).join(", ")].filter(Boolean).join(" · ")}`,sv.lines.map(l=>({t:l.t==null?null:l.t,text:l.text})),sv.ko,sv.nts);
    $("seek").disabled=false;$("pp").disabled=false;autoTime(SPS.dur/1000||T.dur);
    $("tstat").textContent="전에 붙여 넣어 둔 가사를 불러왔어요";return;
@@ -3137,7 +3136,7 @@ async function loadLyricsFor(T){
   const seen=new Map();let got=0;
   for(const q of qlist){
    if(!q)continue;const j=await api("/api/lyrics?q="+encodeURIComponent(q));
-   if(my!==LTOKEN)return;
+   if(my!==LTOKEN){window.__llog&&__llog('취소됨 #'+my+'→#'+LTOKEN);return}
    (j.results||[]).forEach(r=>{if(!seen.has(r.id))seen.set(r.id,r)});
    if((j.results||[]).length)got++;
    if(!P&&got)break;if(P&&(got>=3||seen.size>=12))break;
@@ -3152,15 +3151,15 @@ async function loadLyricsFor(T){
   const best=res[0];
   if(!best){noLyrics(T);return}
   if(P&&!(sim(best)&&(!T.dur||dd(best)<=15))){
-   if(my!==LTOKEN)return;
+   if(my!==LTOKEN){window.__llog&&__llog('취소됨 #'+my+'→#'+LTOKEN);return}
    $("tstat").textContent="";pickCollapse(false);showLyricList(res.slice(0,8));
    $("qerr").hidden=false;$("qerr").textContent="영상 제목과 딱 맞는 가사를 확신하지 못했어요. 아래 후보 중에서 골라 주세요. (영상은 계속 재생돼요)";return;
   }
   const j=await api("/api/lyrics?id="+best.id);
-  if(my!==LTOKEN)return;
+  if(my!==LTOKEN){window.__llog&&__llog('취소됨 #'+my+'→#'+LTOKEN);return}
   const lines=j.synced?parseLRC(j.synced):plainLines(j.plain);
   if(!lines.length){noLyrics(T);return}
-  startSong(`${[T.name,T.artists.filter(Boolean).join(", ")].filter(Boolean).join(" · ")}`,lines);
+  window.__llog&&__llog('가사 '+lines.length+'줄 표시 #'+my);startSong(`${[T.name,T.artists.filter(Boolean).join(", ")].filter(Boolean).join(" · ")}`,lines);
   $("seek").disabled=false;$("pp").disabled=false;
   if(!j.synced)spMsg("이 곡은 시간 정보가 없는 가사라서 자동으로 따라가지는 않아요.");
   else if(Math.abs((best.duration||0)-T.dur)>6)spMsg("가사 DB의 곡 길이가 달라서(다른 버전) 싱크가 어긋날 수 있어요. 싱크 보정으로 맞춰 보세요.");
@@ -3190,17 +3189,18 @@ function applyState(T,pos,paused,viaSdk,lat){
  ppIcon($("pp"),!!paused);$("pp").disabled=false;$("seek").disabled=false;
  if(T.id&&T.id!==CURTRACK){
   if(PASTED&&!CURTRACK&&LINES.length){CURTRACK=T.id;window.CURT=T;ART=T.art;applyArt(T.art);autoTime(T.dur);syncNopl()}
-  else{PASTED=false;loadLyricsFor(T)}
+  else{if(T.id===window.__lastReload&&Date.now()-window.__lastReloadAt<8000)return;window.__lastReload=T.id;window.__lastReloadAt=Date.now();window.__llog&&__llog('재생상태가 다른 곡 → 다시 불러옴 '+T.id.slice(0,6)+' vs '+String(CURTRACK).slice(0,6)+(viaSdk?' sdk':' api'));PASTED=false;loadLyricsFor(T)}
  }
 }
 function applyArt(u){const my=LTOKEN;if(u)themeFromArt(u).then(t=>{if(my===LTOKEN)applyTheme(t)});renderLyrics()}
 let SDKP=null;
 function loadSDK(){
  if(SDKP)return SDKP;
+ if(window.__sdkfail&&Date.now()-window.__sdkfail<30000)return Promise.reject(new Error("Spotify 플레이어를 불러오지 못했어요."));
  SDKP=new Promise((res,rej)=>{
   window.onSpotifyWebPlaybackSDKReady=()=>res();
   const s=document.createElement("script");s.src="https://sdk.scdn.co/spotify-player.js";s.async=true;
-  s.onerror=()=>{SDKP=null;rej(new Error("Spotify 플레이어를 불러오지 못했어요."))};
+  s.onerror=()=>{SDKP=null;window.__sdkfail=Date.now();rej(new Error("Spotify 플레이어를 불러오지 못했어요."))};
   document.head.appendChild(s);
  });
  return SDKP;
@@ -3633,13 +3633,14 @@ const isKanaCh=c=>/[ぁ-ゟ゠-ヿー]/.test(c);
 function loadKuro(){
  if(KURO)return Promise.resolve(KURO);
  if(KUROP)return KUROP;
+ if(window.__kfail&&Date.now()-window.__kfail<30000)return Promise.reject(new Error("읽기 사전을 불러오지 못했어요."));
  KUROP=new Promise((res,rej)=>{
   const base="https://cdn.jsdelivr.net/npm/kuromoji@0.1.2/";
   const sc=document.createElement("script");sc.src=base+"build/kuromoji.js";
   sc.onerror=()=>rej(new Error("읽기 사전을 불러오지 못했어요."));
   sc.onload=()=>kuromoji.builder({dicPath:"/kdict/"}).build((e,t)=>{if(e)rej(e);else{KURO=t;res(t)}});
   document.head.appendChild(sc);
- }).catch(e=>{KUROP=null;throw e});
+ }).catch(e=>{KUROP=null;window.__kfail=Date.now();throw e});
  return KUROP;
 }
 function alignRuby(surf,hira){
@@ -5884,5 +5885,7 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
 window.__showErr=function(e){try{n++;if(n>5)return;const m=String((e&&e.message)||e||"").slice(0,160);if(!box){box=document.createElement("div");box.style.cssText="position:fixed;left:10px;right:10px;bottom:10px;z-index:99999;background:#fff;color:#c00;border:1px solid #f3b;border-radius:12px;padding:10px 12px;font:12px/1.4 system-ui;box-shadow:0 6px 24px rgba(0,0,0,.2);white-space:pre-wrap";box.onclick=()=>{box.remove();box=null};document.body.appendChild(box)}box.textContent="⚠ 오류(눌러서 닫기): "+m}catch(_){}};
 addEventListener("error",ev=>window.__showErr(ev.error||ev.message));
 addEventListener("unhandledrejection",ev=>window.__showErr(ev.reason))})()</script>
+<script>(function(){const L=[];window.__llog=m=>{L.push(((Date.now()/1000)%1000).toFixed(1)+" "+m);if(L.length>30)L.shift()};
+let since=0;setInterval(()=>{try{const b=document.getElementById("pickbtn"),w=b&&/가사 찾는 중/.test(b.textContent);if(!w){since=0;return}if(!since)since=Date.now();if(Date.now()-since>12000){since=Date.now()+60000;window.__showErr("가사가 12초 넘게 안 떠요. 진단:\n"+L.slice(-8).join("\n"))}}catch(e){}},2000)})()</script>
 </body>
 </html>
