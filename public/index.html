@@ -1145,8 +1145,7 @@ footer{color:var(--mute)}
 /* ===== 다크 모드 통일 마감: 모든 카드가 앨범 색을 머금은 유리 질감 ===== */
 @media (prefers-color-scheme:dark){
  body.mood{--gl-a:color-mix(in srgb,var(--p1,var(--ac)) 34%,rgba(12,14,18,.55));--gl-b:color-mix(in srgb,var(--p3,var(--ac)) 18%,rgba(12,14,18,.62));--gl-bd:color-mix(in srgb,var(--p1,var(--ac)) 38%,rgba(255,255,255,.14));--gl-rad:26px}
- body.mood .card,body.mood .scope,body.mood #stage,body.mood .np.card,body.mood details.mini,body.mood .res li{background:linear-gradient(158deg,var(--gl-a),var(--gl-b))!important;border:1px solid var(--gl-bd)!important;border-radius:var(--gl-rad)!important;box-shadow:0 16px 44px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.04)!important;-webkit-backdrop-filter:saturate(1.5) blur(26px);backdrop-filter:saturate(1.5) blur(26px)}
- body.mood .res li{border-radius:18px!important;box-shadow:none!important}
+ body.mood .card,body.mood .scope,body.mood #stage,body.mood .np.card,body.mood details.mini{background:linear-gradient(158deg,var(--gl-a),var(--gl-b))!important;border:1px solid var(--gl-bd)!important;border-radius:var(--gl-rad)!important;box-shadow:0 16px 44px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.04)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
  body.mood .seg,body.mood .tabs2,body.mood .pills,body.mood nav[role=tablist]{background:linear-gradient(160deg,color-mix(in srgb,var(--p1,var(--ac)) 26%,rgba(12,14,18,.55)),color-mix(in srgb,var(--p3,var(--ac)) 14%,rgba(12,14,18,.6)))!important;border:1px solid var(--gl-bd)!important;box-shadow:0 10px 30px -10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16)!important}
  body.mood .seg button[aria-selected=true],body.mood .tabs2 button[aria-selected=true]{background:color-mix(in srgb,var(--ac) 30%,rgba(255,255,255,.1))!important;color:var(--ink)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 14px -4px rgba(0,0,0,.4)!important;border:1px solid color-mix(in srgb,var(--ac) 45%,rgba(255,255,255,.2))!important}
  body.mood #mini{background:linear-gradient(160deg,color-mix(in srgb,var(--p1,var(--ac)) 38%,rgba(12,14,18,.6)),color-mix(in srgb,var(--p3,var(--ac)) 22%,rgba(12,14,18,.66)))!important;border:1px solid var(--gl-bd)!important}
@@ -1167,19 +1166,18 @@ footer{color:var(--mute)}
 
 /* ===== 터치 모션 (Apple Music 느낌: 누르면 쏙, 떼면 탱) ===== */
 :root{--spring:cubic-bezier(.34,1.56,.64,1);--ease:cubic-bezier(.32,.72,0,1)}
-.btn,.gh,.chip,.ib,#pp,#mpp,#mini,#cover,.kcell,.res li,.uc,.seg button,.tabs2 button,.pills button,nav button,.mini>summary,#curvoc button,.ln.sync,.kw,#nppp,#npsp,#npb,#npf5,#npx{transition:transform .5s var(--spring),opacity .25s ease,background-color .3s ease,box-shadow .3s ease!important;will-change:transform}
-.btn:active,.gh:active,.chip:active,.ib:active,.kcell:active,.uc:active,.seg button:active,.tabs2 button:active,.pills button:active,#curvoc button:active,.mini>summary:active,#npx:active{transform:scale(.93);transition-duration:.12s,.12s,.3s,.3s!important}
+.btn,.gh,.ib,#pp,#mpp,#mini,#cover,.kcell,.uc,.seg button,.tabs2 button,nav button,#nppp,#npsp,#npb,#npf5,#npx{transition:transform .45s var(--spring),opacity .25s ease!important}
+.btn:active,.gh:active,.ib:active,.kcell:active,.uc:active,.seg button:active,.tabs2 button:active,#npx:active{transform:scale(.93);transition-duration:.12s!important}
 #pp:active,#nppp:active{transform:scale(.88);transition-duration:.12s!important}
 #mpp:active,#npsp:active,#npb:active,#npf5:active{transform:scale(.86);transition-duration:.12s!important}
 #mini:active{transform:scale(.965);transition-duration:.14s!important}
-.res li:active,.ln.sync:active{transform:scale(.975);transition-duration:.12s!important}
 #cover:active{transform:scale(.94);transition-duration:.14s!important}
 nav button:active{transform:scale(.9);transition-duration:.12s!important}
 nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
 @keyframes navpop{0%{transform:scale(.78)}100%{transform:scale(1)}}
 #pp svg,#mpp svg,#nppp svg,#npsp svg{animation:ppop .38s var(--spring)}
 @keyframes ppop{from{transform:scale(.55);opacity:.4}to{transform:none;opacity:1}}
-[role=tabpanel]:not([hidden]){animation:tabin .42s var(--ease) both}
+[role=tabpanel]:not([hidden]){animation:tabin .3s var(--ease)}
 @keyframes tabin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #mini.show{animation:minipop .6s var(--spring)}
 @keyframes minipop{from{transform:translateY(24px) scale(.94);opacity:0}to{transform:none;opacity:1}}
@@ -1188,9 +1186,6 @@ nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
 @keyframes cvpop{from{transform:scale(.72);opacity:.2}to{transform:none;opacity:1}}
 #npf.show.paused .cv{animation:none}
 #npf .nl{transition:opacity .5s,transform .6s var(--spring),filter .5s}
-.card,.scope{transition:transform .5s var(--spring),box-shadow .3s}
-.res li,.chip{animation:rowin .45s var(--ease) both}
-@keyframes rowin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 /* ===== 오답 피드백 (진동 + 빨간 지지직) ===== */
@@ -1433,7 +1428,7 @@ nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1920</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4942,7 +4937,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   const sync=LINES.length&&LINES.some(l=>l.t!=null);
   const f0=sync?LINES.find(l=>l.t!=null).t:0;st.classList.toggle("intro",!!(sync&&CUR<0&&(SPS.paused?SPS.pos<1500:pTime()+OFF<f0)));
   if(LINES.length&&(LINES.length!==lastN||STITLE!==lastT)){lastN=LINES.length;lastT=STITLE;ly.classList.remove("fresh");void ly.offsetWidth;ly.classList.add("fresh");setTimeout(()=>ly.classList.remove("fresh"),1600)}
- }catch(e){}},150)})();
+ }catch(e){}},400)})();
 </script>
 <div id="npf" aria-hidden="true" role="dialog" aria-label="재생 중"><div class="bg"></div><div class="shade"></div><div class="in" id="npin">
  <div class="sbw"><div class="sb" id="npsb"><div class="mc" id="npsc"></div><div class="tt"><b id="npst"></b><span id="npsa"></span></div><button id="npsp" aria-label="재생/일시정지"></button></div></div>
@@ -5023,6 +5018,15 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   if(now.contains("zap")||was.includes("zap"))continue;
   if((now.contains("wrong")&&!was.includes("wrong"))||(t.matches(".item.bad,#lfoot.bad")&&now.contains("bad")&&!was.includes("bad")))wrongFx(t);
   else if(now.contains("right")&&!was.includes("right")&&t.matches("button"))rightFx()}}).observe(document.body,{subtree:true,attributes:true,attributeFilter:["class"],attributeOldValue:true});
+})();
+</script>
+<script>
+/* 진단: 어딘가에서 오류가 나면 화면 아래에 잠깐 알려요 */
+(function(){const q=[];let box=null,t=0;
+ function show(m){q.push(m);if(!box){box=document.createElement("div");box.style.cssText="position:fixed;left:10px;right:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:200;background:rgba(160,20,30,.92);color:#fff;font:12px/1.5 system-ui;padding:8px 12px;border-radius:12px;pointer-events:none;word-break:break-all";document.body.appendChild(box)}
+  box.textContent="⚠ 오류: "+String(m).slice(0,160);box.style.display="block";clearTimeout(t);t=setTimeout(()=>{box.style.display="none"},7000)}
+ window.addEventListener("error",e=>{if(e&&e.message&&!/ResizeObserver|Script error/.test(e.message))show(e.message+(e.lineno?" (줄 "+e.lineno+")":""))});
+ window.addEventListener("unhandledrejection",e=>{const m=e&&e.reason&&(e.reason.message||e.reason);if(m&&!/AbortError|Load failed|fetch/i.test(String(m)))show(m)});
 })();
 </script>
 </body>
