@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3710</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5894,7 +5894,7 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
 #lyr .ln.hasgap{opacity:1!important;filter:none!important}
 #lyr .ln.hasgap>:not(.gdots){opacity:.42;transition:opacity .4s}
 .gdots{display:flex;gap:8px;padding:4px 0 12px 2px;transform-origin:0 50%;animation:gbreath 2.6s ease-in-out infinite}
-.gdots i{width:12px;height:12px;border-radius:50%;background:currentColor;opacity:max(.2,min(1,calc(var(--p,0)*3.2 - var(--k,0))))}
+.gdots i{--f:max(0,min(1,calc(var(--p,0)*3 - var(--k,0))));width:12px;height:12px;border-radius:50%;background:currentColor;opacity:calc(.2 + .8*var(--f));transform:scale(calc(.62 + .38*var(--f)))}
 .gdots i:nth-child(2){--k:1}.gdots i:nth-child(3){--k:2}
 .gdots.pop{animation:gpop .45s ease-in forwards}
 @keyframes gbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
