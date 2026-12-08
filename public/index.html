@@ -1531,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3400</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3410</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5357,9 +5357,10 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   let html="";
   if(rec.length){const T=rec[0];html+=grp("c","이어서 듣기",`<button class="hmr" id="hmcont">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmp" aria-hidden="true">▶</span></button>`)}
   if(rec.length>1){html+=grp("r","최근",rec.slice(1,5).map((T,i)=>`<button class="hmr hmrc" data-r="${i+1}">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmc" aria-hidden="true">›</span></button>`).join(""),'<button class="hmlk" id="hmrclr">비우기</button>')}
-  if(al.length){html+=grp("a","앨범",al.slice(0,3).map(A=>`<button class="hmra hmcv" data-a="${esc2(A.id)}" aria-label="${esc2(A.name)}" title="${esc2(A.name)}">${A.art?`<img src="${esc2(A.art)}" alt="">`:`<span class="ph">💿</span>`}</button>`).join(""))}
+  if(al.length){html+=grp("a","앨범",al.slice(0,3).map(A=>`<button class="hmra hmcv" data-a="${esc2(A.id)}" aria-label="${esc2(A.name)}" title="${esc2(A.name)}">${A.art?`<img src="${esc2(A.art)}" alt="">`:`<span class="ph">💿</span>`}</button>`).join(""),'<button class="hmlk" id="hmaclr">비우기</button>')}
   h.innerHTML=html;h.hidden=false;
   const c=h.querySelector("#hmcont");if(c)c.onclick=()=>playT(rec[0]);
+  const ac=h.querySelector("#hmaclr");if(ac)ac.onclick=e=>{e.preventDefault();e.stopPropagation();try{jset(LSA,[])}catch(e2){}window.homeRender()};
   const rc=h.querySelector("#hmrclr");if(rc)rc.onclick=e=>{e.preventDefault();e.stopPropagation();try{recSet([])}catch(e2){}window.homeRender()};
   h.querySelectorAll("details.hms").forEach(d=>d.addEventListener("toggle",()=>{(window.__hmst||(window.__hmst={}))[d.dataset.k]=d.open?1:0}));
   h.querySelectorAll(".hmrc").forEach(b=>b.onclick=()=>{const T=rec[+b.dataset.r];if(!T)return;if(T.lyric&&!T.uri){pickLyric({id:T.lyric,title:T.name,artist:(T.artists||[])[0]||""});return}playT(T)});
