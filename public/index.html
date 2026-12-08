@@ -1433,7 +1433,7 @@ nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1840</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2769,7 +2769,8 @@ ppIcon(document.getElementById("pp"),true);
 let SPP=null,DEVID=null,ACTSDK=false,CURTRACK=null,SEEKING=false,LTOKEN=0,POLL=null,SDKTRY=false;
 let SPS={pos:0,dur:0,paused:true,ts:0};
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-const spMsg=t=>{$("yterr").textContent=t||""};
+const spMsg=(t,url)=>{const e=$("yterr");e.textContent=t||"";if(t&&url){const a=document.createElement("a");a.href=url;a.textContent=" ▶ Spotify 앱에서 열기";a.style.cssText="font-weight:800;color:var(--ac);white-space:nowrap";e.appendChild(a)}};
+function playFail(e){PEND=null;SPS.paused=true;SPS.ts=Date.now();try{ppIcon($("pp"),true)}catch(x){}spMsg(playErr(e))}
 
 async function spLogin(){
  const v=b64u(crypto.getRandomValues(new Uint8Array(48)));
@@ -2957,7 +2958,7 @@ function renderRecent(){
   const li=document.createElement("li");li.style.cursor="pointer";
   li.innerHTML=`<span class="who">${T.art?`<img src="${esc(T.art)}" alt="">`:""}<span><b>${esc(T.name)}</b><br><span class="sm">${esc((T.artists||[]).join(", "))}</span></span></span><span class="row" style="gap:6px;flex:none"><button class="btn">▶</button><button class="gh recx" title="목록에서 지우기" aria-label="목록에서 지우기">✕</button></span>`;
   li.querySelector(".recx").onclick=e=>{e.stopPropagation();recSet(recGet().filter(x=>x.id!==T.id))};
-  li.onclick=async()=>{if(T.lyric){pickLyric({id:T.lyric,title:T.name,artist:(T.artists||[])[0]||""});return}pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}pendTrack(T.id,T.dur,T.name);loadLyricsFor(T);try{await playUri(T.uri)}catch(e){PEND=null;spMsg(playErr(e))}};
+  li.onclick=async()=>{if(T.lyric){pickLyric({id:T.lyric,title:T.name,artist:(T.artists||[])[0]||""});return}pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}pendTrack(T.id,T.dur,T.name);loadLyricsFor(T);try{await playUri(T.uri)}catch(e){playFail(e)}};
   L.appendChild(li);
  });
 }
@@ -2968,7 +2969,7 @@ async function pickTrack(t){
  const T=trackInfo(t);
  pendTrack(T.id,T.dur,T.name);
  loadLyricsFor(T);
- try{await playUri(T.uri)}catch(e){PEND=null;spMsg(playErr(e))}
+ try{await playUri(T.uri)}catch(e){playFail(e)}
 }
 function playErr(e){
  if(e.status===404)return "켜져 있는 Spotify 기기를 못 찾았어요. 폰에서 Spotify 앱을 열어 아무 곡이나 1초만 재생한 뒤, 이 화면으로 돌아와 다시 눌러 주세요.";
@@ -2995,15 +2996,11 @@ async function playUri(uri){
  await send(DEVID);
  /* 재생 상태가 새 곡으로 확인되는지만 조용히 지켜봐요. 확인되지 않을 때만 한 번 다시 보내요 */
  (async()=>{
-  const ok=()=>SEEN===id||ALIAS[SEEN]===id||(SEEN&&!PEND);
-  for(let k=0;k<2;k++){
-   await new Promise(r=>setTimeout(r,k?4000:5000));
-   if(my!==PLAYSEQ)return;
-   if(SEEN===id||ALIAS[SEEN]===id||!PEND)return;
-   try{await send(DEVID)}catch(e){return}
-  }
-  await new Promise(r=>setTimeout(r,4000));
-  if(my===PLAYSEQ&&PEND&&PEND.id===id)spMsg("곡이 바로 바뀌지 않았어요. 다른 기기에서 Spotify가 켜져 있으면 끄고 다시 눌러 주세요.")
+  await new Promise(r=>setTimeout(r,7000));
+  if(my!==PLAYSEQ||SEEN===id||ALIAS[SEEN]===id||!PEND)return;
+  try{await send(DEVID)}catch(e){return}
+  await new Promise(r=>setTimeout(r,6000));
+  if(my===PLAYSEQ&&PEND&&PEND.id===id){PEND=null;spMsg("곡이 바로 시작되지 않았어요. Spotify 앱이 꺼져 있거나 잠들어 있을 수 있어요.","https://open.spotify.com/track/"+id)}
  })();
 }
 
@@ -3133,7 +3130,7 @@ function pSeek(sec){
 function pPlay(){
  if(ytMode&&YTP){YTP.playVideo();return}
  if(!SPS.paused)return;
- if(ACTSDK&&SPP)SPP.resume();else spApi("/me/player/play",{method:"PUT"}).catch(e=>spMsg(playErr(e)));
+ if(ACTSDK&&SPP)SPP.resume();else spApi("/me/player/play",{method:"PUT"}).catch(async e=>{if(e.status===404&&window.CURT&&window.CURT.uri){try{await playUri(window.CURT.uri);return}catch(x){e=x}}playFail(e)});
  SPS.paused=false;SPS.ts=Date.now();ppIcon($("pp"),false);
 }
 function pPause(){
@@ -4769,7 +4766,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
    if(it.yt){showTab("song");pickCollapse(true);spMsg("");await mountYT(it.yt);return}
    if(it.uri){if(typeof SPTOK==="undefined"||!SPTOK){msg("이 곡은 Spotify 연결이 필요해요.");return}
     showTab("song");pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}
-    pendTrack(it.id,it.dur,it.name);loadLyricsFor(it);try{await playUri(it.uri)}catch(e){PEND=null;spMsg(playErr(e))}return}
+    pendTrack(it.id,it.dur,it.name);loadLyricsFor(it);try{await playUri(it.uri)}catch(e){playFail(e)}return}
    if(it.lyric){showTab("song");pickLyric({id:it.lyric,title:it.name,artist:(it.artists||[])[0]||""});return}
    msg("이 곡은 다시 재생할 수 없어요 (링크 정보가 없어요).")
   }catch(e){msg(e.message)}}
