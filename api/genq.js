@@ -1,7 +1,7 @@
 // 모의시험 새 문제 만들기 (Google Gemini 무료 키). GEMINI_API_KEY는 Vercel 환경변수에만 두세요.
 const { guard } = require("./_util");
+const { gem } = require("./_gem");
 
-const MODELS = () => [process.env.GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"].filter(Boolean);
 const SCHEMA = {
   type: "ARRAY",
   items: {
@@ -40,28 +40,12 @@ module.exports = async (req, res) => {
     seeds.map((s) => `- ${s.ja} (${s.ko})`).join("\n"),
   ].join("\n");
 
-  let lastErr = "gemini_error";
-  for (const m of MODELS()) {
-    try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
-        method: "POST",
-        headers: { "content-type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          contents: [{ role: "user", parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json", responseSchema: SCHEMA, temperature: 0.8 },
-        }),
-      });
-      const j = await r.json();
-      if (r.status === 404 || r.status === 400 && /model/i.test(JSON.stringify(j.error || ""))) { lastErr = "model_" + m; continue; }
-      if (!r.ok) { lastErr = (j.error && j.error.message) || "gemini_" + r.status; if (r.status === 429) break; continue; }
-      const text = (((j.candidates || [])[0] || {}).content || {}).parts;
-      const arr = JSON.parse((text || []).map((p) => p.text || "").join(""));
-      const out = (Array.isArray(arr) ? arr : []).filter((x) =>
-        x && x.q && Array.isArray(x.choices) && x.choices.length === 4 &&
-        new Set(x.choices.map(String)).size === 4 && Number.isInteger(x.answer) && x.answer >= 0 && x.answer < 4 && x.why
-      ).map((x) => ({ q: String(x.q), ko: String(x.ko || ""), choices: x.choices.map(String), answer: x.answer, why: String(x.why) }));
-      return res.json({ questions: out, model: m });
-    } catch (e) { lastErr = String(e.message || e).slice(0, 120); }
-  }
-  res.status(502).json({ error: lastErr });
+  try {
+    const arr = JSON.parse(await gem(prompt, SCHEMA, 0.8));
+    const out = (Array.isArray(arr) ? arr : []).filter((x) =>
+      x && x.q && Array.isArray(x.choices) && x.choices.length === 4 &&
+      new Set(x.choices.map(String)).size === 4 && Number.isInteger(x.answer) && x.answer >= 0 && x.answer < 4 && x.why
+    ).map((x) => ({ q: String(x.q), ko: String(x.ko || ""), choices: x.choices.map(String), answer: x.answer, why: String(x.why) }));
+    return res.json({ questions: out });
+  } catch (e) { return res.status(502).json({ error: String(e.message || e).slice(0, 120) }); }
 };
