@@ -1242,7 +1242,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1050</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1105</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1534,7 +1534,8 @@ function findPats(text){
  });
  return out;
 }
-function hitTip(x,v){return (x.c&&x.x!==x.c.b?`${x.c.b} → ${x.x} (${v.m}) · ${x.c.l}`:`${v.w} · ${v.m}`)+" · "+v.u+"과"+(SEL.has(v.u)?"":" (공부 범위 밖)")}
+const mText=v=>v.m+(v.wm?` · 학습지: ${v.wm}`:"");
+function hitTip(x,v){return (x.c&&x.x!==x.c.b?`${x.c.b} → ${x.x} (${mText(v)}) · ${x.c.l}`:`${v.w} · ${mText(v)}`)+" · "+v.u+"과"+(SEL.has(v.u)?"":" (공부 범위 밖)")}
 function markHTML(text,hits,wh){
  let h="",p=0;
  const all=(wh&&wh.length?hits.concat(wh.map(w=>({...w,ws:true}))).sort((a,b)=>a.s-b.s):hits);
@@ -1646,14 +1647,14 @@ function drawCard(){
  if(rv){revCard();return}
  $("mch").hidden=true;$("mfb").hidden=true;
  const v=VOCAB[CL[CI]];
- if(CONJ&&CONJ.i===CL[CI]&&CONJ.b&&CONJ.x!==CONJ.b){const f=vforms(v.r,v.g||0).find(q=>q[1]===CONJ.l),sk=f?f[0]:CONJ.x,bk=v.r,both=(k,w)=>KJON?`<b>${esc(w)}</b>${k!==w?` <span class="sm">${esc(k)}</span>`:""}`:`<b>${esc(k)}</b>${k!==w?` <span class="sm">(${esc(w)})</span>`:""}`;
-  const mean={"ます형(정중)":"~합니다 (정중하게)","ました(과거 정중)":"~했습니다","ません(부정 정중)":"~하지 않습니다","ませんでした":"~하지 않았습니다","たい(~하고 싶다)":"~하고 싶다","たくない":"~하고 싶지 않다","ましょう(권유)":"~합시다","ます형+に(~하러)":"~하러 (목적)","ない형(부정)":"~하지 않는다","なかった(과거 부정)":"~하지 않았다","て형":"~하고 / ~해서 (연결)","た형(과거)":"~했다 (과거)","ている(~하고 있다)":"~하고 있다","でいる(~하고 있다)":"~하고 있다","てください(~해 주세요)":"~해 주세요","でください(~해 주세요)":"~해 주세요","가능형(られる)":"~할 수 있다"}[CONJ.l]||"";
-  $("mcj").hidden=false;$("mcj").innerHTML=`<div class="sm">가사에서 이렇게 바뀌어 쓰였어요</div><div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;flex-wrap:wrap"><div style="text-align:center"><div class="sm">원래 모양 (사전에 나오는 형태)</div><div style="font-size:20px">${both(bk,CONJ.b)}</div><div class="sm">${esc(v.m)}</div></div><div style="font-size:24px">➜</div><div style="text-align:center"><div class="sm">가사에 나온 모양</div><div style="font-size:20px">${both(sk,CONJ.x)}</div>${mean?`<div class="sm">${esc(mean)}</div>`:""}</div></div><div class="exp" style="text-align:center">📝 가사에서는 「${esc(CONJ.l)}」(이)라는 뜻으로 쓰였어요</div>`}
+ if(CONJ&&CONJ.i===CL[CI]&&CONJ.b&&CONJ.x!==CONJ.b){const f=vforms(v.r,v.g||0).find(q=>q[1]===CONJ.l),sk=CONJ.x,bk=v.r,both=(k,w)=>KJON?`<b>${esc(w)}</b>${k!==w?` <span class="sm">${esc(k)}</span>`:""}`:`<b>${esc(k)}</b>${k!==w?` <span class="sm">(${esc(w)})</span>`:""}`;
+  const mean=CONJ.l;
+  $("mcj").hidden=false;$("mcj").innerHTML=`<div class="sm">가사에서 이렇게 바뀌어 쓰였어요</div><div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;flex-wrap:wrap"><div style="text-align:center"><div class="sm">원래 모양 (사전에 나오는 형태)</div><div style="font-size:20px">${both(bk,CONJ.b)}</div><div class="sm">${esc(mText(v))}</div></div><div style="font-size:24px">➜</div><div style="text-align:center"><div class="sm">가사에 나온 모양</div><div style="font-size:20px">${both(sk,CONJ.x)}</div>${mean?`<div class="sm">${esc(mean)}</div>`:""}</div></div><div class="exp" style="text-align:center">📝 가사에서는 「${esc(CONJ.l)}」(이)라는 뜻으로 쓰였어요</div>`}
  $("mc").style.setProperty("--c",UC(v.u));
  $("mn").textContent=(rv?"🔁 복습 ":"")+`${v.u}과 ${v.p?"· "+v.p+"쪽 ":""}· ${CI+1}/${CL.length}`+(v.g?` · ${GN[v.g]}`:"")+(v.pos?` · ${v.pos}`:"");
  $("mw").textContent=v.w;
  $("mr").textContent=(CSHOW&&v.r!==v.w?v.r:"")+(!KJON&&v.w0!==v.r?`(${v.w0})`:"");
- $("mm").textContent=CSHOW?v.m:"";
+ $("mm").textContent=CSHOW?mText(v):"";
  $("mshow").hidden=CSHOW;
  $("mknow").textContent=KNOWN.has(kkey(v))?"✔ 외웠어요 (취소)":"외웠어요";
  const W=$("mwhere");W.innerHTML="";
@@ -1730,7 +1731,7 @@ $("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
 function chipEl(i,note){
  const v=VOCAB[i];const b=document.createElement("button");
  b.className="chip"+(KNOWN.has(kkey(v))?" done":"");b.style.setProperty("--c",UC(v.u));
- b.innerHTML=`${v.s?"★":""}${esc(v.w)}${!KJON&&v.w0!==v.r?`<span class="kjs">(${esc(v.w0)})</span>`:""}${v.g?`<span class="tag t${v.g}">${v.g}류</span>`:""}<span class="tag">${v.u}과</span><small>${esc(v.m)}${note?" · "+esc(note):""}</small>`;
+ b.innerHTML=`${v.s?"★":""}${esc(v.w)}${!KJON&&v.w0!==v.r?`<span class="kjs">(${esc(v.w0)})</span>`:""}${v.g?`<span class="tag t${v.g}">${v.g}류</span>`:""}<span class="tag">${v.u}과</span><small>${esc(mText(v))}${note?" · "+esc(note):""}</small>`;
  return b;
 }
 
@@ -4280,7 +4281,7 @@ function hubWords(){
  if(VSORT==="aiueo")L=gSort(L);
  return L}
 function hubRow(v,onTog){const k=kkey(v),on=KNOWN.has(k);const d=document.createElement("div");d.className="hrow"+(on?" done":"");
- d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(v.w)}</b>${v.w!==v.r?`<span class="hr">${esc(v.r)}</span>`:""}${(v.w0||v.w)!==v.r&&!KJON&&(v.w0||v.w)!==v.w?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}</div><div class="hm">${esc(v.m)}</div></div><span class="hu">${v.ws?"학습지":v.u+"과"+(v.wk?" 📝":"")}</span><button class="gh hs" aria-label="듣기">🔊</button>`;
+ d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(v.w)}</b>${v.w!==v.r?`<span class="hr">${esc(v.r)}</span>`:""}${(v.w0||v.w)!==v.r&&!KJON&&(v.w0||v.w)!==v.w?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}</div><div class="hm">${esc(mText(v))}</div></div><span class="hu">${v.ws?"학습지":v.u+"과"+(v.wk?" 📝":"")}</span><button class="gh hs" aria-label="듣기">🔊</button>`;
  d.querySelector(".hk").onclick=()=>{KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();onTog()};
  d.querySelector(".hs").onclick=()=>speak(v.r);return d}
 function renderVocabHub(){
