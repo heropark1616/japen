@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2960</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2970</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5332,14 +5332,18 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   const rec=(typeof recGet==="function"?recGet():[]),al=albs();
   if(!rec.length&&!al.length){h.hidden=true;return}
   const cv=(src,ph)=>src?`<img class="hmi" src="${esc2(src)}" alt="">`:`<span class="hmi ph">${ph}</span>`;
-  const grp=(title,rows,act)=>`<div class="hmh"><span>${title}</span>${act||""}</div><div class="hmg">${rows}</div>`;
+  let st={};try{st=JSON.parse(localStorage.getItem("ut_hm")||"{}")}catch(e){}
+  const sa=document.getElementById("songarea"),playing=!!(sa&&!sa.hidden);
+  const isOpen=k=>k in st?!!st[k]:(playing?false:k==="c");
+  const grp=(k,title,rows,act)=>`<details class="hms" data-k="${k}"${isOpen(k)?" open":""}><summary class="hmh"><span>${title}</span><span class="hmx">${act||""}<i>›</i></span></summary><div class="hmg">${rows}</div></details>`;
   let html="";
-  if(rec.length){const T=rec[0];html+=grp("이어서 듣기",`<button class="hmr" id="hmcont">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmp" aria-hidden="true">▶</span></button>`)}
-  if(rec.length>1){html+=grp("최근",rec.slice(1,5).map((T,i)=>`<button class="hmr hmrc" data-r="${i+1}">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmc" aria-hidden="true">›</span></button>`).join(""),'<button class="hmlk" id="hmrclr">비우기</button>')}
-  if(al.length){html+=grp("앨범",al.slice(0,3).map(A=>{const s=albStat(A),pct=s.n?Math.round(s.done/s.n*100):0;return `<button class="hmr hmra" data-a="${esc2(A.id)}">${cv(A.art,"💿")}<span class="hmt"><b>${esc2(A.name)}</b><span class="hmb"><i style="width:${pct}%"></i></span></span><span class="hmn">${s.done}/${s.n}${s.n&&s.done===s.n?" 🏆":""}</span></button>`}).join(""))}
+  if(rec.length){const T=rec[0];html+=grp("c","이어서 듣기",`<button class="hmr" id="hmcont">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmp" aria-hidden="true">▶</span></button>`)}
+  if(rec.length>1){html+=grp("r","최근",rec.slice(1,5).map((T,i)=>`<button class="hmr hmrc" data-r="${i+1}">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmc" aria-hidden="true">›</span></button>`).join(""),'<button class="hmlk" id="hmrclr">비우기</button>')}
+  if(al.length){html+=grp("a","앨범",al.slice(0,3).map(A=>{const s=albStat(A),pct=s.n?Math.round(s.done/s.n*100):0;return `<button class="hmr hmra" data-a="${esc2(A.id)}">${cv(A.art,"💿")}<span class="hmt"><b>${esc2(A.name)}</b><span class="hmb"><i style="width:${pct}%"></i></span></span><span class="hmn">${s.done}/${s.n}${s.n&&s.done===s.n?" 🏆":""}</span></button>`}).join(""))}
   h.innerHTML=html;h.hidden=false;
   const c=h.querySelector("#hmcont");if(c)c.onclick=()=>playT(rec[0]);
-  const rc=h.querySelector("#hmrclr");if(rc)rc.onclick=()=>{try{recSet([])}catch(e){}window.homeRender()};
+  const rc=h.querySelector("#hmrclr");if(rc)rc.onclick=e=>{e.preventDefault();e.stopPropagation();try{recSet([])}catch(e2){}window.homeRender()};
+  h.querySelectorAll("details.hms").forEach(d=>d.addEventListener("toggle",()=>{try{const o=JSON.parse(localStorage.getItem("ut_hm")||"{}");o[d.dataset.k]=d.open?1:0;localStorage.setItem("ut_hm",JSON.stringify(o))}catch(e){}}));
   h.querySelectorAll(".hmrc").forEach(b=>b.onclick=()=>{const T=rec[+b.dataset.r];if(!T)return;if(T.lyric&&!T.uri){pickLyric({id:T.lyric,title:T.name,artist:(T.artists||[])[0]||""});return}playT(T)});
   h.querySelectorAll(".hmra").forEach(b=>b.onclick=()=>{const A=al.find(x=>x.id===b.dataset.a);if(A)openAlbum({id:A.id,name:A.name},A.art)});
  }
@@ -5725,6 +5729,13 @@ button.pn.pr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)!impo
 #utoc button{flex:none!important;width:auto!important;min-height:36px!important;padding:6px 14px!important;border-radius:99px!important;border:0!important;background:var(--card)!important;box-shadow:0 0 0 .5px var(--line)!important;color:var(--ink)!important;font-size:14px!important;font-weight:600;white-space:nowrap!important;display:inline-flex;align-items:center;justify-content:center}
 #utoc button:last-child{grid-column:auto;min-height:36px}
 #utoc button[aria-selected=true]{background:var(--ac)!important;color:#fff!important;box-shadow:none!important}
+#homecard details.hms{margin:0}
+#homecard summary.hmh{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#homecard summary.hmh::-webkit-details-marker{display:none}
+#homecard .hmx{display:flex;align-items:center;gap:10px}
+#homecard .hmx i{font-style:normal;font-size:18px;transition:transform .2s}
+#homecard details[open]>summary .hmx i{transform:rotate(90deg)}
+#homecard details:not([open])>summary.hmh{margin-bottom:0}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
