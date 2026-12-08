@@ -903,7 +903,7 @@ body.navhide #minihandle{opacity:.6}
 @keyframes pgin2{from{opacity:0;transform:translate3d(var(--dx,0px),10px,0)}to{opacity:1;transform:none}}
 .seg{position:relative;isolation:isolate}
 #learnseg button[aria-selected=true]{background:transparent!important;box-shadow:none!important}
-#learnseg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc((100% - 14px)/5);border-radius:9px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px var(--line);transition:transform .5s var(--sp2)}
+#learnseg::before{content:"";position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc((100% - 12px)/4);border-radius:9px;background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.14),0 0 0 .5px var(--line);transition:transform .5s var(--sp2)}
 #learnseg:has(button:nth-child(2)[aria-selected=true])::before{transform:translateX(calc(100% + 2px))}
 #learnseg:has(button:nth-child(3)[aria-selected=true])::before{transform:translateX(calc(200% + 4px))}
 #learnseg:has(button:nth-child(4)[aria-selected=true])::before{transform:translateX(calc(300% + 6px))}
@@ -1325,7 +1325,7 @@ button,.gh{font-weight:600}
  <button role="tab" aria-selected="false" data-tab="exam"><span class="ni"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm8 1.5V8h4.5zM7.5 12.5v1.6h9v-1.6zm0 4v1.6h6v-1.6z"/></svg></span><span class="nl">시험</span></button>
 </nav>
 <div id="learnseg" class="seg" role="tablist" hidden>
- <button data-seg="path">경로</button><button data-seg="unit">단원</button><button data-seg="vocab">단어</button><button data-seg="verb">동사</button><button data-seg="kana">가나·읽기표</button>
+ <button data-seg="path">경로</button><button data-seg="unit">단원</button><button data-seg="vocab">단어</button><button data-seg="kana">가나·읽기표</button>
 </div>
 
 <main>
@@ -1444,14 +1444,14 @@ button,.gh{font-weight:600}
   <p class="note">역할 연습을 고르면 그 역할의 대사가 가려져요. 말해 본 뒤 눌러서 확인하세요.</p>
   <div id="dlg" class="dlg"></div></section>
  <section class="card usec" data-sec="kok"><h2>🎯 말하기 콕! 핵심 표현 <span class="sm">(장면별 짧은 대화)</span></h2><div id="kok" class="dlg"></div></section>
- <section class="card usec" data-sec="gram"><h2>📐 문법 정리</h2><div id="gram"></div><div id="vtab"></div></section>
+ <section class="card usec" data-sec="gram"><h2>📐 문법 정리</h2><div id="gram"></div><div id="vtab" hidden></div><button class="gh" id="gotoverb" onclick="showTab('verb')">🔤 동사 활용표는 동사 탭에서 봐요 ›</button></section>
  <section class="card usec" data-sec="exam"><h2>📝 교과서식 문제</h2>
   <p class="note" style="margin-top:0">빈칸 채우기·뜻 고르기·대답 고르기·듣고 고르기·문법 문제를 섞어서 8문제가 나와요. 틀린 문제는 오답 노트에 모여요.</p>
   <div class="row"><button class="btn" id="tq">8문제 풀기</button><button class="btn" id="tlisten">🎧 듣기 10문제</button><button class="gh" id="twrong">오답 노트</button></div>
   <div id="tqbox" class="quiz" hidden></div></section>
  <section class="card usec" data-sec="vocab">
-  <h2>단어·표현</h2>
-  <div class="row" style="margin-top:4px">
+  <h2>단어·표현 <button class="gh" style="font-size:13px" onclick="showTab('vocab')">카드·퀴즈는 단어 탭 ›</button></h2>
+  <div class="row" style="margin-top:4px" id="utools">
    <button class="btn" id="ucards">카드로 외우기</button>
    <button class="gh" id="uquiz">5문제 퀴즈</button>
    <select id="ufilter" style="width:auto"><option value="all">전체</option><option value="verb">동사만</option><option value="todo">아직 못 외운 것</option></select>
@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2880</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1635,7 +1635,7 @@ function showTab(n){
  if(learn){LSEG=n;try{localStorage.setItem("ut_lseg",n)}catch(e){}}
  const grp=learn?"learn":n;
  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===grp));
- document.querySelectorAll("#learnseg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.seg===n));
+ document.querySelectorAll("#learnseg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.seg===(n==="verb"?"vocab":n)));
  $("learnseg").hidden=!learn;$("scopebox").hidden=false;
  ["path","song","unit","vocab","verb","kana","book","exam"].forEach(t=>$("p-"+t).hidden=t!==n);
  if(n==="vocab"&&window.renderVocabHub)renderVocabHub();
@@ -4695,7 +4695,7 @@ function renderVerbHub(){
  <div class="item"><b>외운 동사 ${kn} / ${all.length}</b><div class="bar"><i style="width:${all.length?Math.round(kn/all.length*100):0}%"></i></div></div>
  <div class="seg" id="bhg">${[[0,"전체"],[1,"1류"],[2,"2류"],[3,"3류"]].map(([g,t])=>`<button data-g="${g}" aria-selected="${VBG===g}">${t}</button>`).join("")}</div>
  <div class="seg vso" id="vso2">${[["unit","단원순"],["aiueo","あいうえお순"]].map(([k,t])=>`<button data-s="${k}" aria-selected="${VSORT===k}">${t}</button>`).join("")}</div>
- <div class="row bhgrid" style="margin:10px 0"><button class="btn" id="bhcard">🎯 고르며 외우기</button><button class="btn" id="bhles">✏️ 활용 집중 레슨</button><button class="gh" id="bhtype">⌨️ 활용 타자</button><button class="gh" id="bhrule">📐 활용 규칙표</button></div>
+ <div class="row bhgrid" style="margin:10px 0"><button class="btn" id="bhcard">🎯 고르며 외우기</button><button class="btn" id="bhles">✏️ 활용 집중 레슨</button><button class="gh" id="bhrule">📐 활용 규칙표</button></div>
  <p class="note" style="margin:4px 0 8px">🔹 <b style="color:var(--ac)">색 글자</b>가 사전형에서 바뀌는 부분이에요. 먼저 이 부분만 눈으로 외워 보세요.</p><div id="bhl"></div>`;
  box.querySelectorAll("#bhg button").forEach(b=>b.onclick=()=>{VBG=+b.dataset.g;renderVerbHub()});
  box.querySelectorAll("#vso2 button").forEach(b=>b.onclick=()=>{VSORT=b.dataset.s;try{localStorage.setItem("ut_vsort",VSORT)}catch(e){}renderVerbHub()});
@@ -4709,7 +4709,6 @@ function renderVerbHub(){
  if(!L.length)w.innerHTML="<p class='note'>해당하는 동사가 없어요. 공부 범위를 넓혀 보세요.</p>";
  $("bhcard").onclick=()=>{const l=L.map(v=>VOCAB.indexOf(v));if(l.length>=4){REV=true;HQ=true;REQ=new Set();openCards(shuf(l),0)}else if(l.length)openCards(shuf(l),0)};
  $("bhles").onclick=()=>runLesson({id:"v-free",kind:"v",title:"동사 집중",forms:["masu","tai","nai","te"]});
- $("bhtype").onclick=()=>runLesson({id:"v-type",kind:"v",title:"활용 타자",forms:["masu","nai","te"]});
  $("bhrule").onclick=()=>runLesson({id:"v-rule",kind:"v",title:"규칙 익히기 (표 보기)",forms:["rule"]})}
 
 
@@ -4796,7 +4795,6 @@ function renderPath(){
  h+=`<div class="pnode weak ${wk.length?"":"off"}" id="pweak"><button class="pn0" aria-label="약한 단어">💪</button><div><b>약한 단어 복습</b><div class="sm">${wk.length?`틀리기 쉬운 단어 ${Math.min(8,wk.length)}개로 연습해요`:"레슨을 하다 보면 약한 단어가 여기 모여요"}</div></div></div>`;
  h+=`<div class="pnode kana" id="pkana"><button class="pn0" aria-label="가나 익히기">あ</button><div><b>히라가나·가타카나 익히기</b><div class="sm">글자부터 차근차근 — 가나 연습으로 이동</div></div></div>`;
  [...SEL].sort((a,b)=>a-b).forEach(u=>{const U=UNITS[u-1];h+=secHTML(P,`${u}과 · ${U.t||""}`,"var(--ac)",lessonsOf(u))});
- h+=secHTML(P,"🔤 동사 활용 (학습지)","var(--ac)",verbLessons());
  h+=secHTML(P,"🔢 수 표현 (인원·시간·날짜·엔)","var(--ac)",numLessons());
  root.innerHTML=h;
  $("pkana").onclick=()=>showTab("kana");
@@ -4811,6 +4809,12 @@ document.querySelectorAll("#songseg button").forEach(b=>b.onclick=()=>{
  const sa=$("songarea");sa.classList.toggle("sv-play",b.dataset.sv==="play");sa.classList.toggle("sv-notes",b.dataset.sv==="notes");
  document.querySelectorAll("#songseg button").forEach(x=>x.setAttribute("aria-selected",x===b));try{window.scrollTo({top:$("songarea").offsetTop-10,behavior:"smooth"})}catch(e){}});
 $("scopetog").onclick=()=>{const o=$("scopebox").classList.toggle("open");$("scopetog").setAttribute("aria-expanded",o);$("scopetog").textContent=o?"📊 현황 ▴":"📊 현황 ▾"};
+</script>
+
+<script>
+(function(){const mk=(host,cur)=>{if(!host||host.querySelector(":scope>.vvsw"))return;const d=document.createElement("div");d.className="seg vvsw";d.innerHTML=`<button aria-selected="${cur==="vocab"}" data-t="vocab">📖 단어</button><button aria-selected="${cur==="verb"}" data-t="verb">🔤 동사 활용</button>`;d.querySelectorAll("button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));host.prepend(d)};
+ const w=(n,id,t)=>{const f=window[n];if(typeof f!=="function")return;window[n]=function(){const r=f.apply(this,arguments);try{mk(document.getElementById(id),t)}catch(e){}return r}};
+ w("renderVocabHub","vhub","vocab");w("renderVerbHub","bhub","verb")})();
 </script>
 <script>
 (function(){let ly=scrollY,acc=0;const b=document.body;
@@ -5712,6 +5716,8 @@ button.pn.pr:active{background:color-mix(in srgb,var(--ink) 6%,transparent)!impo
 .toc button[aria-selected=true] *{color:inherit!important}
 .sumans .chip,.sumpool .chip{padding-top:12px;line-height:1.7}
 .sumans,.sumpool{align-items:flex-end}
+#utools{display:none!important}
+@media (max-width:600px){#srsbar{flex-wrap:wrap!important}#srsgo{flex:1 1 auto;white-space:normal!important;text-align:center}#srsbar #streak{flex-basis:100%}}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
