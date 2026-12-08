@@ -1242,7 +1242,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1040</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1050</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1381,6 +1381,83 @@ function onScopeChange(){
 
 /* ---------- 활용 / 매칭 ---------- */
 const GODAN={う:["い","わ"],く:["き","か"],ぐ:["ぎ","が"],す:["し","さ"],つ:["ち","た"],ぬ:["に","な"],ぶ:["び","ば"],む:["み","ま"],る:["り","ら"]};
+
+/* ===== 가사에서 바뀐 뜻 (한국어 활용) ===== */
+const hDec=c=>{const n=c.charCodeAt(0)-0xAC00;return n<0||n>11171?null:[Math.floor(n/588),Math.floor(n%588/28),n%28]};
+const hCom=(l,v,t)=>String.fromCharCode(0xAC00+(l*21+v)*28+t);
+const hSetT=(w,t)=>{const d=hDec(w.slice(-1));return d?w.slice(0,-1)+hCom(d[0],d[1],t):w};
+const hLast=w=>hDec(w.slice(-1));
+const KO_REG_B=new Set(["입","잡","좁","씹","업","뽑","접","집"]);
+const KO_D=new Set(["듣","걷","묻","깨닫","싣"]),KO_S=new Set(["낫","짓","붓","잇","긋"]);
+function koStem(m){
+ let t=String(m||"").replace(/\([^)]*\)/g,"").replace(/^[~\s]+/,"");
+ t=t.split(/[,·;\/]/).map(x=>x.trim()).filter(Boolean)[0]||"";
+ if(!/다$/.test(t)||/\s/.test(t)&&!/하다$|^.+ .+다$/.test(t))return null;
+ return t.slice(0,-1);
+}
+function koA(st){ /* 아/어 붙이기 */
+ if(/하$/.test(st))return st.slice(0,-1)+"해";
+ const d=hLast(st);if(!d)return st+"어";
+ const [l,v,t]=d,head=st.slice(0,-1);
+ if(/랗$|갛$|얗$|떻$/.test(st)){ /* ㅎ 불규칙 */
+  const hv=v===0?1:v===4?5:v===2?3:1;return head+hCom(l,hv,0)}
+ if(/르$/.test(st)&&head){const pd=hLast(head);if(pd){const lead=head.slice(0,-1);const pv=pd[1];return lead+hCom(pd[0],pd[1],8)+(pv===0||pv===8?"라":"러")}}
+ if(t===17&&!KO_REG_B.has(st.slice(0,-1)+"")&&!KO_REG_B.has(String.fromCharCode(st.charCodeAt(st.length-1)).replace(/./,c=>hCom(l,v,0)))){ /* ㅂ 불규칙 */
+  return head+hCom(l,v,0)+(v===8||v===0&&false?"와":"워")}
+ if(t===7&&(KO_D.has(st))){return head+hCom(l,v,8)+(v===0||v===8?"아":"어")}
+ if(t===19&&KO_S.has(st)){return head+hCom(l,v,0)+(v===0||v===8?"아":"어")}
+ if(t===0){
+  if(v===0||v===4||v===5||v===1||v===6||v===20&&false)return st;
+  if(v===8)return head+hCom(l,9,0);
+  if(v===13)return head+hCom(l,14,0);
+  if(v===20)return head+hCom(l,6,0);
+  if(v===11)return head+hCom(l,10,0);
+  if(v===18){const pd=head?hLast(head):null;return head+hCom(l,pd&&(pd[1]===0||pd[1]===8)?0:4,0)}
+  return st+"어"}
+ return st+(v===0||v===8?"아":"어");
+}
+function koPast(st){const A=koA(st),d=hLast(A);return d&&d[2]===0?hSetT(A,20):A+"았"}
+const koCon=(st,o)=>{const d=hLast(st);return d&&d[2]>0?o[0]:o[1]};
+function koConj(m,key){
+ const st=koStem(m);
+ const G={te:"~하고 · ~해서",ta:"~했다",masu:"~합니다",mashita:"~했습니다",masen:"~하지 않습니다",masendeshita:"~하지 않았습니다",nai:"~하지 않다",nakatta:"~하지 않았다",tai:"~하고 싶다",takunai:"~하고 싶지 않다",mashou:"~합시다 · ~하자",ni:"~하러",teiru:"~하고 있다",kudasai:"~해 주세요",pot:"~할 수 있다 · ~당하다",ba:"~하면",vol:"~하자 · ~해야지",zu:"~하지 않고",nu:"~하지 않는",tari:"~하기도 하고",ren:"~하고 · ~함",mizen:"~하지 않(는)",mei:"~해라",rentai:"~하는",kihon:"~하다"};
+ if(!st)return G[key]||"뜻이 바뀐 형태";
+ const A=koA(st),last=hLast(st),bt=last&&last[2]>0,rl=last&&last[2]===8;
+ const polite=rl?hSetT(st,0).replace(/.$/,c=>c)&&(st.slice(0,-1)+hCom(last[0],last[1],17)+"니다"):bt?st+"습니다":st.slice(0,-1)+hSetT(st.slice(-1),17)+"니다";
+ const past=koPast(st),pastD=past+"다";
+ const eu=(x)=>last?(rl?hSetT(st,0)+x[1]:bt?st+x[0]:st+x[1]):st+x[1];
+ switch(key){
+  case "te":return `${st}고 · ${A}서`;
+  case "ta":return pastD;
+  case "masu":return polite;
+  case "mashita":return past+"습니다";
+  case "masen":return st+"지 않습니다";
+  case "masendeshita":return st+"지 않았습니다";
+  case "nai":return st+"지 않다";
+  case "nakatta":return st+"지 않았다";
+  case "tai":return st+"고 싶다";
+  case "takunai":return st+"고 싶지 않다";
+  case "mashou":return st+"자 · "+(rl?st.slice(0,-1)+hCom(last[0],last[1],17)+"시다":bt?st+"읍시다":hSetT(st,17)+"시다");
+  case "ni":return bt&&!rl?st+"으러":st+"러";
+  case "teiru":return st+"고 있다";
+  case "kudasai":return A+" 주세요";
+  case "pot":return (rl?st.slice(0,-1)+hCom(last[0],last[1],8)+" 수 있다":bt?st+"을 수 있다":hSetT(st,8)+" 수 있다")+" · 또는 ~당하다(수동)";
+  case "ba":return bt&&!rl?st+"으면":st+"면";
+  case "vol":return st+"자";
+  case "zu":return st+"지 않고";
+  case "nu":return st+"지 않는";
+  case "tari":return st+"기도 하고";
+  case "ren":return st+"고";
+  case "mizen":return st+"지 않(는)";
+  case "mei":return A+"라";
+  case "rentai":return st+"는";
+  case "kihon":return st+"다";
+ }
+ return G[key]||"뜻이 바뀐 형태";
+}
+const KEYOF=[[/^ます형\(정중\)/,"masu"],[/^ました/,"mashita"],[/^ませんでした/,"masendeshita"],[/^ません/,"masen"],[/^たくない/,"takunai"],[/^たい/,"tai"],[/^ましょう/,"mashou"],[/^ます형\+に/,"ni"],[/^ている|^でいる/,"teiru"],[/^てください|^でください/,"kudasai"],[/^가능형/,"pot"],[/^ない형/,"nai"],[/^なかった/,"nakatta"],[/^て형|^で형/,"te"],[/^た형|^だ형/,"ta"],[/^기본형/,"kihon"]];
+const keyOfLabel=l=>{for(const [re,k] of KEYOF)if(re.test(l))return k;return null};
+
 function vforms(d,g){
  const o=[];const add=(f,l)=>o.push([f,l]);
  const all=(st,ma,na,te,ta)=>{add(st+ma+"ます","ます형(정중)");add(st+ma+"ました","ました(과거 정중)");add(st+ma+"ません","ません(부정 정중)");add(st+ma+"ませんでした","ませんでした");add(st+ma+"たい","たい(~하고 싶다)");add(st+ma+"たくない","たくない");add(st+ma+"ましょう","ましょう(권유)");add(st+ma+"に","ます형+に(~하러)");add(st+na+"ない","ない형(부정)");add(st+na+"なかった","なかった(과거 부정)");add(te,"て형");add(ta,"た형(과거)");
@@ -1410,7 +1487,7 @@ function buildMatcher(){
  VOCAB.forEach((v,i)=>{
   v.pat.forEach(p=>{
    if(isKana(p)&&p.length<=2)return;
-   if(v.g){vforms(p,v.g).forEach(([f,l])=>{if(!map.has(f)&&f.length>=2){map.set(f,i);LAB.set(f,{l,b:p})}})}
+   if(v.g){vforms(p,v.g).forEach(([f,l])=>{if(!map.has(f)&&f.length>=2){map.set(f,i);const kk=keyOfLabel(l);LAB.set(f,{l:kk?koConj(v.m,kk):l,b:p})}})}
    else if(!map.has(p))map.set(p,i);
   });
  });
@@ -1443,7 +1520,7 @@ function findWs(text,vh){
 function showWsPop(k,c,x0){
  const x=WSL[k];if(!x)return;KWSURF=x.r;
  $("kpop").hidden=false;$("kpw").textContent=x.w;$("kpr").textContent=x.r!==x.w?x.r:"";$("kpm").textContent=x.m;
- $("kps").textContent=(c&&x0&&x0!==c.b?`가사의 「${x0}」는 ${x.w}의 ${c.l} 형태예요 · `:"")+`학습지 ${x.u}과 단어${x.p?" ("+x.p+"쪽)":""}`;$("kpnv").href="https://ja.dict.naver.com/#/search?query="+encodeURIComponent(x.w);
+ $("kps").textContent=(c&&x0&&x0!==c.b?`가사의 「${x0}」는 ${x.w}가 「${c.l}」(으)로 바뀐 말이에요 · `:"")+`학습지 ${x.u}과 단어${x.p?" ("+x.p+"쪽)":""}`;$("kpnv").href="https://ja.dict.naver.com/#/search?query="+encodeURIComponent(x.w);
 }
 function findPats(text){
  const n=[],map=[];
@@ -1571,7 +1648,7 @@ function drawCard(){
  const v=VOCAB[CL[CI]];
  if(CONJ&&CONJ.i===CL[CI]&&CONJ.b&&CONJ.x!==CONJ.b){const f=vforms(v.r,v.g||0).find(q=>q[1]===CONJ.l),sk=f?f[0]:CONJ.x,bk=v.r,both=(k,w)=>KJON?`<b>${esc(w)}</b>${k!==w?` <span class="sm">${esc(k)}</span>`:""}`:`<b>${esc(k)}</b>${k!==w?` <span class="sm">(${esc(w)})</span>`:""}`;
   const mean={"ます형(정중)":"~합니다 (정중하게)","ました(과거 정중)":"~했습니다","ません(부정 정중)":"~하지 않습니다","ませんでした":"~하지 않았습니다","たい(~하고 싶다)":"~하고 싶다","たくない":"~하고 싶지 않다","ましょう(권유)":"~합시다","ます형+に(~하러)":"~하러 (목적)","ない형(부정)":"~하지 않는다","なかった(과거 부정)":"~하지 않았다","て형":"~하고 / ~해서 (연결)","た형(과거)":"~했다 (과거)","ている(~하고 있다)":"~하고 있다","でいる(~하고 있다)":"~하고 있다","てください(~해 주세요)":"~해 주세요","でください(~해 주세요)":"~해 주세요","가능형(られる)":"~할 수 있다"}[CONJ.l]||"";
-  $("mcj").hidden=false;$("mcj").innerHTML=`<div class="sm">가사에서 이렇게 바뀌어 쓰였어요</div><div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;flex-wrap:wrap"><div style="text-align:center"><div class="sm">원래 모양 (사전에 나오는 형태)</div><div style="font-size:20px">${both(bk,CONJ.b)}</div><div class="sm">${esc(v.m)}</div></div><div style="font-size:24px">➜</div><div style="text-align:center"><div class="sm">가사에 나온 모양</div><div style="font-size:20px">${both(sk,CONJ.x)}</div>${mean?`<div class="sm">${esc(mean)}</div>`:""}</div></div><div class="exp" style="text-align:center">📝 ${esc(CONJ.l)}으로 바꾼 거예요</div>`}
+  $("mcj").hidden=false;$("mcj").innerHTML=`<div class="sm">가사에서 이렇게 바뀌어 쓰였어요</div><div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0;flex-wrap:wrap"><div style="text-align:center"><div class="sm">원래 모양 (사전에 나오는 형태)</div><div style="font-size:20px">${both(bk,CONJ.b)}</div><div class="sm">${esc(v.m)}</div></div><div style="font-size:24px">➜</div><div style="text-align:center"><div class="sm">가사에 나온 모양</div><div style="font-size:20px">${both(sk,CONJ.x)}</div>${mean?`<div class="sm">${esc(mean)}</div>`:""}</div></div><div class="exp" style="text-align:center">📝 가사에서는 「${esc(CONJ.l)}」(이)라는 뜻으로 쓰였어요</div>`}
  $("mc").style.setProperty("--c",UC(v.u));
  $("mn").textContent=(rv?"🔁 복습 ":"")+`${v.u}과 ${v.p?"· "+v.p+"쪽 ":""}· ${CI+1}/${CL.length}`+(v.g?` · ${GN[v.g]}`:"")+(v.pos?` · ${v.pos}`:"");
  $("mw").textContent=v.w;
@@ -2848,8 +2925,8 @@ function lyrGo(idx,first){
  setTimeout(()=>{if(tok!==LYR_TOK)return;for(let i=a;i<=z;i++){const k=kids[i];if(k){k.style.transition="";k.style.translate=""}}},1700);
 }
 (function(){const box=$("lyr"),st=$("stage");
- const hold=()=>{LYR_USER=Date.now()+4500;st.classList.add("usr");clearTimeout(LYR_T);
-  LYR_T=setTimeout(()=>{st.classList.remove("usr","away");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})},4500)};
+ const hold=()=>{LYR_USER=Date.now()+1800;st.classList.add("usr");clearTimeout(LYR_T);
+  LYR_T=setTimeout(()=>{st.classList.remove("usr","away");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})},1800)};
  ["wheel","touchmove","pointerdown"].forEach(ev=>box.addEventListener(ev,hold,{passive:true}));
  box.addEventListener("scroll",()=>{if(Date.now()>=LYR_USER)return;const k=box.children[CUR];if(!k)return;st.classList.toggle("away",Math.abs(lyrTarget(k)-box.scrollTop)>box.clientHeight*.3)},{passive:true});
  $("lback").onclick=()=>{clearTimeout(LYR_T);st.classList.remove("usr","away");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})};
@@ -3314,11 +3391,15 @@ function buildShort(){
 }
 let SHORTF=null;
 const CFN={"連用形":"연용형","未然形":"미연형","仮定形":"가정형","命令形":"명령형","連用タ接続":"연용형","連用テ接続":"연용형","未然ウ接続":"의지형","未然ヌ接続":"미연형","体言接続":"연체형","連体形":"연체형","基本形":"기본형","ガル接続":"어간"};
-function tkConj(tk,j){const t=tk[j],sf=t.surface_form,bf=t.basic_form;if(!bf||bf==="*"||bf===sf)return null;
- const nx=tk[j+1],ns=nx&&/^(て|で|た|だ|ます|ました|ません|ない|なかった|たい|ば|よう|ず|ぬ|れ|られ)$/.test(nx.surface_form)?nx.surface_form:"";
- const f=CFN[t.conjugated_form]||t.conjugated_form||"활용형";
- const tail=ns==="て"||ns==="で"?"て형 (+"+ns+")":ns==="た"||ns==="だ"?"た형 (+"+ns+")":ns?f+" (+"+ns+")":f;
- return{b:bf,l:tail}}
+function tkConj(tk,j,m){const t=tk[j],sf=t.surface_form,bf=t.basic_form;if(!bf||bf==="*"||bf===sf)return null;
+ const nx=tk[j+1],ns=nx&&/^(て|で|た|だ|ます|ました|ません|ませんでした|ましょう|ない|なかった|たい|たく|たり|だり|ば|よう|ず|ぬ|れ|られ|れる|られる)$/.test(nx.surface_form)?nx.surface_form:"";
+ const cf=t.conjugated_form||"";
+ let key=null;
+ if(ns==="て"||ns==="で")key="te";else if(ns==="た"||ns==="だ")key="ta";else if(ns==="ます")key="masu";else if(ns==="ました")key="mashita";else if(ns==="ません")key="masen";else if(ns==="ませんでした")key="masendeshita";
+ else if(ns==="ましょう")key="mashou";else if(ns==="ない")key="nai";else if(ns==="なかった")key="nakatta";else if(ns==="たい"||ns==="たく")key="tai";else if(ns==="たり"||ns==="だり")key="tari";
+ else if(ns==="ば")key="ba";else if(ns==="よう")key="vol";else if(ns==="ず")key="zu";else if(ns==="ぬ")key="nu";else if(/^(れ|られ|れる|られる)$/.test(ns))key="pot";
+ else if(/連用/.test(cf))key="ren";else if(/未然ウ/.test(cf))key="vol";else if(/未然/.test(cf))key="mizen";else if(/仮定/.test(cf))key="ba";else if(/命令/.test(cf))key="mei";else if(/体言|連体/.test(cf))key="rentai";else key="ren";
+ return{b:bf,l:koConj(m,key)}}
 function tokPass(){
  if(!KURO||!LINES.length)return;
  if(!SHORTM)buildShort();
@@ -3332,10 +3413,15 @@ function tokPass(){
    if(t.pos==="動詞"&&t.pos_detail_1==="非自立")return;
    const sf=t.surface_form,bf=t.basic_form&&t.basic_form!=="*"?t.basic_form:sf;
    const e=SHORTM.get(sf)||SHORTM.get(bf);if(!e)return;
+   if(sf.length===1){const j=l.tk.indexOf(t),nx=l.tk[j+1],pv=l.tk[j-1];
+    const nxOk=!nx||nx.pos==="助動詞"||(nx.pos==="助詞"&&/^(接続助詞|終助詞|並立助詞)$/.test(nx.pos_detail_1||""))||(nx.pos==="動詞"&&nx.pos_detail_1==="非自立")||nx.pos==="記号";
+    const pvBad=pv&&(pv.pos==="動詞"||pv.pos==="名詞")&&pv.surface_form.length>=1&&!/^(を|に|が|は|も)$/.test(pv.surface_form)&&pv.pos_detail_1!=="接尾";
+    const listy=pv&&nx&&pv.surface_form.length===1&&nx.surface_form.length===1&&/^[ぁ-ん]$/.test(pv.surface_form)&&/^[ぁ-ん]$/.test(nx.surface_form);
+    if(!nxOk||pvBad||listy)return}
    if(!SEL.has(e.i!==undefined?VOCAB[e.i].u:WSL[e.k].u))return;
    const a=t.word_position-1,b=a+sf.length;
    if(l.hits.some(h=>a<h.e&&b>h.s)||l.wh.some(h=>a<h.e&&b>h.s))return;
-   const cj=t.pos==='動詞'||t.pos==='形容詞'?tkConj(l.tk,l.tk.indexOf(t)):null;
+   const cj=t.pos==='動詞'||t.pos==='形容詞'?tkConj(l.tk,l.tk.indexOf(t),e.i!==undefined?VOCAB[e.i].m:WSL[e.k].m):null;
    if(e.i!==undefined)l.hits.push({s:a,e:b,i:e.i,x:sf,c:cj});else l.wh.push({s:a,e:b,k:e.k,x:sf,c:cj});
    ch=true;
   });
