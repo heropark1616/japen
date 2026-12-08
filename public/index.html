@@ -1058,10 +1058,10 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
 input[type=text],input:not([type]),input.field,select{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;border:0!important;border-radius:10px!important;box-shadow:none!important;font-size:16px}
 #q{border-radius:10px!important}
 .gh{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;color:var(--ink)!important;font-weight:600}
-.btn{background:#fa2d48!important;color:#fff!important;box-shadow:none!important}
-.np .gh[aria-pressed=true]{background:#fa2d48!important;color:#fff!important}
+.btn{box-shadow:none!important}
+.np .gh[aria-pressed=true]{background:var(--ac)!important;color:var(--acx)!important}
 .np .gh{color:var(--ink)!important}
-.np .gh[aria-pressed=true]{color:#fff!important}
+.np .gh[aria-pressed=true]{color:var(--acx)!important}
 .np h2#stitle{font-size:22px;font-weight:700;letter-spacing:-.01em}
 .np .cover{border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.28)}
 details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
@@ -1078,6 +1078,9 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
 body.nofuri .qjp rt,body.nofuri .cjp rt{display:revert!important}
 .qjp ruby,.cjp ruby{ruby-position:over}
 .qjp rt,.cjp rt{font-size:.5em;opacity:.8}
+
+footer a,footer a:visited{color:var(--ac)!important}
+footer{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -1310,7 +1313,7 @@ body.nofuri .qjp rt,body.nofuri .cjp rt{display:revert!important}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1950</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2020</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2773,7 +2776,7 @@ async function pickLyric(t){
   const lines=j.synced?parseLRC(j.synced):plainLines(j.plain);
   if(!lines.length)throw new Error("가사가 비어 있어요.");
   CURTRACK=keepId;ART=keepArt;if(!keepId)resetTheme();SQUERY=t.title+" "+t.artist;PASTED=!keepId;LTOKEN++;
-  startSong(`${t.title} · ${t.artist}`,lines);if(!keepId)recAdd({id:"lrc"+t.id,lyric:t.id,name:t.title,artists:[t.artist]});
+  startSong(`${t.title} · ${t.artist}`,lines);if(!keepId){recAdd({id:"lrc"+t.id,lyric:t.id,name:t.title,artists:[t.artist]});window.CURT={id:"lrc"+t.id,lyric:t.id,name:t.title,artists:[t.artist],dur:0,art:""};try{window.mlUpd&&window.mlUpd()}catch(e){}}
   if(keepId){$("seek").disabled=false;$("pp").disabled=false;if(!j.synced)try{autoTime(ytMode?(YTP.getDuration()||0):(SPS.dur/1000||0))}catch(e){};$("tstat").textContent="가사를 바꿨어요. 싱크가 어긋나면 싱크 보정으로 맞춰 보세요.";return}
   $("tstat").textContent=j.synced?"가사를 불러왔어요. 재생하려면 YouTube 링크를 붙여 주세요.":"시간 정보가 없는 가사예요. YouTube 링크를 붙이면 재생 시간에 맞춰 자동으로 배정해요.";
  }catch(e){pickCollapse(false);$("tstat").textContent="";$("qerr").hidden=false;$("qerr").textContent=e.message}
@@ -4001,18 +4004,18 @@ function examRun(qs,unitsLabel){
  const finish=()=>{if(fin)return;fin=true;clearInterval(EXTIMER);examResult(qs,ans,Math.round((Date.now()-t0)/1000),unitsLabel)};
  const draw=()=>{
   const q=qs[i],box=$("exrun");
-  box.innerHTML=`<div class="row" style="justify-content:space-between"><b>문제 ${i+1} / ${N}</b><span class="sm" id="extm"></span></div><div class="gbar"><i style="width:${Math.round(i/N*100)}%"></i></div><div class="quiz"><div class="q" style="margin-top:12px">${esc(q.q)}</div><div class="exp">${esc(q.ko||"")}</div></div>`;
+  box.innerHTML=`<div class="row" style="justify-content:space-between"><b>문제 ${i+1} / ${N}</b><span class="sm" id="extm"></span></div><div class="gbar"><i style="width:${Math.round(i/N*100)}%"></i></div><div class="quiz"><div class="q${KJ.test(q.q)&&!/읽기|읽는|표기/.test(q.ko||"")?" qjp":""}" style="margin-top:12px">${esc(q.q)}</div><div class="exp">${esc(q.ko||"")}</div></div>`;
   const qb=box.querySelector(".quiz");
   if(q.say){const sb=document.createElement("button");sb.className="gh";sb.textContent="🔊 듣기";sb.style.margin="4px 0";sb.onclick=()=>speakSeq([q.say]);qb.appendChild(sb)}
   const ch=document.createElement("div");ch.className="ch";
-  q.choices.forEach((c,k)=>{const b=document.createElement("button");b.className="gh";b.textContent=c;b.setAttribute("aria-pressed",ans[i]===k);
+  q.choices.forEach((c,k)=>{const b=document.createElement("button");b.className="gh";if(KJ.test(c)&&!/읽기|읽는|표기/.test(q.ko||""))b.innerHTML=`<span class="jp cjp">${esc(c)}</span>`;else b.textContent=c;b.setAttribute("aria-pressed",ans[i]===k);
    b.onclick=()=>{ans[i]=k;[...ch.children].forEach((x,n)=>{x.setAttribute("aria-pressed",n===k);x.classList.toggle("sel",n===k)});nx.disabled=false};
    if(ans[i]===k)b.classList.add("sel");ch.appendChild(b)});
   qb.appendChild(ch);
   const row=document.createElement("div");row.className="row";row.style.marginTop="12px";
   const pv=document.createElement("button");pv.className="gh";pv.textContent="◀ 이전";pv.disabled=i===0;pv.onclick=()=>{i--;draw()};
   const nx=document.createElement("button");nx.className="btn";nx.textContent=i===N-1?"제출하기":"다음 ▶";nx.disabled=ans[i]<0;nx.onclick=()=>{if(i===N-1)finish();else{i++;draw()}};
-  row.append(pv,nx);qb.appendChild(row);tick();
+  row.append(pv,nx);qb.appendChild(row);tick();qFuri(box);
   if(q.say&&ans[i]<0)speakSeq([q.say]);
  };
  const tick=()=>{const e=$("extm");if(!e)return;const s=Math.round((Date.now()-t0)/1000);e.textContent=limit?`⏱ 남은 시간 ${fmtT(Math.max(0,limit-s))}`:`⏱ ${fmtT(s)}`;if(limit&&s>=limit)finish()};
@@ -4025,7 +4028,7 @@ function examResult(qs,ans,sec,unitsLabel){
  const s=Math.round(c/N*100);
  if(unitsLabel!=="오답"){let w=loadWrong();wrong.forEach(x=>{const o={...x.q};w=w.filter(y=>y.q!==o.q);w.push(o)});saveWrong(w);updWrong()}
  const hist=exHist();hist.push({date:new Date().toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"}),s,c,n:N,sec,units:unitsLabel});try{localStorage.setItem(EXK,JSON.stringify(hist.slice(-12)))}catch(e){}
- for(let k=0;k<N;k++)dailyAdd(ans[k]===qs[k].answer);
+ for(let k=0;k<N;k++){dailyAdd(ans[k]===qs[k].answer);if(qs[k].vi!=null&&window.srsMarkIdx)srsMarkIdx(qs[k].vi,ans[k]===qs[k].answer)}
  $("exrun").hidden=true;const R=$("exres");R.hidden=false;
  const pass=s>=80;
  let h=`<div style="text-align:center"><div class="exbig ${pass?"ok":""}">${s}점</div><div>${pass?"🎉 합격이에요!":s>=60?"👍 조금만 더!":"💪 오답 노트로 다시 다져 봐요"}</div><div class="sm">${c} / ${N}문제 · ${Math.floor(sec/60)}분 ${sec%60}초</div></div>`;
@@ -4584,6 +4587,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   $("mlchain").setAttribute("aria-pressed",CHAIN);$("mlchain").textContent=CHAIN?"🔁 연속 재생 ON":"🔁 연속 재생 OFF"}
  function fillSel(){const s=$("mlf"),a=get(),v=FILT;s.innerHTML=`<option value="all">전체 (${a.length})</option><option value="clear">✅ 클리어한 곡 (${a.filter(x=>x.cleared).length})</option>`+PLS().map(p=>`<option value="${p.id}">🎵 ${esc(p.name)} (${p.songs.length})</option>`).join("");
   if(![...s.options].some(o=>o.value===v))FILT="all";s.value=FILT;$("pldel").hidden=FILT==="all"||FILT==="clear"}
+ window.mlUpd=()=>upd();
  function selmsg(){const n=[...SELS].filter(id=>get().some(x=>x.id===id)).length;const e=$("mlsel");if(e)e.hidden=!n;e.textContent=n?`선택한 ${n}곡으로 문제를 만들어요`:""}
  function render(){
   const a=get(),L=listOf(a),ul=$("mllist");if(!ul)return;fillSel();
