@@ -1325,7 +1325,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2310</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1500</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2849,7 +2849,7 @@ function renderRecent(){
   const li=document.createElement("li");li.style.cursor="pointer";
   li.innerHTML=`<span class="who">${T.art?`<img src="${esc(T.art)}" alt="">`:""}<span><b>${esc(T.name)}</b><br><span class="sm">${esc((T.artists||[]).join(", "))}</span></span></span><span class="row" style="gap:6px;flex:none"><button class="btn">▶</button><button class="gh recx" title="목록에서 지우기" aria-label="목록에서 지우기">✕</button></span>`;
   li.querySelector(".recx").onclick=e=>{e.stopPropagation();recSet(recGet().filter(x=>x.id!==T.id))};
-  li.onclick=async()=>{if(T.lyric){pickLyric({id:T.lyric,title:T.name,artist:(T.artists||[])[0]||""});return}pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}pendTrack(T.id);loadLyricsFor(T);try{await playUri(T.uri)}catch(e){PEND=null;spMsg(playErr(e))}};
+  li.onclick=async()=>{if(T.lyric){pickLyric({id:T.lyric,title:T.name,artist:(T.artists||[])[0]||""});return}pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}pendTrack(T.id,T.dur,T.name);loadLyricsFor(T);try{await playUri(T.uri)}catch(e){PEND=null;spMsg(playErr(e))}};
   L.appendChild(li);
  });
 }
@@ -2858,7 +2858,7 @@ async function pickTrack(t){
  $("qerr").hidden=true;spMsg("");
  if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}
  const T=trackInfo(t);
- pendTrack(T.id);
+ pendTrack(T.id,T.dur,T.name);
  loadLyricsFor(T);
  try{await playUri(T.uri)}catch(e){PEND=null;spMsg(playErr(e))}
 }
@@ -2874,18 +2874,17 @@ async function playUri(uri){
   if(dev){try{await spApi("/me/player/play?device_id="+dev,{method:"PUT",body});return}catch(e){if(e.status!==404)throw e}}
   await spApi("/me/player/play",{method:"PUT",body})};
  await send(DEVID);
- /* 실제로 이 곡이 재생되는지 확인하고, 이전 곡이 계속 나오면 다시 보내요 */
+ /* 재생 상태가 새 곡으로 확인되는지만 조용히 지켜봐요. 확인되지 않을 때만 한 번 다시 보내요 */
  (async()=>{
-  for(let k=0;k<3;k++){
-   await new Promise(r=>setTimeout(r,1800));
+  const ok=()=>SEEN===id||ALIAS[SEEN]===id||(SEEN&&!PEND);
+  for(let k=0;k<2;k++){
+   await new Promise(r=>setTimeout(r,k?4000:5000));
    if(my!==PLAYSEQ)return;
-   try{const j=await spApi("/me/player");
-    if(my!==PLAYSEQ)return;
-    if(j&&j.item&&j.item.id===id)return;
-    if(k<2){await send(DEVID)}
-   }catch(e){}
+   if(SEEN===id||ALIAS[SEEN]===id||!PEND)return;
+   try{await send(DEVID)}catch(e){return}
   }
-  if(my===PLAYSEQ)spMsg("선택한 곡 대신 이전 곡이 재생되고 있을 수 있어요. 다른 기기에서 Spotify가 켜져 있으면 끄고 다시 눌러 주세요.")
+  await new Promise(r=>setTimeout(r,4000));
+  if(my===PLAYSEQ&&PEND&&PEND.id===id)spMsg("곡이 바로 바뀌지 않았어요. 다른 기기에서 Spotify가 켜져 있으면 끄고 다시 눌러 주세요.")
  })();
 }
 
@@ -2942,11 +2941,16 @@ function noLyrics(T){
 }
 
 /* 재생 상태 (Web Playback SDK + Spotify 재생 상태 조회) */
-let PEND=null,LASTCHG=0;
-function pendTrack(id){PEND={id,until:Date.now()+15000};LASTCHG=Date.now()}
+let PEND=null,LASTCHG=0,HOLD=null,SEEN=null,POLLSEQ=0;const ALIAS={};
+function pendTrack(id,dur,name){PEND={id,name:name||"",dur:dur||0,until:Date.now()+15000};HOLD=null;SEEN=null;LASTCHG=Date.now();
+ SPS={pos:0,dur:(dur||0)*1000,paused:false,ts:Date.now()};try{ppIcon($("pp"),false)}catch(e){}}
 function applyState(T,pos,paused,viaSdk,lat){
  if(ytMode)return;
- if(PEND){if(Date.now()>PEND.until)PEND=null;else if(T.id&&T.id!==PEND.id)return;else if(T.id===PEND.id)PEND=null}
+ SEEN=T.id;
+ if(PEND&&T.id!==PEND.id&&PEND.name&&T.name===PEND.name&&(!PEND.dur||!T.dur||Math.abs(T.dur-PEND.dur)<=3))ALIAS[T.id]=PEND.id;
+ if(ALIAS[T.id])T={...T,id:ALIAS[T.id]};
+ if(PEND){if(Date.now()>PEND.until)PEND=null;else if(T.id&&T.id!==PEND.id)return;else if(T.id===PEND.id){PEND=null;HOLD={id:T.id,until:Date.now()+4000}}}
+ else if(HOLD){if(Date.now()>HOLD.until)HOLD=null;else if(T.id&&T.id!==HOLD.id)return}
  ACTSDK=viaSdk;
  if(!paused&&lat>0)pos+=Math.min(lat,1500);
  if(!paused&&!SPS.paused&&!SEEKING&&T.id===CURTRACK){const df=pos-pTime()*1000;if(Math.abs(df)<350)pos=pTime()*1000+df*.3}
@@ -2990,8 +2994,8 @@ async function startSpotify(){
 async function pollState(){
  if(!SPTOK||document.hidden&&!ACTSDK&&!CURTRACK)return;
  try{
-  const t0=Date.now();const j=await spApi("/me/player");
-  if(t0<LASTCHG)return;
+  const t0=Date.now(),my=++POLLSEQ;const j=await spApi("/me/player");
+  if(my!==POLLSEQ||t0<LASTCHG)return;
   if(!j||!j.item||j.item.type!=="track")return;
   if(ACTSDK&&DEVID&&j.device&&j.device.id===DEVID)return;
   applyState(trackInfo(j.item),j.progress_ms||0,!j.is_playing,false,(Date.now()-t0)/2);
@@ -4636,17 +4640,19 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
    if(it.yt){showTab("song");pickCollapse(true);spMsg("");await mountYT(it.yt);return}
    if(it.uri){if(typeof SPTOK==="undefined"||!SPTOK){msg("이 곡은 Spotify 연결이 필요해요.");return}
     showTab("song");pickCollapse(true);ytOff();spMsg("");if(SPP&&SPP.activateElement){try{SPP.activateElement()}catch(e){}}
-    pendTrack(it.id);loadLyricsFor(it);try{await playUri(it.uri)}catch(e){PEND=null;spMsg(playErr(e))}return}
+    pendTrack(it.id,it.dur,it.name);loadLyricsFor(it);try{await playUri(it.uri)}catch(e){PEND=null;spMsg(playErr(e))}return}
    if(it.lyric){showTab("song");pickLyric({id:it.lyric,title:it.name,artist:(it.artists||[])[0]||""});return}
    msg("이 곡은 다시 재생할 수 없어요 (링크 정보가 없어요).")
   }catch(e){msg(e.message)}}
  function playFrom(it,list){QUEUE=list.filter(playable).map(x=>x.id);if(!QUEUE.includes(it.id))QUEUE.unshift(it.id);fired=null;playItem(it);upd()}
- function next(){const T=cur();if(!QUEUE||!T)return;const i=QUEUE.indexOf(T.id),a=get();
+ function next(){const T=cur();if(!QUEUE||!T)return;const i=QUEUE.indexOf(T.id),a=get();if(i<0){QUEUE=null;upd();return}
   const nid=QUEUE[i+1],it=nid&&a.find(x=>x.id===nid);
   if(!it){QUEUE=null;upd();spMsg("마지막 곡이에요. 연속 재생을 마쳤어요.");return}
   fired=T.id;playItem(it)}
  let fired=null,lastT=0,lastId=null;
  setInterval(()=>{const T=cur();if(!T||!QUEUE||!CHAIN)return;const id=T.id;
+  if(typeof PEND!=="undefined"&&(PEND||Date.now()-LASTCHG<7000)){lastT=0;lastId=null;return}
+  if(!QUEUE.includes(id)){QUEUE=null;upd();return}
   const dur=(typeof pDur==="function"?pDur():0);if(!(dur>5))return;
   let ended=false;
   if(typeof ytMode!=="undefined"&&ytMode){try{ended=YTP&&YTP.getPlayerState&&YTP.getPlayerState()===0}catch(e){}}
