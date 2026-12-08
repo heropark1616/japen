@@ -2,6 +2,7 @@
   "name": "노래로 배우는 일본어 회화",
   "short_name": "노래일본어",
   "start_url": "/",
+  "share_target": {"action": "/", "method": "GET", "params": {"title": "title", "text": "text", "url": "url"}},
   "display": "standalone",
   "background_color": "#fff8ef",
   "theme_color": "#ff8fb1",
