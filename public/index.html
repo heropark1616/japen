@@ -985,6 +985,13 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  .card>.note:first-of-type,.card>h2+.note{font-size:13px;line-height:1.5}
  .vcard,.hrow{padding:12px 12px}
 }
+
+.ytres{display:flex;flex-direction:column;gap:8px;margin-top:8px;width:100%}
+.ytitem{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:8px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);font:inherit;cursor:pointer}
+.ytitem img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none;background:rgba(120,120,128,.2)}
+.ytitem span{display:flex;flex-direction:column;min-width:0}
+.ytitem b{font-size:14px;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ytitem small{font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -1085,7 +1092,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
     <div id="yterr" class="note"></div>
     <div id="tstat" class="note"></div>
     <div id="furistat" class="sm"></div>
-    <div id="nopl" class="row" hidden><button class="gh sb" id="ytfind">🔎 YouTube에서 찾기</button><button class="gh sb" id="ytmfind">🎵 YouTube Music에서 찾기</button><button class="gh sb" id="ytclip">📋 복사한 링크로 재생</button></div>
+    <div id="nopl" class="row" hidden><button class="gh sb" id="ytfind">🔎 YouTube에서 찾아 재생</button><button class="gh sb" id="ytmfind">🎵 YouTube Music에서 찾기</button><button class="gh sb" id="ytclip">📋 복사한 링크로 재생</button></div>
    </aside>
    <section class="stage" id="stage"><div id="lyr"></div><button id="lback" type="button">↓ 현재 가사로</button><div id="curvoc" hidden></div><div class="lsz" aria-label="가사 글자 크기"><button id="lsm" aria-label="가사 작게">−</button><button id="lsp" aria-label="가사 크게">+</button></div></section>
   </div>
@@ -1205,7 +1212,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1140</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2550,7 +2557,22 @@ function trackInfo(t){
 function syncNopl(){$("nopl").hidden=!!CURTRACK}
 $("relyr").onclick=()=>{pickCollapse(false);const q=(SQUERY||STITLE||"").trim();$("q")&&($("q").value=q);doLyricSearch(q);try{$("reslist").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}};
 $("utfind").onclick=()=>{const t=($("ptitle").value||SQUERY||STITLE||"").trim();window.open("https://utaten.com/search?title="+encodeURIComponent(t),"_blank","noopener")};
-$("ytfind").onclick=()=>{const q=(SQUERY||STITLE||"").trim();window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q+" 歌詞"),"_blank","noopener")};
+$("ytfind").onclick=async()=>{
+ const q=(SQUERY||STITLE||"").trim();
+ const fb=()=>window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q+" 歌詞"),"_blank","noopener");
+ if(!q){fb();return}
+ let box=$("ytres");if(!box){box=document.createElement("div");box.id="ytres";box.className="ytres";$("nopl").after(box)}
+ box.innerHTML="<p class='sm'>검색 중…</p>";
+ try{
+  const r=await fetch("/api/ytsearch?q="+encodeURIComponent(q));
+  if(r.status===501){box.innerHTML="";fb();return}
+  const j=await r.json();if(!r.ok||!j.items||!j.items.length){box.innerHTML="";fb();return}
+  box.innerHTML="";
+  j.items.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="ytitem";
+   b.innerHTML=`<img src="${esc(x.thumb||"")}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>${esc(x.channel)}</small></span>`;
+   b.onclick=async()=>{box.innerHTML="";try{await mountYT(x.id)}catch(e){spMsg(e.message)}};box.appendChild(b)});
+ }catch(e){box.innerHTML="";fb()}
+};
 $("ytmfind").onclick=()=>{const q=(SQUERY||STITLE||"").trim();window.open("https://music.youtube.com/search?q="+encodeURIComponent(q),"_blank","noopener")};
 $("ytclip").onclick=async()=>{
  try{const t=await navigator.clipboard.readText(),id=ytId((t||"").trim());
