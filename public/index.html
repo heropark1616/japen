@@ -1290,7 +1290,7 @@ button,.gh{font-weight:600}
 .ytof.au{background:#2563eb}.ytof.ly{background:#8b8b94}
 
 /* 가사 가독성: 단어 표시는 글자색을 따라가는 은은한 배경 + 밑줄, 비활성 줄은 흐리지 않게 */
-#lyr mark,#lyr mark.tb,#lyr mark.g1,#lyr mark.g2,#lyr mark.g3,#lyr mark.ws{--hc:rgba(255,214,70,.8);background:linear-gradient(transparent 40%,var(--hc) 40%,var(--hc) 94%,transparent 94%)!important;color:inherit!important;box-shadow:none;border-radius:3px;padding:0 3px}
+#lyr mark,#lyr mark.tb,#lyr mark.g1,#lyr mark.g2,#lyr mark.g3,#lyr mark.ws{--hc:rgba(255,214,70,.8);background:linear-gradient(transparent calc(100% - .66em),var(--hc) calc(100% - .66em),var(--hc) calc(100% - .1em),transparent calc(100% - .1em))!important;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:inherit!important;box-shadow:none;border-radius:3px;padding:0 3px}
 #lyr mark.g1{--hc:rgba(110,180,255,.75)}#lyr mark.g2,#lyr mark.ws{--hc:rgba(110,225,130,.75)}#lyr mark.g3{--hc:rgba(255,150,225,.75)}
 #lyr mark.oth{background:none!important;box-shadow:none;border-bottom:2px dotted color-mix(in srgb,currentColor 40%,transparent)}
 #stage.playing .ln:not(.on),body:not(.mood) #stage.playing .ln:not(.on){opacity:.62!important;filter:none!important}
@@ -1531,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3240</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3250</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
