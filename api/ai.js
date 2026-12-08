@@ -1,7 +1,7 @@
 // AI 도우미 (Google Gemini 무료 키). GEMINI_API_KEY는 Vercel 환경변수에만 두세요.
 // mode: line(가사·문장 설명) · why(오답 해설) · chat(역할극 한 턴)
 const { guard } = require("./_util");
-const { gem } = require("./_gem");
+const { gem, models } = require("./_gem");
 const S = (v, n) => String(v == null ? "" : v).slice(0, n);
 
 const RULE = "한국 고등학생이 보는 '일본어 회화' 교과서(길벗) 수준으로 쉽게 설명해. 한국어로 답하고 마크다운 기호(#, *, `)는 쓰지 마. 확실하지 않은 내용은 추측이라고 말해.";
@@ -9,6 +9,9 @@ const RULE = "한국 고등학생이 보는 '일본어 회화' 교과서(길벗)
 module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   if (!process.env.GEMINI_API_KEY) return res.status(501).json({ error: "no_key" });
+  if (req.method === "GET") { // 진단용: 쓸 수 있는 모델 목록(비밀 아님)
+    try { return res.json({ models: await models(process.env.GEMINI_API_KEY) }); } catch (e) { return res.status(502).json({ error: String(e.message || e).slice(0, 120) }); }
+  }
   if (!guard(req, res)) return;
   let b = req.body;
   if (typeof b === "string") { try { b = JSON.parse(b); } catch (e) { b = {}; } }
