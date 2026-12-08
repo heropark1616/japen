@@ -969,6 +969,22 @@ nav button[aria-selected=true] svg{animation:none!important}
 @keyframes navOut{from{transform:none;opacity:1}to{transform:translateY(calc(100% + 30px));opacity:0}}
 @keyframes navIn{from{transform:translateY(calc(100% + 30px));opacity:0}to{transform:none;opacity:1}}
 body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) both!important}
+
+/* ===== phone simplify v2 (all tabs) ===== */
+@media (max-width:600px){
+ .tools .gh{padding:5px 11px!important;font-size:13px!important;min-height:0!important}
+ .brand h1{font-size:21px!important}
+ #scopebox{padding:10px 12px!important}
+ #samples{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+ #samples[hidden]{display:none!important}
+ #samples>.sm{grid-column:1/-1}
+ #samples .chip{width:100%;min-height:44px;display:flex;align-items:center;font-size:14px;border-radius:14px}
+ footer{font-size:11px!important;line-height:1.55;color:var(--mute);padding:6px 8px!important}
+ details.mini>summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .card>h2{font-size:19px}
+ .card>.note:first-of-type,.card>h2+.note{font-size:13px;line-height:1.5}
+ .vcard,.hrow{padding:12px 12px}
+}
 </style>
 </head>
 <body>
@@ -1189,7 +1205,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1045</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2427,7 +2443,7 @@ function renderSpState(){
  const box=$("spbox");$("spsearch").hidden=false;
  $("q").placeholder=SPTOK?"Spotify에서 곡 제목, 가수 검색":"곡 제목, 가수 검색 (로그인 없이 가사 찾기)";
  $("autohint").innerHTML=SPTOK?"💡 검색 없이도 돼요: Spotify 앱·웹에서 아무 곡이나 틀면 <b>가사가 자동으로 떠요</b>.":"💡 가사를 고른 뒤, 아래 <b>YouTube</b> 링크를 붙이면 재생에 맞춰 가사가 따라와요.";
- const W=h=>`<details class="mini"><summary>🎧 Spotify 연결 (선택) — 연결하면 재생까지 이 사이트에서</summary>${h}</details>`;
+ const W=h=>`<details class="mini"><summary>🎧 Spotify 연결 (선택)</summary>${h}</details>`;
  if(!SPCID){
   box.innerHTML=`<p class="note" style="margin-top:0"><b>Spotify 연결 준비 (한 번만, 무료)</b></p>
   <ol class="note" style="margin:0 0 8px 18px;padding:0">
