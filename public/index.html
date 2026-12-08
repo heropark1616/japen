@@ -1004,6 +1004,21 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
 #sharesheet .shlink{margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:14px;word-break:break-all}
 #sharesheet .row{display:flex;gap:8px}
 @media (min-width:700px){#sharesheet{align-items:center}#sharesheet .shcard{border-radius:22px}}
+
+#onb{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:20px}
+#onb[hidden]{display:none}
+#onb .onbg{position:absolute;inset:0;background:rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:mfade .3s var(--ap,ease) both}
+#onb .onc{position:relative;width:min(380px,100%);background:var(--card);color:var(--ink);border-radius:26px;padding:26px 22px 20px;text-align:center;animation:msheet3 .4s var(--ap,ease) both;box-shadow:0 24px 60px -20px rgba(0,0,0,.4)}
+#onb .onskip{position:absolute;top:12px;right:12px;font-size:13px;padding:4px 10px;border:0;color:var(--mute)}
+#onb .onpages{display:flex;overflow:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;margin-top:10px}
+#onb .onpages section{flex:0 0 100%;scroll-snap-align:center;padding:0 4px;min-height:210px}
+#onb .onem{font-size:54px;line-height:1.2;margin:8px 0}
+#onb h2{margin:6px 0 8px;font-size:21px}
+#onb p{margin:0;font-size:15px;line-height:1.6;color:var(--ink)}
+#onb .ondots{display:flex;gap:6px;justify-content:center;margin:14px 0}
+#onb .ondots i{width:7px;height:7px;border-radius:99px;background:rgba(120,120,128,.3);transition:width .3s var(--ap,ease),background-color .3s}
+#onb .ondots i.on{width:20px;background:var(--ac)}
+#onb .onnext{width:100%;padding:13px;font-size:16px;border-radius:14px}
 </style>
 </head>
 <body>
@@ -1224,12 +1239,27 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1300</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1020</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
 <div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button><a class="gh" id="kpnv" target="_blank" rel="noopener" style="text-decoration:none">📖 네이버 일본어사전</a></div></div>
 
+
+<div id="onb" hidden role="dialog" aria-modal="true" aria-label="사용 안내">
+ <div class="onbg"></div>
+ <div class="onc">
+  <button class="gh onskip" id="onskip">건너뛰기</button>
+  <div class="onpages" id="onpages">
+   <section><div class="onem">🎵</div><h2>노래로 배우는 일본어</h2><p>좋아하는 노래 가사로 교과서 단어와 표현을 익혀요. 가입 없이 바로 쓸 수 있어요.</p></section>
+   <section><div class="onem">🔎</div><h2>노래 탭</h2><p>곡 제목을 검색해 가사를 골라요. YouTube나 YouTube Music 링크를 붙여넣거나 Spotify를 연결하면 가사가 노래를 따라 흘러가요.</p></section>
+   <section><div class="onem">✨</div><h2>가사 속 단어</h2><p>색칠된 단어를 누르면 뜻이 나와요. <b>する → し</b>처럼 활용된 말은 원래 모양도 알려줘요. 공부할 단원은 위에서 고를 수 있어요.</p></section>
+   <section><div class="onem">📚</div><h2>학습 · 시험</h2><p><b>학습</b> 탭에서 단원, 단어, 동사를 외우고 <b>시험</b> 탭에서 점검해요. 기록은 이 폰에만 저장돼요.</p></section>
+  </div>
+  <div class="ondots" id="ondots"></div>
+  <button class="btn onnext" id="onnext">다음</button>
+ </div>
+</div>
 <div id="sharesheet" hidden role="dialog" aria-modal="true" aria-label="친구에게 공유">
  <div class="shbg"></div>
  <div class="shcard">
@@ -1238,6 +1268,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
   <p class="note" style="margin-top:0">링크만 열면 바로 써요. 가입이나 설치는 필요 없어요.</p>
   <div class="shlink" id="shurl"></div>
   <div class="row"><button class="btn" id="shshare">링크 공유하기</button><button class="gh" id="shcopy">복사</button></div>
+  <div class="row" style="margin:12px 0 0"><button class="gh" id="shguide">📖 사용법 다시 보기</button></div>
   <h3>① 앱처럼 쓰기 (선택)</h3>
   <p class="note"><b>아이폰</b> Safari에서 열고 공유 버튼 → <b>홈 화면에 추가</b><br><b>안드로이드</b> Chrome 메뉴 → <b>홈 화면에 추가</b></p>
   <h3>② 노래 틀기</h3>
@@ -1423,7 +1454,7 @@ function findPats(text){
  });
  return out;
 }
-function hitTip(x,v){return (x.c&&x.x!==x.c.b?`${x.x} ← ${x.c.b} (${v.m}) · ${x.c.l}`:`${v.w} · ${v.m}`)+" · "+v.u+"과"+(SEL.has(v.u)?"":" (공부 범위 밖)")}
+function hitTip(x,v){return (x.c&&x.x!==x.c.b?`${x.c.b} → ${x.x} (${v.m}) · ${x.c.l}`:`${v.w} · ${v.m}`)+" · "+v.u+"과"+(SEL.has(v.u)?"":" (공부 범위 밖)")}
 function markHTML(text,hits,wh){
  let h="",p=0;
  const all=(wh&&wh.length?hits.concat(wh.map(w=>({...w,ws:true}))).sort((a,b)=>a.s-b.s):hits);
@@ -1746,7 +1777,7 @@ function startSong(title,lines,kos,nts){
  if(kos){FREE=false}else translateAll();
  $("songarea").scrollIntoView({behavior:"smooth",block:"start"});
 }
-function cnote(l){const seen=new Set(),r=[];l.hits.forEach(h=>{if(!h.c||h.x===h.c.b||seen.has(h.x))return;seen.add(h.x);const v=VOCAB[h.i];r.push(`<span class="cj"><b>${esc(h.x)}</b> ← ${esc(h.c.b)} <span class="sm">(${esc(v.m)}) · ${esc(h.c.l)}</span></span>`)});return r.length?`<div class="cjs">${r.join("")}</div>`:""}
+function cnote(l){const seen=new Set(),r=[];l.hits.forEach(h=>{if(!h.c||h.x===h.c.b||seen.has(h.x))return;seen.add(h.x);const v=VOCAB[h.i];r.push(`<span class="cj">${esc(h.c.b)} → <b>${esc(h.x)}</b> <span class="sm">(${esc(v.m)}) · ${esc(h.c.l)}</span></span>`)});return r.length?`<div class="cjs">${r.join("")}</div>`:""}
 function renderLyrics(){
  const tu=topUnits();
  $("cover").style.setProperty("--c1",THEME?THEME[0]:UC(tu[0]||1));$("cover").style.setProperty("--c2",THEME?THEME[1]:UC(tu[1]||tu[0]||6));
@@ -3242,8 +3273,8 @@ function curVoc(){
  const box=$("curvoc");if(!box)return;const l=LINES[CUR];
  if(!l||CUR<0){box.hidden=true;box.innerHTML="";return}
  const seen=new Set(),ch=[];
- (l.hits||[]).forEach(h=>{const v=VOCAB[h.i];if(!v||seen.has("v"+h.i))return;seen.add("v"+h.i);ch.push({t:h.c&&h.x!==h.c.b?`${h.x} ← ${v.w}`:`${v.w}`,m:h.c&&h.x!==h.c.b?h.c.l:v.m,f:()=>openCards([h.i],0,h.c?{i:h.i,x:h.x,b:h.c.b,l:h.c.l}:null)})});
- (l.wh||[]).forEach(w=>{const e=WSL[w.k];if(!e||seen.has("w"+w.k))return;seen.add("w"+w.k);ch.push({t:"📝 "+(w.c&&w.x!==w.c.b?w.x+" ← "+e.w:e.w),m:w.c&&w.x!==w.c.b?w.c.l:e.m,f:()=>showWsPop(w.k,w.c,w.x)})});
+ (l.hits||[]).forEach(h=>{const v=VOCAB[h.i];if(!v||seen.has("v"+h.i))return;seen.add("v"+h.i);ch.push({t:h.c&&h.x!==h.c.b?`${v.w} → ${h.x}`:`${v.w}`,m:h.c&&h.x!==h.c.b?h.c.l:v.m,f:()=>openCards([h.i],0,h.c?{i:h.i,x:h.x,b:h.c.b,l:h.c.l}:null)})});
+ (l.wh||[]).forEach(w=>{const e=WSL[w.k];if(!e||seen.has("w"+w.k))return;seen.add("w"+w.k);ch.push({t:"📝 "+(w.c&&w.x!==w.c.b?e.w+" → "+w.x:e.w),m:w.c&&w.x!==w.c.b?w.c.l:e.m,f:()=>showWsPop(w.k,w.c,w.x)})});
  (l.ph||[]).forEach(p=>{const P=PATS[p.pi];if(!P||seen.has("p"+p.pi))return;seen.add("p"+p.pi);ch.push({t:"📘 "+P.fn,m:P.ko,f:()=>{setNTab("pats");highlightPat(p.pi)}})});
  if(!ch.length){box.hidden=true;box.innerHTML="";return}
  box.hidden=false;box.innerHTML="";
@@ -4308,6 +4339,22 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sh.hidden)close()});
  $("shcopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("shcopy").textContent="복사됨 ✓"}catch(e){const r=document.createRange();r.selectNode($("shurl"));getSelection().removeAllRanges();getSelection().addRange(r);$("shcopy").textContent="길게 눌러 복사"}setTimeout(()=>$("shcopy").textContent="복사",1800)};
  $("shshare").onclick=async()=>{if(navigator.share){try{await navigator.share({title:"노래로 배우는 일본어 회화",text:"노래 가사로 일본어 공부하는 사이트예요",url})}catch(e){}}else $("shcopy").click()};
+})();
+</script>
+<script>
+(function(){const $=id=>document.getElementById(id),on=$("onb");if(!on)return;
+ const pg=$("onpages"),n=pg.children.length,dots=$("ondots");let k=0;
+ dots.innerHTML="<i></i>".repeat(n);
+ const go=i=>{k=Math.max(0,Math.min(n-1,i));pg.scrollTo({left:k*pg.clientWidth});[...dots.children].forEach((d,j)=>d.classList.toggle("on",j===k));$("onnext").textContent=k===n-1?"시작하기":"다음"};
+ const close=()=>{on.hidden=true;try{localStorage.setItem("ut_onb","1")}catch(e){}};
+ const open=()=>{on.hidden=false;k=0;pg.scrollLeft=0;go(0)};
+ $("onnext").onclick=()=>k>=n-1?close():go(k+1);$("onskip").onclick=close;
+ let sx=null;pg.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+ pg.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>40)go(k+(dx<0?1:-1))});
+ const g=$("shguide");if(g)g.onclick=()=>{$("sharesheet").hidden=true;open()};
+ window.openGuide=open;
+ let seen=false;try{seen=localStorage.getItem("ut_onb")==="1"}catch(e){}
+ if(!seen&&!location.search)setTimeout(open,700);
 })();
 </script>
 </body>
