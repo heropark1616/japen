@@ -1305,7 +1305,7 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1730</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2359,6 +2359,8 @@ function posQuiz(rows){
 }
 /* ---------- 퀴즈 공통 ---------- */
 function badFx(el){el.classList.remove("bad");void el.offsetWidth;el.classList.add("bad");try{navigator.vibrate&&navigator.vibrate([70,40,70])}catch(e){}}
+async function qFuri(box){try{if(!KURO&&(FURI||!KJON))await loadKuro();if(!KURO)return;box.querySelectorAll(".qjp,.cjp").forEach(furiEl);
+ if(!KJON)box.querySelectorAll(".qjp ruby,.cjp ruby").forEach(r=>{const t=r.querySelector("rt");r.replaceWith(t?t.textContent:r.textContent)})}catch(e){}}
 function renderExam(box,qs,onDone){
  box.hidden=false;box.innerHTML="";const N=qs.length,ans=new Array(N).fill(-1);
  const info=document.createElement("div");info.className="exinfo";box.appendChild(info);
@@ -2369,10 +2371,10 @@ function renderExam(box,qs,onDone){
   w.innerHTML=`<div class="q">${n+1}. ${/읽기|읽는|표기/.test(q.ko||"")?esc(q.q):`<span class="jp qjp">${esc(q.q)}</span>`}</div><div class="exp">${esc(q.ko||"")}</div>`;
   if(q.say){const sb=document.createElement("button");sb.className="gh";sb.textContent="🔊 듣기";sb.style.margin="4px 0";sb.onclick=()=>speakSeq([q.say]);w.appendChild(sb)}
   const ch=document.createElement("div");ch.className="ch";
-  q.choices.forEach((c,k)=>{const bt=document.createElement("button");bt.className="gh";bt.textContent=c;
+  q.choices.forEach((c,k)=>{const bt=document.createElement("button");bt.className="gh";if(KJ.test(c)&&!/읽기|읽는|표기/.test(q.ko||""))bt.innerHTML=`<span class="jp cjp">${esc(c)}</span>`;else bt.textContent=c;
    bt.onclick=()=>{if(w.dataset.d)return;ans[n]=k;[...ch.children].forEach((x,j)=>x.classList.toggle("sel",j===k));upd()};ch.appendChild(bt)});
   w.appendChild(ch);box.appendChild(w)});
- try{furiRun(box)}catch(e){}
+ qFuri(box);
  const sub=document.createElement("button");sub.className="btn";sub.textContent="✅ 제출하고 채점하기";sub.style.marginTop="10px";box.appendChild(sub);
  const warn=document.createElement("div");warn.className="note";warn.hidden=true;box.appendChild(warn);
  let ready=false;
@@ -2399,7 +2401,7 @@ function renderQuiz(box,qs,title,onAns){
   if(q.say){const sb=document.createElement("button");sb.className="gh";sb.textContent="🔊 듣기";sb.style.margin="4px 0";sb.onclick=()=>speakSeq([q.say]);w.appendChild(sb)}
   const ch=document.createElement("div");ch.className="ch";
   q.choices.forEach((c,k)=>{
-   const b=document.createElement("button");b.className="gh";b.textContent=c;
+   const b=document.createElement("button");b.className="gh";if(KJ.test(c)&&!/읽기|읽는|표기/.test(q.ko||""))b.innerHTML=`<span class="jp cjp">${esc(c)}</span>`;else b.textContent=c;
    b.onclick=()=>{
     if(w.dataset.d)return;w.dataset.d=1;done++;
     if(onAns)onAns(q,k===q.answer);
@@ -2409,7 +2411,7 @@ function renderQuiz(box,qs,title,onAns){
    };ch.appendChild(b)});
   w.appendChild(ch);box.appendChild(w);
  });
- try{furiRun(box)}catch(e){}
+ qFuri(box);
 }
 function meaningQuiz(pool,all){
  const pick=[...pool].sort(()=>Math.random()-.5).slice(0,5);
@@ -4664,5 +4666,11 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
 })();
 </script>
 <script>(function(){const k=document.getElementById('seek');if(!k)return;const f=()=>{k.style.setProperty('--p',(k.value/(k.max||1000)*100)+'%')};setInterval(f,200);k.addEventListener('input',f)})()</script>
+<script>(function(){const lb=document.getElementById("lbody");if(!lb)return;let q=0,busy=false;
+ const run=()=>{q=0;if(busy)return;busy=true;try{const ask=(lb.querySelector(".lask")||{}).textContent||"";const skip=/읽기|읽는|표기/.test(ask);
+  if(!skip){lb.querySelectorAll(".lq,.lbig").forEach(e=>{if(KJ.test(e.textContent)&&!e.dataset.kq){e.dataset.kq="1";e.classList.add("qjp")}});
+   lb.querySelectorAll(".ch button").forEach(b=>{if(KJ.test(b.textContent)&&!b.querySelector(".cjp")){const t=b.textContent;b.innerHTML="";const sp=document.createElement("span");sp.className="jp cjp";sp.textContent=t;b.appendChild(sp)}});
+   qFuri(lb)}}finally{setTimeout(()=>{busy=false},0)}};
+ try{new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(lb,{childList:true,subtree:true})}catch(e){}})()</script>
 </body>
 </html>
