@@ -1191,6 +1191,22 @@ nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
 /* 가사 스크롤 부드럽게: 움직이는 영역 위에는 블러/그림자 필터를 쓰지 않아요 */
 #stage,body.mood #stage{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 #lyr .ln .jp,#lyr .ln .ko{will-change:auto}
+
+/* ===== 모바일 우선 보정 ===== */
+html{overscroll-behavior-y:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overscroll-behavior-y:none;-webkit-touch-callout:none}
+input,textarea,select{font-size:16px!important}
+input[type=range]{touch-action:pan-x}
+button,.btn,summary,.pills button,.chip,#mini #mpp{min-height:40px}
+.pills button,.chip{min-height:36px}
+@media (max-width:600px){
+ body{padding-left:max(0px,env(safe-area-inset-left));padding-right:max(0px,env(safe-area-inset-right))}
+ .tabs button,#tabs button,nav button{min-height:44px}
+ table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+ img,video,canvas{max-width:100%}
+}
+@media (pointer:coarse){*{-webkit-user-select:none;user-select:none}input,textarea,.ln .jp,.ln .ko,#lyr,.sel{-webkit-user-select:text;user-select:text}}
+#mini #mpp{min-width:44px;min-height:44px}
 </style>
 </head>
 <body>
@@ -1423,7 +1439,7 @@ nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2120</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
