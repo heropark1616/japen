@@ -1531,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3420</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3430</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5353,11 +5353,12 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   const st=window.__hmst||(window.__hmst={});
   const sa=document.getElementById("songarea"),playing=!!(sa&&!sa.hidden);
   const isOpen=k=>k in st?!!st[k]:!playing;
-  const grp=(k,title,rows,act)=>`<details class="hms" data-k="${k}"${isOpen(k)?" open":""}><summary class="hmh"><span>${title}</span><span class="hmx">${act||""}<i>›</i></span></summary><div class="hmg">${rows}</div></details>`;
+  const grp=(k,title,rows,act)=>`<section class="hms2" data-k="${k}"><div class="hmh2"><span>${title}</span><span class="hmx">${act||""}</span></div><div class="hmg">${rows}</div></section>`;
   let html="";
   if(rec.length){const T=rec[0];html+=grp("c","이어서 듣기",`<button class="hmr" id="hmcont">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmp" aria-hidden="true">▶</span></button>`)}
   if(rec.length>1){html+=grp("r","최근",rec.slice(1,5).map((T,i)=>`<button class="hmr hmrc" data-r="${i+1}">${cv(T.art,"♪")}<span class="hmt"><b>${esc2(T.name)}</b><span>${esc2((T.artists||[]).join(", "))}</span></span><span class="hmc" aria-hidden="true">›</span></button>`).join(""),'<button class="hmlk" id="hmrclr">비우기</button>')}
   if(al.length){html+=grp("a","앨범",al.slice(0,3).map(A=>`<button class="hmra hmcv" data-a="${esc2(A.id)}" aria-label="${esc2(A.name)}" title="${esc2(A.name)}">${A.art?`<img src="${esc2(A.art)}" alt="">`:`<span class="ph">💿</span>`}</button>`).join(""),'<button class="hmlk" id="hmaclr">비우기</button>')}
+  html=`<details class="hms" data-k="all"${isOpen("all")?" open":""}><summary class="hmh"><span>🎧 내 음악</span><span class="hmx"><i>›</i></span></summary>${html}</details>`;
   h.innerHTML=html;h.hidden=false;
   const c=h.querySelector("#hmcont");if(c)c.onclick=()=>playT(rec[0]);
   const ac=h.querySelector("#hmaclr");if(ac)ac.onclick=e=>{e.preventDefault();e.stopPropagation();try{jset(LSA,[])}catch(e2){}window.homeRender()};
@@ -5814,6 +5815,11 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
 /* tidy player: secondary controls tucked behind 설정 at every width */
 #npmore{display:inline-flex!important;background:none!important;border:0!important;box-shadow:none!important;padding:4px 2px!important;min-height:0!important;height:auto!important;width:auto!important;font-size:13px!important;color:var(--mute)!important;align-self:flex-start}
 .np:not(.more) .ctl,.np:not(.more) .sub,.np:not(.more) #nopl,.np:not(.more) #furistat,.np:not(.more) #tstat{display:none!important}
+/* home: one combined collapsible */
+#homecard .hmh2{display:flex;justify-content:space-between;align-items:center;margin:10px 12px 5px;font-size:12px;font-weight:600;color:var(--mute)}
+#homecard summary.hmh{margin:4px 12px 2px}
+#homecard details[open]>summary.hmh{margin-bottom:0}
+#homecard section[data-k=a]>.hmg{display:grid!important;grid-template-columns:repeat(3,minmax(0,116px))!important;justify-content:start;gap:10px;background:transparent!important;box-shadow:none!important;overflow:visible;padding:2px 0 4px}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
