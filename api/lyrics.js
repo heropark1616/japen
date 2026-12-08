@@ -7,7 +7,7 @@ module.exports = async (req, res) => {
     const { q, id } = req.query || {};
     if (id) {
       if (!/^\d+$/.test(String(id))) return res.status(400).json({ error: "bad_id" });
-      const r = await fetch(`https://lrclib.net/api/get/${id}`, { headers: { "User-Agent": UA } });
+      const r = await fetch(`https://lrclib.net/api/get/${id}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(9000) });
       if (!r.ok) return res.status(404).json({ error: "not_found" });
       const j = await r.json();
       return res.json({
@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
       });
     }
     if (!q || String(q).length > 120) return res.status(400).json({ error: "bad_query" });
-    const r = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`, { headers: { "User-Agent": UA } });
+    const r = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(q)}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(9000) });
     if (!r.ok) return res.status(502).json({ error: "upstream_error" });
     const list = await r.json();
     res.json({
