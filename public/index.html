@@ -1531,7 +1531,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3440</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3450</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1561,7 +1561,7 @@ button,.gh{font-weight:600}
   <p class="note" style="margin-top:0">링크만 열면 바로 써요. 가입이나 설치는 필요 없어요.</p>
   <div class="shlink" id="shurl"></div>
   <div class="row"><button class="btn" id="shshare">링크 공유하기</button><button class="gh" id="shcopy">복사</button></div>
-  <div class="row" style="margin:12px 0 0"><button class="gh" id="shguide">📖 사용법 다시 보기</button><button class="gh" id="shhap">📳 진동·오답 효과 테스트</button><button class="gh" id="shreset">🧹 캐시 지우기</button></div>
+  <div class="row" style="margin:12px 0 0"><button class="gh" id="shguide">📖 사용법 다시 보기</button><button class="gh" id="shhap">📳 진동·오답 효과 테스트</button><button class="gh" id="shreset">🧹 일부만 지우기(캐시)</button><button class="gh" id="shresetall">🗑 전부 지우기</button></div>
   <h3>① 앱처럼 쓰기 (선택)</h3>
   <p class="note"><b>아이폰</b> Safari에서 열고 공유 버튼 → <b>홈 화면에 추가</b><br><b>안드로이드</b> Chrome 메뉴 → <b>홈 화면에 추가</b></p>
   <h3>② 노래 틀기</h3>
@@ -5837,11 +5837,13 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
   was=on}
  setInterval(tick,400)})();
 </script>
-<script>(function(){const b=document.getElementById("shreset");if(!b)return;b.onclick=async()=>{
- if(!confirm("번역·제목 뜻·앨범 표지·앨범 곡목록 같은 임시 저장 데이터와 브라우저 캐시를 지우고 새로고침해요. 학습 기록, 최근 곡, Spotify 로그인, 동기화 코드는 그대로예요. 계속할까요?"))return;
- try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(k=>{if(/^(ut_tr_|ut_tt_|ut_cov_|ut_albt_)/.test(k))localStorage.removeItem(k)})}catch(e){}
+<script>(function(){const go=async all=>{
+ const msg=all?"학습 기록·최근 곡·앨범·Spotify 로그인·동기화 코드·저장된 가사까지 이 기기의 모든 데이터를 지우고 처음 상태로 돌아가요. 되돌릴 수 없어요. 계속할까요?":"번역·제목 뜻·앨범 표지·앨범 곡목록 같은 임시 저장 데이터와 브라우저 캐시만 지우고 새로고침해요. 학습 기록, 최근 곡, Spotify 로그인, 동기화 코드는 그대로예요. 계속할까요?";
+ if(!confirm(msg))return;
+ try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(k=>{if(all?/^ut_/.test(k):/^(ut_tr_|ut_tt_|ut_cov_|ut_albt_)/.test(k))localStorage.removeItem(k)});if(all)sessionStorage.clear()}catch(e){}
  try{if(window.caches){const n=await caches.keys();await Promise.all(n.map(x=>caches.delete(x)))}}catch(e){}
  try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistrations();await Promise.all(r.map(x=>x.unregister()))}}catch(e){}
- location.replace(location.pathname)}})()</script>
+ location.replace(location.pathname)};
+ const a=document.getElementById("shreset"),b=document.getElementById("shresetall");if(a)a.onclick=()=>go(false);if(b)b.onclick=()=>go(true)})()</script>
 </body>
 </html>
