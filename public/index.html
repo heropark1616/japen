@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3730</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3740</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5916,6 +5916,9 @@ body:not(.mood) #npf #lback{background:rgba(0,0,0,.08);color:#1c1c1e}
 #qgo{right:auto!important;left:8px!important;width:34px!important;height:34px!important;color:var(--mute)!important;pointer-events:none}
 #qgo svg{width:22px!important;height:22px!important;min-width:22px;flex:none;display:block}
 #qgo{font-size:0!important}
+#npf .cv{transition:transform .55s cubic-bezier(.22,1.25,.36,1),box-shadow .55s ease!important;transform-origin:50% 50%;will-change:transform}
+#npf.paused .cv{transform:scale(.74)!important;box-shadow:0 10px 26px rgba(0,0,0,.4)!important;transition:transform .45s cubic-bezier(.4,0,.2,1),box-shadow .45s ease!important}
+@media (prefers-reduced-motion:reduce){#npf .cv,#npf.paused .cv{transition:none!important}}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
