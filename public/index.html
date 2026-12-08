@@ -1265,7 +1265,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1340</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1355</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2326,12 +2326,13 @@ function renderExam(box,qs,onDone){
  const ws=[];
  qs.forEach((q,n)=>{
   const w=document.createElement("div");w.className="item";ws.push(w);
-  w.innerHTML=`<div class="q">${n+1}. ${esc(q.q)}</div><div class="exp">${esc(q.ko||"")}</div>`;
+  w.innerHTML=`<div class="q">${n+1}. ${/읽기|읽는|표기/.test(q.ko||"")?esc(q.q):`<span class="jp qjp">${esc(q.q)}</span>`}</div><div class="exp">${esc(q.ko||"")}</div>`;
   if(q.say){const sb=document.createElement("button");sb.className="gh";sb.textContent="🔊 듣기";sb.style.margin="4px 0";sb.onclick=()=>speakSeq([q.say]);w.appendChild(sb)}
   const ch=document.createElement("div");ch.className="ch";
   q.choices.forEach((c,k)=>{const bt=document.createElement("button");bt.className="gh";bt.textContent=c;
    bt.onclick=()=>{if(w.dataset.d)return;ans[n]=k;[...ch.children].forEach((x,j)=>x.classList.toggle("sel",j===k));upd()};ch.appendChild(bt)});
   w.appendChild(ch);box.appendChild(w)});
+ try{furiRun(box)}catch(e){}
  const sub=document.createElement("button");sub.className="btn";sub.textContent="✅ 제출하고 채점하기";sub.style.marginTop="10px";box.appendChild(sub);
  const warn=document.createElement("div");warn.className="note";warn.hidden=true;box.appendChild(warn);
  let ready=false;
@@ -2354,7 +2355,7 @@ function renderQuiz(box,qs,title,onAns){
  box.hidden=false;box.innerHTML=title?`<h2 style="font-size:16px">${esc(title)}</h2>`:"";let score=0,done=0;
  qs.forEach((q,n)=>{
   const w=document.createElement("div");w.className="item";
-  w.innerHTML=`<div class="q">${n+1}. ${esc(q.q)}</div><div class="exp">${esc(q.ko||"")}</div>`;
+  w.innerHTML=`<div class="q">${n+1}. ${/읽기|읽는|표기/.test(q.ko||"")?esc(q.q):`<span class="jp qjp">${esc(q.q)}</span>`}</div><div class="exp">${esc(q.ko||"")}</div>`;
   if(q.say){const sb=document.createElement("button");sb.className="gh";sb.textContent="🔊 듣기";sb.style.margin="4px 0";sb.onclick=()=>speakSeq([q.say]);w.appendChild(sb)}
   const ch=document.createElement("div");ch.className="ch";
   q.choices.forEach((c,k)=>{
@@ -2368,6 +2369,7 @@ function renderQuiz(box,qs,title,onAns){
    };ch.appendChild(b)});
   w.appendChild(ch);box.appendChild(w);
  });
+ try{furiRun(box)}catch(e){}
 }
 function meaningQuiz(pool,all){
  const pick=[...pool].sort(()=>Math.random()-.5).slice(0,5);
