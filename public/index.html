@@ -1141,6 +1141,23 @@ footer{color:var(--mute)}
 #npf .nl.past{opacity:.5}
 #npf .empty{opacity:.6;font-size:15px;padding:30px 4px}
 @media (prefers-reduced-motion:reduce){#npf,#npf .cv{transition:none}}
+
+/* ===== 다크 모드 통일 마감: 모든 카드가 앨범 색을 머금은 유리 질감 ===== */
+@media (prefers-color-scheme:dark){
+ body.mood{--gl-a:color-mix(in srgb,var(--p1,var(--ac)) 34%,rgba(12,14,18,.55));--gl-b:color-mix(in srgb,var(--p3,var(--ac)) 18%,rgba(12,14,18,.62));--gl-bd:color-mix(in srgb,var(--p1,var(--ac)) 38%,rgba(255,255,255,.14));--gl-rad:26px}
+ body.mood .card,body.mood .scope,body.mood #stage,body.mood .np.card,body.mood details.mini,body.mood .res li{background:linear-gradient(158deg,var(--gl-a),var(--gl-b))!important;border:1px solid var(--gl-bd)!important;border-radius:var(--gl-rad)!important;box-shadow:0 16px 44px -12px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.04)!important;-webkit-backdrop-filter:saturate(1.5) blur(26px);backdrop-filter:saturate(1.5) blur(26px)}
+ body.mood .res li{border-radius:18px!important;box-shadow:none!important}
+ body.mood .seg,body.mood .tabs2,body.mood .pills,body.mood nav[role=tablist]{background:linear-gradient(160deg,color-mix(in srgb,var(--p1,var(--ac)) 26%,rgba(12,14,18,.55)),color-mix(in srgb,var(--p3,var(--ac)) 14%,rgba(12,14,18,.6)))!important;border:1px solid var(--gl-bd)!important;box-shadow:0 10px 30px -10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.16)!important}
+ body.mood .seg button[aria-selected=true],body.mood .tabs2 button[aria-selected=true]{background:color-mix(in srgb,var(--ac) 30%,rgba(255,255,255,.1))!important;color:var(--ink)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 4px 14px -4px rgba(0,0,0,.4)!important;border:1px solid color-mix(in srgb,var(--ac) 45%,rgba(255,255,255,.2))!important}
+ body.mood #mini{background:linear-gradient(160deg,color-mix(in srgb,var(--p1,var(--ac)) 38%,rgba(12,14,18,.6)),color-mix(in srgb,var(--p3,var(--ac)) 22%,rgba(12,14,18,.66)))!important;border:1px solid var(--gl-bd)!important}
+ body.mood .gh{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)!important}
+ body.mood .gh[aria-pressed=true]{background:color-mix(in srgb,var(--ac) 34%,rgba(255,255,255,.08))!important;border-color:color-mix(in srgb,var(--ac) 50%,rgba(255,255,255,.2))!important}
+ body.mood .btn{box-shadow:0 8px 22px -8px color-mix(in srgb,var(--ac) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.35)!important;border:0!important}
+ body.mood input[type=text],body.mood textarea,body.mood select{background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:16px!important}
+ body.mood .chip,body.mood .kcell{background:rgba(255,255,255,.09)!important;border:1px solid rgba(255,255,255,.13)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)!important}
+ body.mood .card::before,body.mood #stage::before{opacity:.18}
+ body.mood #tcard,body.mood #npf{--x:0}
+}
 </style>
 </head>
 <body>
@@ -1373,7 +1390,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1630</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1650</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
