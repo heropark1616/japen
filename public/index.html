@@ -1212,7 +1212,7 @@ body.navhide nav[role=tablist]{animation:navOut .38s cubic-bezier(.32,.72,0,1) b
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1230</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3858,12 +3858,14 @@ const uWords=u=>VOCAB.map((v,i)=>i).filter(i=>VOCAB[i].u===u).sort((a,b)=>VOCAB[
 const sentChunks=l=>{if(/[（(～…「」]/.test(l.ja)||(l.ko||"").length>42)return null;const parts=l.ja.split(/[。？！?!]/).map(x=>x.trim()).filter(Boolean);if(parts.length!==1)return null;const ch=parts[0].split(/[\s　]+/).filter(Boolean);return ch.length>=2&&ch.length<=7?ch:null};
 function sentPool(u){if(!DLG)return[];const seen=new Set();return allLines(u).map(l=>({ja:l.ja,ko:l.ko,ch:sentChunks(l)})).filter(x=>x.ch&&x.ko&&!seen.has(x.ja)&&seen.add(x.ja))}
 let WS={};
-const wsWords=u=>((WS.units||{})[u]||[]).map(x=>({w:KJON?x.w:x.r,r:x.r,m:x.m,u:u,p:x.p,ws:true}));
+const wsOwn=u=>((WS.units||{})[u]||[]).map(x=>({w:KJON?x.w:x.r,r:x.r,m:x.m,u:u,p:x.p,ws:true,o:x.o}));
+const wsWords=u=>{const own=wsOwn(u),lk=VOCAB.filter(v=>v.wk===+u).map(v=>Object.assign({},v,{o:v.wo,p:v.wp,_lk:1}));
+ const all=own.concat(lk).sort((a,b)=>(a.o||0)-(b.o||0));return all.map(x=>x._lk?VOCAB[VOCAB.findIndex(v=>v.r===x.r&&v.u===x.u&&v.w===x.w)]:x)};
 function lessonsOf(u){
  const ws=uWords(u).map(i=>VOCAB[i]),L=[];
  for(let i=0;i<ws.length;i+=6){const g=ws.slice(i,i+6);if(g.length<3&&L.length)L[L.length-1].words.push(...g);else L.push({id:`${u}-w${L.length+1}`,kind:"w",title:`단어 ${L.length+1}`,words:g,u})}
  const sw=wsWords(u);
- for(let i=0,k=1;i<sw.length;i+=8,k++){const g=sw.slice(i,i+8);const pgs=g.map(x=>x.p).filter(Boolean);L.push({id:`${u}-ws${k}`,kind:"w",title:`학습지 ${k}`,sub:pgs.length?`${Math.min(...pgs)}쪽~`:"",words:g,u})}
+ for(let i=0,k=1;i<sw.length;i+=8,k++){const g=sw.slice(i,i+8);const pgs=g.map(x=>x.ws?x.p:x.wp).filter(Boolean);L.push({id:`${u}-ws${k}`,kind:"w",title:`학습지 ${k}`,sub:pgs.length?`${Math.min(...pgs)}쪽~`:"",words:g,u})}
  if(sentPool(u).length>=4)L.push({id:`${u}-s`,kind:"s",title:"표현",u});
  L.push({id:`${u}-r`,kind:"r",title:"복습",u});
  return L;
@@ -3877,7 +3879,7 @@ function exOf(v){const keys=[];if(v.w&&v.w!==v.r&&!/^~/.test(v.w)&&v.w.length>=2
 const WMK="ut_wm";
 const wmGet=()=>{try{return JSON.parse(localStorage.getItem(WMK)||"{}")}catch(e){return{}}};
 function wmAdd(k,d){const m=wmGet();m[k]=Math.max(0,Math.min(5,(m[k]||0)+d));try{localStorage.setItem(WMK,JSON.stringify(m))}catch(e){}}
-const allWords=()=>{const a=[...VOCAB];Object.keys((WS.units)||{}).forEach(u=>a.push(...wsWords(+u)));return a};
+const allWords=()=>{const a=[...VOCAB];Object.keys((WS.units)||{}).forEach(u=>a.push(...wsOwn(+u)));return a};
 function stIntro(v){return{t:"intro",v,k:kkey(v),ex:exOf(v)}}
 function stInfo(title,html){return{t:"info",title,html}}
 function stCloze(v,pool){const e=exOf(v);if(!e)return null;const sentence=e.l.ja.replace(e.key,"＿＿");const useW=e.key===v.w;
@@ -3930,7 +3932,7 @@ let LABORT=null,LARM=false;
 const lq=h=>`<div class="quiz lsq">${h}</div>`;
 function fb(ok,msg,say){return new Promise(res=>{const f=$("lfoot");f.className=ok?"ok":"bad";f.innerHTML=`<div class="fbt">${ok?"✔ 정답이에요!":"✖ 아쉬워요"}</div><div class="fbm">${esc(msg||"")}</div><button class="btn" id="lgo" style="width:100%">계속</button>`;if(say)speakSeq([say]);$("lgo").onclick=()=>res();LABORT=()=>res()})}
 function stepIntro(st){return new Promise(res=>{const v=st.v,e=st.ex;$("lfoot").className="";$("lfoot").innerHTML=`<button class="btn" id="lgo" style="width:100%">계속</button>`;
- $("lbody").innerHTML=lq(`<div class="lask">새 단어${v.ws?" · 학습지":""}</div><div class="lbig">${esc(v.r)}</div>${v.w0!==v.r?`<div class="sm" style="text-align:center">${KJON?"":"("}${esc(v.w0)}${KJON?"":")"}</div>`:""}<div class="lmean">${esc(v.m)}</div><div style="text-align:center"><button class="gh" id="lsay">🔊 듣기</button></div>${e?`<div class="lex"><div class="sm">예문</div><div class="jp" style="font-size:18px;margin:2px 0">${esc(e.l.ja)}</div><div class="sm">${esc(e.l.ko)}</div><button class="gh" id="lsay2" style="margin-top:6px">🔊 예문 듣기</button></div>`:""}`);
+ $("lbody").innerHTML=lq(`<div class="lask">새 단어${v.ws||v.wk?" · 학습지":""}</div><div class="lbig">${esc(v.r)}</div>${v.w0!==v.r?`<div class="sm" style="text-align:center">${KJON?"":"("}${esc(v.w0)}${KJON?"":")"}</div>`:""}<div class="lmean">${esc(v.m)}</div><div style="text-align:center"><button class="gh" id="lsay">🔊 듣기</button></div>${e?`<div class="lex"><div class="sm">예문</div><div class="jp" style="font-size:18px;margin:2px 0">${esc(e.l.ja)}</div><div class="sm">${esc(e.l.ko)}</div><button class="gh" id="lsay2" style="margin-top:6px">🔊 예문 듣기</button></div>`:""}`);
  $("lsay").onclick=()=>speakSeq([v.r]);if(e)$("lsay2").onclick=()=>speakSeq([e.l.ja]);speakSeq([v.r]);$("lgo").onclick=()=>res(true);LABORT=()=>res(null)})}
 function stepInfo(st){return new Promise(res=>{$("lfoot").className="";$("lfoot").innerHTML=`<button class="btn" id="lgo" style="width:100%">알겠어요</button>`;
  $("lbody").innerHTML=lq(`<div class="lask">${esc(st.title)}</div><div class="linfo">${st.html}</div>`);$("lgo").onclick=()=>res(true);LABORT=()=>res(null)})}
@@ -4117,11 +4119,11 @@ function hubWords(){
  const wm=wmGet();let L=allWords().filter(v=>SEL.has(v.u));
  if(VHF==="new")L=L.filter(v=>!KNOWN.has(kkey(v)));
  else if(VHF==="weak")L=L.filter(v=>wm[kkey(v)]!==undefined&&wm[kkey(v)]<=2);
- else if(VHF==="ws")L=L.filter(v=>v.ws);
+ else if(VHF==="ws")L=L.filter(v=>v.ws||v.wk);
  if(VHQ){const q=VHQ.trim();L=L.filter(v=>(v.w0||v.w).includes(q)||v.r.includes(q)||v.m.includes(q))}
  return L}
 function hubRow(v,onTog){const k=kkey(v),on=KNOWN.has(k);const d=document.createElement("div");d.className="hrow"+(on?" done":"");
- d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(v.w)}</b>${v.w!==v.r?`<span class="hr">${esc(v.r)}</span>`:""}${(v.w0||v.w)!==v.r&&!KJON&&(v.w0||v.w)!==v.w?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}</div><div class="hm">${esc(v.m)}</div></div><span class="hu">${v.ws?"학습지":v.u+"과"}</span><button class="gh hs" aria-label="듣기">🔊</button>`;
+ d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(v.w)}</b>${v.w!==v.r?`<span class="hr">${esc(v.r)}</span>`:""}${(v.w0||v.w)!==v.r&&!KJON&&(v.w0||v.w)!==v.w?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}</div><div class="hm">${esc(v.m)}</div></div><span class="hu">${v.ws?"학습지":v.u+"과"+(v.wk?" 📝":"")}</span><button class="gh hs" aria-label="듣기">🔊</button>`;
  d.querySelector(".hk").onclick=()=>{KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();onTog()};
  d.querySelector(".hs").onclick=()=>speak(v.r);return d}
 function renderVocabHub(){
