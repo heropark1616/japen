@@ -1184,7 +1184,7 @@ nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
 #npf #stage::before{display:none}
 #npf #lyr{height:100%!important;max-height:none!important;padding:12vh 22px 38vh!important;-webkit-mask-image:linear-gradient(transparent 0,#000 11%,#000 84%,transparent);mask-image:linear-gradient(transparent 0,#000 11%,#000 84%,transparent)}
 #npf .lsz{display:none!important}
-#npf #lback{top:auto!important;bottom:56px;left:50%;padding:7px 14px;background:rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#npf #lback{top:auto!important;bottom:110px;z-index:5;left:50%;padding:7px 14px;background:rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 #npf #curvoc{left:14px;right:14px;bottom:6px}
 @media (prefers-reduced-motion:reduce){#npf,#npf .cv{transition:none}}
 
@@ -1423,7 +1423,7 @@ nav button[aria-selected=true] .ni{animation:navpop .55s var(--spring)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2020</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2100</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3139,7 +3139,7 @@ let LYR_USER=0,LYR_TOK=0,LYR_T=null,SNAP=false;
 const LYR_LIN=!!(window.CSS&&CSS.supports&&CSS.supports("transition-timing-function","linear(0,1)"));
 const LYR_SPRING=LYR_LIN?"linear(0,.14,.42,.7,.88,.97,1.006,1.01,1.004,1)":"cubic-bezier(.25,1,.35,1)";
 const LYR_SPRING2=LYR_LIN?"linear(0,.2,.55,.82,.96,1.01,1.005,1)":"cubic-bezier(.3,1,.4,1)";
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){SNAP=true;try{pollState()}catch(e){}try{ytTick()}catch(e){}}});
+let WASPLAY=false;document.addEventListener("visibilitychange",()=>{if(document.hidden){WASPLAY=!SPS.paused;return}if(!document.hidden){if(ytMode&&WASPLAY){try{setTimeout(()=>{if(YTP&&YTP.getPlayerState&&YTP.getPlayerState()!==1)YTP.playVideo()},400)}catch(e){}}SNAP=true;try{pollState()}catch(e){}try{ytTick()}catch(e){}}});
 const LYR_ANCH=.3;
 let LYR_AT=0;
 let LYR_FT=0;function lyrFix(){if(Date.now()<LYR_USER)return;if(CUR<0){const box=$("lyr"),f=box.children[0];if(f){const t=lyrTarget(f);if(Math.abs(t-box.scrollTop)>2)box.scrollTop=t}return}const w=1600-(Date.now()-LYR_AT);if(w>0){clearTimeout(LYR_FT);LYR_FT=setTimeout(lyrFix,w+30);return}const box=$("lyr"),el=box.children[CUR];if(!el)return;const t=lyrTarget(el);if(Math.abs(t-box.scrollTop)>2)box.scrollTop=t}
@@ -3161,11 +3161,13 @@ function lyrGo(idx,first){
  setTimeout(()=>{if(tok!==LYR_TOK)return;for(let i=a;i<=z;i++){const k=kids[i];if(k){k.style.transition="";k.style.translate=""}}},1700);
 }
 (function(){const box=$("lyr"),st=$("stage");
+ const back=()=>{clearTimeout(LYR_T);st.classList.remove("usr","away");LYR_USER=0;const k=box.children[CUR];if(!k)return;box.scrollTo({top:lyrTarget(k),behavior:"smooth"});setTimeout(()=>{const k2=box.children[CUR];if(k2&&Math.abs(lyrTarget(k2)-box.scrollTop)>6)box.scrollTop=lyrTarget(k2)},900)};
  const hold=()=>{LYR_USER=Date.now()+1800;st.classList.add("usr");clearTimeout(LYR_T);
-  LYR_T=setTimeout(()=>{st.classList.remove("usr","away");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})},1800)};
+  LYR_T=setTimeout(back,1800)};
  ["wheel","touchmove","pointerdown"].forEach(ev=>box.addEventListener(ev,hold,{passive:true}));
+ box.addEventListener("touchend",()=>{clearTimeout(LYR_T);LYR_T=setTimeout(back,1500)},{passive:true});
  box.addEventListener("scroll",()=>{if(Date.now()>=LYR_USER)return;const k=box.children[CUR];if(!k)return;st.classList.toggle("away",Math.abs(lyrTarget(k)-box.scrollTop)>box.clientHeight*.3)},{passive:true});
- $("lback").onclick=()=>{clearTimeout(LYR_T);st.classList.remove("usr","away");LYR_USER=0;const k=box.children[CUR];if(k)box.scrollTo({top:lyrTarget(k),behavior:"smooth"})};
+ $("lback").onclick=back;
 })();
 setInterval(()=>{
  if(!CURTRACK)return;
@@ -3175,7 +3177,7 @@ setInterval(()=>{
  if(!LINES.length||!LINES.some(l=>l.t!=null))return;
  const t=cur-OFF;let idx=-1;
  for(let i=0;i<LINES.length;i++){if(LINES[i].t!=null&&LINES[i].t<=t)idx=i;else if(LINES[i].t!=null)break}
- const hid=$("p-song").hidden,kids0=$("lyr").children;
+ const hid=$("p-song").hidden&&!$("npf").classList.contains("show"),kids0=$("lyr").children;
  if(hid)SNAP=true;
  else if(SNAP&&idx>=0&&kids0[idx]){SNAP=false;for(const k of kids0)k.classList.remove("on");kids0[idx].classList.add("on");CUR=idx;LYR_TOK++;LYR_USER=0;clearTimeout(LYR_T);$("stage").classList.remove("usr");$("stage").classList.add("playing");for(const k of kids0){k.style.transition="";k.style.translate=""}lyrGo(idx,true);lyrDist(idx);try{curVoc()}catch(e){}return}
  if(idx===CUR)return;
@@ -4766,13 +4768,15 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   if(!it){QUEUE=null;upd();spMsg("마지막 곡이에요. 연속 재생을 마쳤어요.");return}
   fired=T.id;playItem(it)}
  let fired=null,lastT=0,lastId=null;
- setInterval(()=>{const T=cur();if(!T||!QUEUE||!CHAIN)return;const id=T.id;
+ let lastTick=Date.now();
+ setInterval(()=>{const now=Date.now(),gap=now-lastTick;lastTick=now;const T=cur();if(!T||!QUEUE||!CHAIN)return;const id=T.id;
+  if(gap>1500||document.hidden){lastT=0;lastId=null;fired=lastId;return}
   if(typeof PEND!=="undefined"&&(PEND||Date.now()-LASTCHG<7000)){lastT=0;lastId=null;return}
   if(!QUEUE.includes(id)){QUEUE=null;upd();return}
   const dur=(typeof pDur==="function"?pDur():0);if(!(dur>5))return;
   let ended=false;
   if(typeof ytMode!=="undefined"&&ytMode){try{ended=YTP&&YTP.getPlayerState&&YTP.getPlayerState()===0}catch(e){}}
-  else{if(!SPS.paused){lastT=pTime();lastId=id}else if(lastId===id&&lastT>=dur-2.5)ended=true;if(!SPS.paused&&pTime()>=dur-0.6)ended=true}
+  else{const fresh=Date.now()-SPS.ts<5000;if(!SPS.paused){lastT=pTime();lastId=id}else if(lastId===id&&lastT>=dur-2.5&&fresh)ended=true;if(!SPS.paused&&fresh&&pTime()>=dur-0.6)ended=true}
   if(ended&&fired!==id){fired=id;lastT=0;next()}
   if(!ended&&fired===id&&pTime()<dur-6)fired=null},400);
  let SELS=new Set();const prog=id=>{try{return JSON.parse(localStorage.getItem("ut_cq_"+id)||"{}")||{}}catch(e){return{}}};
