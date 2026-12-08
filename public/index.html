@@ -1081,6 +1081,18 @@ body.nofuri .qjp rt,body.nofuri .cjp rt{display:revert!important}
 
 footer a,footer a:visited{color:var(--ac)!important}
 footer{color:var(--mute)}
+
+#tspot{position:fixed;z-index:79;border-radius:16px;box-shadow:0 0 0 9999px rgba(0,0,0,.58),0 0 0 3px var(--ac);pointer-events:none;transition:all .35s var(--ap,ease)}
+#tblock{position:fixed;inset:0;z-index:78;background:transparent}
+#tcard{position:fixed;z-index:81;left:14px;right:14px;max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:22px;padding:16px 16px 14px;box-shadow:0 18px 50px -12px rgba(0,0,0,.5);animation:mfade .25s ease both}
+#tcard .tn{font-size:12px;color:var(--mute);font-weight:700}
+#tcard h3{margin:2px 0 6px;font-size:18px}
+#tcard p{margin:0 0 12px;font-size:14.5px;line-height:1.6}
+#tcard .trow{display:flex;gap:8px;align-items:center}
+#tcard .trow .btn{flex:1;padding:11px}
+#tcard .tdots{display:flex;gap:5px;margin:0 0 10px}
+#tcard .tdots i{width:6px;height:6px;border-radius:99px;background:rgba(120,120,128,.3)}
+#tcard .tdots i.on{width:18px;background:var(--ac)}
 </style>
 </head>
 <body>
@@ -1313,7 +1325,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2240</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2310</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4584,7 +4596,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  const g=$("shguide");if(g)g.onclick=()=>{$("sharesheet").hidden=true;open()};
  window.openGuide=open;
  let seen=false;try{seen=localStorage.getItem("ut_onb")==="1"}catch(e){}
- if(!seen&&!location.search)setTimeout(open,700);
+ if(!seen&&!location.search)setTimeout(()=>window.startTour?window.startTour():open(),900);
 })();
 </script>
 <script>
@@ -4750,5 +4762,47 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
    lb.querySelectorAll(".ch button").forEach(b=>{if(KJ.test(b.textContent)&&!b.querySelector(".cjp")){const t=b.textContent;b.innerHTML="";const sp=document.createElement("span");sp.className="jp cjp";sp.textContent=t;b.appendChild(sp)}});
    qFuri(lb)}}finally{setTimeout(()=>{busy=false},0)}};
  try{new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(lb,{childList:true,subtree:true})}catch(e){}})()</script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id);let demo=false,k=0,spot,blk,card;
+ const DEMO=["はじめまして、韓国から来ました。","アニメが好きです、毎日見ています","一緒に海へ行きたいです","日本語を勉強しています","また明日会いましょう"];
+ const loadDemo=()=>{if(demo)return;demo=true;try{startSong("체험용 샘플곡 · 노래로 배우는 일본어",DEMO.map(t=>({t:null,text:t})))}catch(e){}};
+ const selTab=n=>{const b=document.querySelector('nav button[data-tab="'+n+'"]');if(b)b.click()};
+ const seg=v=>{const b=document.querySelector('#songseg [data-sv="'+v+'"]');if(b)b.click()};
+ const S=[
+  {t:"환영해요 👋",d:"지금부터 1분 동안 앱을 직접 눌러 보며 하나씩 소개할게요. 실제 화면에서 보여 드려요.",tab:"song"},
+  {t:"① 곡 찾기",d:"여기에 곡 제목이나 가수를 쓰면 일본어 가사를 찾아줘요. YouTube 링크를 붙여 넣어도 되고, Spotify를 연결하면 곡과 가사가 같이 움직여요.",tab:"song",sel:"#q",up:1},
+  {t:"② 가사 속 단어",d:"샘플 가사를 불러왔어요. 색칠된 단어가 교과서에 나오는 표현이에요. 하나 눌러 보세요. 뜻과 읽는 법이 나와요. 다 보셨으면 다음을 누르세요.",tab:"song",pre:()=>{seg("play");loadDemo()},sel:"#stage",free:1},
+  {t:"③ 재생바와 ＋ 버튼",d:"곡을 재생하면 가사가 따라 움직여요. 5초 앞뒤로 이동하고, ＋로 내 플레이리스트에 담을 수 있어요. 만든 플레이리스트는 Spotify에도 저장돼요.",tab:"song",pre:()=>seg("play"),sel:()=>$("pp").parentElement},
+  {t:"④ 노트 · 퀴즈",d:"곡마다 단어, 교과서 문형, 문법을 모아 보여줘요. 곡 퀘스트 만점 + 시험 모드 100점을 채우면 클리어! 클리어한 곡은 클리어 플레이리스트에 자동으로 담겨요.",tab:"song",pre:()=>{seg("notes");const b=document.querySelector('#ntabs [data-n="quest"]');if(b)b.click()},sel:"#ntabs"},
+  {t:"⑤ 오늘 복습",d:"틀린 단어와 외울 시간이 된 단어가 여기 모여요. 노래 퀴즈에서 틀린 것도 자동으로 들어와서, 노래와 학습이 하나로 이어져요.",tab:"learn",sel:"#srsbar"},
+  {t:"⑥ 학습 탭",d:"단원별 학습, 단어장, 동사, 히라가나 연습이 있어요. 스스로 외웠다고 표시하면 곡 이해도에 바로 반영돼요.",tab:"learn",sel:"nav[role=tablist]",up:1},
+  {t:"⑦ 시험 탭",d:"원하는 단원을 골라 모의시험을 봐요. 틀린 문제는 오답 노트로 모이고, 오늘 복습에도 들어가요.",tab:"exam",sel:"#p-exam .card"},
+  {t:"준비 끝! 🎉",d:"이제 좋아하는 노래를 검색해 시작해 보세요. 이 안내는 공유 메뉴의 '사용 안내'에서 언제든 다시 볼 수 있어요.",tab:"song"}
+ ];
+ const mk=()=>{if(spot)return;spot=document.createElement("div");spot.id="tspot";blk=document.createElement("div");blk.id="tblock";card=document.createElement("div");card.id="tcard";card.setAttribute("role","dialog");document.body.append(blk,spot,card)};
+ const cleanModals=()=>{document.querySelectorAll('#modal,#plsheet,#sharesheet').forEach(e=>{if(!e.hidden)e.hidden=true})};
+ const end=()=>{try{localStorage.setItem("ut_onb","1")}catch(e){}[spot,blk,card].forEach(e=>e&&e.remove());spot=blk=card=null;cleanModals();if(demo){location.href=location.pathname}};
+ const show=async i=>{
+  k=i;const st=S[i];cleanModals();
+  if(st.tab)selTab(st.tab);
+  if(st.pre)st.pre();
+  await new Promise(r=>setTimeout(r,380));
+  let el=typeof st.sel==="function"?st.sel():st.sel&&document.querySelector(st.sel);
+  if(el&&el.getClientRects().length){try{el.scrollIntoView({block:st.up?"start":"center",behavior:"instant"})}catch(e){}window.scrollBy(0,st.up?-90:0);await new Promise(r=>setTimeout(r,120))}else el=null;
+  blk.style.display=st.free?"none":"block";
+  if(el){const r=el.getBoundingClientRect(),pad=6;
+   Object.assign(spot.style,{left:r.left-pad+"px",top:r.top-pad+"px",width:r.width+pad*2+"px",height:r.height+pad*2+"px",opacity:1});
+   const below=r.top+r.height/2<innerHeight*.5;
+   card.style.top=below?Math.min(innerHeight-250,r.bottom+16)+"px":"auto";card.style.bottom=below?"auto":Math.max(90,innerHeight-r.top+16)+"px"}
+  else{Object.assign(spot.style,{left:"50%",top:"50%",width:"0px",height:"0px",opacity:0});card.style.top="22%";card.style.bottom="auto"}
+  card.innerHTML=`<div class="tn">${i+1} / ${S.length}</div><h3>${st.t}</h3><p>${st.d}</p><div class="tdots">${S.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div><div class="trow"><button class="gh" id="tskip">건너뛰기</button>${i?`<button class="gh" id="tprev">이전</button>`:""}<button class="btn" id="tnext">${i===S.length-1?"시작하기":"다음"}</button></div>`;
+  $("tskip").onclick=end;$("tnext").onclick=()=>i===S.length-1?end():show(i+1);const pv=$("tprev");if(pv)pv.onclick=()=>show(i-1)};
+ window.startTour=()=>{const o=$("onb");if(o)o.hidden=true;mk();show(0)};
+ window.openGuide=window.startTour;
+ const g=$("shguide");if(g)g.onclick=()=>{$("sharesheet").hidden=true;window.startTour()};
+ window.addEventListener("resize",()=>{if(spot)show(k)});
+})();
+</script>
 </body>
 </html>
