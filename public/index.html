@@ -5041,21 +5041,20 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  const selTab=n=>{const b=document.querySelector('nav button[data-tab="'+n+'"]');if(b)b.click()};
  const seg=v=>{const b=document.querySelector('#songseg [data-sv="'+v+'"]');if(b)b.click()};
  const S=[
-  {t:"환영해요 👋",d:"지금부터 1분 동안 앱을 직접 눌러 보며 하나씩 소개할게요. 실제 화면에서 보여 드려요.",tab:"song"},
-  {t:"① 곡 찾기",d:"여기에 곡 제목이나 가수를 쓰면 일본어 가사를 찾아줘요. YouTube 링크를 붙여 넣어도 되고, Spotify를 연결하면 곡과 가사가 같이 움직여요.",tab:"song",sel:"#q",up:1},
-  {t:"② 가사 속 단어",d:"샘플 가사를 불러왔어요. 색칠된 단어가 교과서에 나오는 표현이에요. 하나 눌러 보세요. 뜻과 읽는 법이 나와요. 다 보셨으면 다음을 누르세요.",tab:"song",pre:()=>{seg("play");loadDemo()},sel:"#stage",free:1},
-  {t:"③ 재생바와 ＋ 버튼",d:"곡을 재생하면 가사가 따라 움직여요. 5초 앞뒤로 이동하고, ＋로 내 플레이리스트에 담을 수 있어요. 만든 플레이리스트는 Spotify에도 저장돼요.",tab:"song",pre:()=>seg("play"),sel:()=>$("pp").parentElement},
-  {t:"④ 노트 · 퀴즈",d:"곡마다 단어, 교과서 문형, 문법을 모아 보여줘요. 곡 퀘스트 만점 + 시험 모드 100점을 채우면 클리어! 클리어한 곡은 클리어 플레이리스트에 자동으로 담겨요.",tab:"song",pre:()=>{seg("notes");const b=document.querySelector('#ntabs [data-n="quest"]');if(b)b.click()},sel:"#ntabs"},
-  {t:"⑤ 오늘 복습",d:"틀린 단어와 외울 시간이 된 단어가 여기 모여요. 노래 퀴즈에서 틀린 것도 자동으로 들어와서, 노래와 학습이 하나로 이어져요.",tab:"learn",sel:"#srsbar"},
-  {t:"⑥ 학습 탭",d:"단원별 학습, 단어장, 동사, 히라가나 연습이 있어요. 스스로 외웠다고 표시하면 곡 이해도에 바로 반영돼요.",tab:"learn",sel:"nav[role=tablist]",up:1},
-  {t:"⑦ 시험 탭",d:"원하는 단원을 골라 모의시험을 봐요. 틀린 문제는 오답 노트로 모이고, 오늘 복습에도 들어가요.",tab:"exam",sel:"#p-exam .card"},
-  {t:"준비 끝! 🎉",d:"이제 좋아하는 노래를 검색해 시작해 보세요. 이 안내는 공유 메뉴의 '사용 안내'에서 언제든 다시 볼 수 있어요.",tab:"song"}
+  {t:"환영해요 👋",d:"설명만 읽는 게 아니라, 빛나는 곳을 직접 눌러 보면서 익혀요. 1분이면 끝나요.",tab:"song",btn:"시작해요"},
+  {t:"곡 찾기",d:"여기에 곡 제목이나 가수를 써 보세요. 예를 들어 Lemon. 아무 글자나 입력해도 다음으로 넘어가요.",tab:"song",sel:"#q",up:1,free:1,act:{sel:"#q",ev:"input"},skip:"입력 건너뛰기"},
+  {t:"가사 속 단어",d:"샘플 가사를 불러왔어요. 색칠된 단어를 하나 눌러 보세요. 뜻과 읽는 법이 나와요.",tab:"song",pre:()=>{seg("play");loadDemo()},sel:"#stage",free:1,act:{sel:"#lyr",ev:"click",ok:e=>!!(e.target.closest&&e.target.closest(".kw,mark"))},skip:"다음으로"},
+  {t:"재생바와 ＋ 버튼",d:"곡을 재생하면 가사가 따라 움직여요. 5초씩 앞뒤로 이동하고, ＋로 내 플레이리스트에 담아요.",tab:"song",pre:()=>{try{$("kpop").hidden=true}catch(e){}seg("play")},sel:()=>$("pp").parentElement},
+  {t:"학습 탭",d:"아래에서 「학습」을 눌러 보세요. 단원별 학습 경로와 단어장이 있어요.",sel:"nav[role=tablist]",free:1,act:{sel:'nav button[data-tab="learn"]',ev:"click"},skip:"다음으로"},
+  {t:"시험 탭",d:"이번엔 「시험」을 눌러 보세요. 단원을 골라 모의시험을 보고, 틀린 문제는 오답 노트에 모여요.",sel:"nav[role=tablist]",free:1,act:{sel:'nav button[data-tab="exam"]',ev:"click"},skip:"다음으로"},
+  {t:"준비 끝! 🎉",d:"이제 좋아하는 노래를 검색해 시작해 보세요. 이 안내는 공유 메뉴의 「사용 안내」에서 다시 볼 수 있어요.",tab:"song",btn:"시작하기"}
  ];
  const mk=()=>{if(spot)return;spot=document.createElement("div");spot.id="tspot";blk=document.createElement("div");blk.id="tblock";card=document.createElement("div");card.id="tcard";card.setAttribute("role","dialog");document.body.append(blk,spot,card)};
  const cleanModals=()=>{document.querySelectorAll('#modal,#plsheet,#sharesheet').forEach(e=>{if(!e.hidden)e.hidden=true})};
- const end=()=>{try{localStorage.setItem("ut_onb","1")}catch(e){}[spot,blk,card].forEach(e=>e&&e.remove());spot=blk=card=null;cleanModals();if(demo){location.href=location.pathname}};
+ const end=()=>{off();try{localStorage.setItem("ut_onb","1")}catch(e){}[spot,blk,card].forEach(e=>e&&e.remove());spot=blk=card=null;cleanModals();if(demo){location.href=location.pathname}};
+ let OFF=null;const off=()=>{if(OFF){OFF();OFF=null}};
  const show=async i=>{
-  k=i;const st=S[i];cleanModals();
+  off();k=i;const st=S[i];cleanModals();
   if(st.tab)selTab(st.tab);
   if(st.pre)st.pre();
   await new Promise(r=>setTimeout(r,380));
@@ -5068,8 +5067,11 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
    const below=r.top+r.height/2<innerHeight*.5;
    card.style.top=below?Math.min(innerHeight-250,r.bottom+16)+"px":"auto";card.style.bottom=below?"auto":Math.max(90,innerHeight-r.top+16)+"px"}
   else{Object.assign(spot.style,{left:"50%",top:"50%",width:"0px",height:"0px",opacity:0});card.style.top="22%";card.style.bottom="auto"}
-  card.innerHTML=`<div class="tn">${i+1} / ${S.length}</div><h3>${st.t}</h3><p>${st.d}</p><div class="tdots">${S.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div><div class="trow"><button class="gh" id="tskip">건너뛰기</button>${i?`<button class="gh" id="tprev">이전</button>`:""}<button class="btn" id="tnext">${i===S.length-1?"시작하기":"다음"}</button></div>`;
-  $("tskip").onclick=end;$("tnext").onclick=()=>i===S.length-1?end():show(i+1);const pv=$("tprev");if(pv)pv.onclick=()=>show(i-1)};
+  const last=i===S.length-1;
+  card.innerHTML=`<div class="tn">${i+1} / ${S.length}</div><h3>${st.t}</h3><p>${st.d}</p><div class="tdots">${S.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div><div class="trow"><button class="gh" id="tskip">그만 볼래요</button>${st.act?`<button class="gh" id="tnext">${st.skip||"다음으로"}</button>`:`<button class="btn" id="tnext">${st.btn||(last?"시작하기":"다음")}</button>`}</div>`;
+  $("tskip").onclick=end;$("tnext").onclick=()=>last?end():show(i+1);
+  if(st.act){const t=document.querySelector(st.act.sel);if(t){const h=e=>{if(st.act.ok&&!st.act.ok(e))return;off();if(!card)return;const h3=card.querySelector("h3");if(h3)h3.textContent="좋아요! 👍";setTimeout(()=>{if(card&&k===i)show(i+1)},650)};
+   t.addEventListener(st.act.ev,h);OFF=()=>t.removeEventListener(st.act.ev,h)}}};
  window.startTour=()=>{const o=$("onb");if(o)o.hidden=true;mk();show(0)};
  window.openGuide=window.startTour;
  const g=$("shguide");if(g)g.onclick=()=>{$("sharesheet").hidden=true;window.startTour()};
