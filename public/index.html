@@ -1305,7 +1305,7 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1745</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1800</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4637,8 +4637,17 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
     try{await spApi(`/playlists/${sp}/tracks`,{method:"PUT",body:JSON.stringify({uris})});break}
     catch(e){if(e.status===404&&t===0){setSp("");pl&&(pl.sp="");continue}throw e}}
    if(!quiet)msg(`Spotify에 저장했어요 (${uris.length}곡${skip?` · Spotify 곡이 아닌 ${skip}곡은 제외`:""})`);return true
-  }catch(e){msg(e.status===403?"저장 권한이 없어요. Spotify에서 로그아웃 후 다시 로그인해 주세요.":"Spotify 저장 실패: "+e.message);return false}}
- let _t={};const autoSync=id=>{if(!hasScope())return;clearTimeout(_t[id]);_t[id]=setTimeout(()=>syncPl(id,true),1200)};
+  }catch(e){const m=e.status===403?"Spotify가 저장을 거부했어요. 권한을 다시 받거나, 개발자 대시보드 User Management에 이 계정이 등록돼 있는지 확인해 주세요.":"Spotify 저장 실패: "+e.message;msg(m);toast(m,e.status===403?{l:"권한 받기",f:()=>spLogin()}:null);return false}}
+ const DK="ut_sp_dirty",dget=()=>{try{return JSON.parse(localStorage.getItem(DK)||"[]")}catch(e){return[]}},dset=a=>{try{localStorage.setItem(DK,JSON.stringify([...new Set(a)]))}catch(e){}};
+ function toast(t,act){let e=$("sptoast");if(!e){e=document.createElement("div");e.id="sptoast";e.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:70;background:var(--card);color:var(--ink);border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.28);display:flex;gap:10px;align-items:center;font-size:14px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)";document.body.appendChild(e)}
+  e.innerHTML="";const sp=document.createElement("span");sp.style.flex="1";sp.textContent=t;e.appendChild(sp);
+  if(act){const b=document.createElement("button");b.className="btn";b.textContent=act.l;b.onclick=act.f;e.appendChild(b)}
+  const x=document.createElement("button");x.className="gh";x.textContent="닫기";x.onclick=()=>e.remove();e.appendChild(x);e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.remove(),act?12000:4500)}
+ let _t={};const autoSync=id=>{
+  if(!SPTOK){const d=dget();d.push(id);dset(d);return}
+  if(!hasScope()){const d=dget();d.push(id);dset(d);toast("Spotify에 저장하려면 권한 허용이 한 번 필요해요.",{l:"권한 받기",f:()=>spLogin()});return}
+  clearTimeout(_t[id]);_t[id]=setTimeout(async()=>{const ok=await syncPl(id,true);if(ok){dset(dget().filter(x=>x!==id));toast("Spotify 재생목록에 저장했어요 🎧")}else{const d=dget();d.push(id);dset(d)}},1200)};
+ setTimeout(()=>{if(hasScope()){const d=dget();if(d.length){dset([]);d.forEach(id=>autoSync(id))}}},3500);
  window.mlAutoSyncClear=()=>autoSync("clear");
  function openSheet(){const T=cur();if(!T)return;const sh=$("plsheet");sh.hidden=false;$("plsong").textContent=T.name+" · "+((T.artists||[]).join(", "));drawSheet()}
  function drawSheet(){const T=cur();if(!T)return;const box=$("plrows"),L=PLS();
