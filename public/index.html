@@ -1337,7 +1337,6 @@ button,.gh{font-weight:600}
 
 <!-- ===== 곡 ===== -->
 <div id="p-song" role="tabpanel">
- <section class="card" id="homecard" hidden></section>
  <section class="card">
   <div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">곡 고르기</h2><button class="gh" id="pickbtn" hidden>🔎 곡 바꾸기</button></div>
   <div id="qerr" class="err" hidden></div>
@@ -1411,6 +1410,7 @@ button,.gh{font-weight:600}
     <div id="furistat" class="sm"></div>
     <div id="nopl" class="row" hidden><button class="gh sb" id="ytfind" hidden>🔎 YouTube에서 찾아 재생</button><button class="gh sb" id="ytmfind" hidden>🎵 YouTube Music에서 찾기</button><button class="gh sb" id="ytclip">📋 복사한 링크로 재생</button></div>
    </aside>
+ <section class="card" id="homecard" hidden></section>
    <section class="stage" id="stage"><div id="lyr"></div><button id="lback" type="button">↓ 현재 가사로</button><div id="curvoc" hidden></div><div class="lsz" aria-label="가사 글자 크기"><button id="lsm" aria-label="가사 작게">−</button><button id="lsp" aria-label="가사 크게">+</button></div></section>
   </div>
   <div id="serr" class="err" hidden></div>
@@ -1530,7 +1530,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2700</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2740</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2931,7 +2931,7 @@ function renderSpState(){
   if($("cidreset"))$("cidreset").onclick=()=>{SPCID="";localStorage.removeItem(SPK.cid);renderSpState()};
   return;
  }
- const prem=SPME&&SPME.product==="premium";
+ const prem=!(SPME&&SPME.product&&SPME.product!=="premium");
  box.innerHTML=`<div class="row" style="justify-content:space-between"><span class="sm">✅ Spotify 연결됨${SPME?" · "+esc(SPME.display_name||SPME.id)+(prem?"":" (무료 계정)"):""}</span><button class="gh" id="splogout">로그아웃</button></div>`
   +(SPME&&!prem?`<p class="note">무료 계정은 이 사이트에서 재생을 시작할 수 없어요. Spotify 앱에서 직접 곡을 재생하면 가사가 자동으로 따라와요.</p>`:"");
  $("splogout").onclick=spLogout;
@@ -5462,6 +5462,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   t={d:k,ids:carry.concat(rest).slice(0,n),n};jset(TD,t);return t;
  }
  function planHtml(){
+  return "";
   const e=exam();
   if(!VOCAB.length)return "";
   if(!e)return `<div class="plan"><div class="sm"><b>📅 시험 플랜</b> · 시험일을 정하면 하루에 외울 단어를 자동으로 나눠 줘요.</div><div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button class="btn" id="pl7">7일 완성 플랜 시작</button><input type="date" id="pldate" class="field" style="max-width:160px"><button class="gh" id="plset">날짜로 설정</button></div></div>`;
