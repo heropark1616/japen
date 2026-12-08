@@ -1313,7 +1313,7 @@ footer{color:var(--mute)}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2240</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2855,13 +2855,26 @@ function playErr(e){
  if(e.status===403)return "이 계정으로는 재생을 시작할 수 없어요(Premium이 필요해요). Spotify 앱에서 직접 재생하면 가사는 따라와요.";
  return e.message;
 }
+let PLAYSEQ=0;
 async function playUri(uri){
- const body=JSON.stringify({uris:[uri]});
- if(DEVID){
-  try{await spApi("/me/player/play?device_id="+DEVID,{method:"PUT",body});return}
-  catch(e){if(e.status!==404)throw e}
- }
- await spApi("/me/player/play",{method:"PUT",body});
+ const my=++PLAYSEQ,body=JSON.stringify({uris:[uri]}),id=String(uri).split(":").pop();
+ const send=async dev=>{
+  if(dev){try{await spApi("/me/player/play?device_id="+dev,{method:"PUT",body});return}catch(e){if(e.status!==404)throw e}}
+  await spApi("/me/player/play",{method:"PUT",body})};
+ await send(DEVID);
+ /* 실제로 이 곡이 재생되는지 확인하고, 이전 곡이 계속 나오면 다시 보내요 */
+ (async()=>{
+  for(let k=0;k<3;k++){
+   await new Promise(r=>setTimeout(r,1800));
+   if(my!==PLAYSEQ)return;
+   try{const j=await spApi("/me/player");
+    if(my!==PLAYSEQ)return;
+    if(j&&j.item&&j.item.id===id)return;
+    if(k<2){await send(DEVID)}
+   }catch(e){}
+  }
+  if(my===PLAYSEQ)spMsg("선택한 곡 대신 이전 곡이 재생되고 있을 수 있어요. 다른 기기에서 Spotify가 켜져 있으면 끄고 다시 눌러 주세요.")
+ })();
 }
 
 /* 가사 찾기 (곡 이름·길이로 LRCLIB에서 가장 맞는 것) */
@@ -2918,7 +2931,7 @@ function noLyrics(T){
 
 /* 재생 상태 (Web Playback SDK + Spotify 재생 상태 조회) */
 let PEND=null,LASTCHG=0;
-function pendTrack(id){PEND={id,until:Date.now()+6000};LASTCHG=Date.now()}
+function pendTrack(id){PEND={id,until:Date.now()+15000};LASTCHG=Date.now()}
 function applyState(T,pos,paused,viaSdk,lat){
  if(ytMode)return;
  if(PEND){if(Date.now()>PEND.until)PEND=null;else if(T.id&&T.id!==PEND.id)return;else if(T.id===PEND.id)PEND=null}
