@@ -1297,7 +1297,7 @@ details.mini>summary,#mylist>summary,#recent>summary{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1450</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-1510</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2531,7 +2531,7 @@ function palVars(dark){
  const hdist=(x,y)=>{const t=Math.abs(x-y)%360;return Math.min(t,360-t)};
  const mw=Math.max(...P.map(c=>c.w||1),1);
  const big=P.filter(c=>(c.w||mw)>=mw*.22);
- const vivid=[...(big.length?big:P)].sort((x,y)=>(y.s||0)*(1-Math.abs(2*(y.l||.5)-1))-(x.s||0)*(1-Math.abs(2*(x.l||.5)-1)));
+ const vsc=c=>((c.w||mw)/mw)*(.3+1.4*(c.s||0)*(1-Math.abs(2*(c.l||.5)-1)));const vivid=[...(big.length?big:P)].sort((x,y)=>vsc(y)-vsc(x));
  const A=vivid[0]||{h:255,s:.5,l:.5};
  /* 앨범에 실제로 있는 비슷한 계열 색만 짝으로 쓰고, 없으면 같은 계열로 살짝만 이동 */
  let B=big.find(c=>c!==A&&hdist(c.h,A.h)>=14&&hdist(c.h,A.h)<=70&&(c.s||0)>.2)||{h:(A.h+(A.h>15&&A.h<100?-24:24)+360)%360,s:A.s};
@@ -2540,7 +2540,7 @@ function palVars(dark){
  for(let i=0;i<4;i++){
   if(dark){let hh=hs[i],sat=Math.round(Math.min(80,Math.max(52,(ss[i]||.5)*100*.95)));let L=[34,25,29,18][i]*(1-.2*dn);
    /* 노랑·올리브 계열은 어두우면 탁한 똥색이 되므로 호박빛으로 옮기고 밝기·채도를 올림 */
-   if(hh>=45&&hh<=110){hh=36+(hh-45)*.08;L+=[12,9,10,4][i];sat=Math.max(sat,70)}else if(hh>=18&&hh<45){L+=[8,6,7,2][i];sat=Math.max(sat,64)}
+   if(hh>=45&&hh<65){hh=36+(hh-45)*.08;L+=[12,9,10,4][i];sat=Math.max(sat,70)}else if(hh>=65&&hh<=110){L+=[10,8,9,4][i];sat=Math.max(sat,58)}else if(hh>=18&&hh<45){L+=[8,6,7,2][i];sat=Math.max(sat,64)}
    out["--p"+(i+1)]=`hsl(${Math.round(hh)} ${sat}% ${L}%)`}
   else{const sat=Math.round(Math.min(95,Math.max(62,(ss[i]||.5)*100*1.1)));const L=[72,78,68,84][i];out["--p"+(i+1)]=`hsl(${Math.round(hs[i])} ${sat}% ${L}%)`}
  }
@@ -2555,7 +2555,7 @@ function syncMood(){
  let H=TH?TH[0].h:255,H2=TH&&TH[1]?TH[1].h:300,AC=H;
  if(TH){const sc=[...TH].sort((p,q)=>(q.s*(1-Math.abs(2*q.l-1)))-(p.s*(1-Math.abs(2*p.l-1))))[0];AC=sc.h}
  if(on){
-  const warm=H>=18&&H<=110,h=(H>=45&&H<=110)?36+(H-45)*.08:H,cs=Math.round((warm?5:12)*(1-.35*Math.min(1,((TH&&TH.dk)||0)/.55)));
+  const warm=H>=18&&H<65,h=(H>=45&&H<65)?36+(H-45)*.08:H,cs=Math.round((warm?5:12)*(1-.35*Math.min(1,((TH&&TH.dk)||0)/.55)));
   const v=Object.assign({"--bg":`hsl(${h} ${cs+4}% 6%)`,"--card":`hsl(${h} ${cs}% 14% / .78)`,"--stage":`hsl(${h} ${cs}% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} ${Math.round(cs*.7)}% 80%)`,"--line":`hsla(${h},${cs}%,85%,.2)`,"--soft":`hsl(${h} ${cs}% 24% / .75)`,"--ac":`hsl(${AC} 78% 72%)`,"--acx":`hsl(${AC} 45% 10%)`,"--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
