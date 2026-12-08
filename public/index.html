@@ -1113,7 +1113,7 @@ body.navhide #minihandle{opacity:.6}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9880</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1207-9890</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -1257,7 +1257,7 @@ function findVocab(text){
  if(!MATCH)buildMatcher();
  const hits=[];if(!MATCH.re)return hits;
  let m;MATCH.re.lastIndex=0;
- while((m=MATCH.re.exec(text)))hits.push({s:m.index,e:m.index+m[0].length,i:MATCH.map.get(m[0]),x:m[0],c:MATCH.LAB.get(m[0])});
+ while((m=MATCH.re.exec(text))){const vi=MATCH.map.get(m[0]);if(SEL.has(VOCAB[vi].u))hits.push({s:m.index,e:m.index+m[0].length,i:vi,x:m[0],c:MATCH.LAB.get(m[0])})}
  return hits;
 }
 let WMATCH=null,WSL=[];
@@ -1273,7 +1273,7 @@ function buildWMatcher(){
 function findWs(text,vh){
  if(!WS||!WS.units)return[];if(!WMATCH)buildWMatcher();
  const out=[];if(!WMATCH.re)return out;let m;WMATCH.re.lastIndex=0;
- while((m=WMATCH.re.exec(text))){const a=m.index,b=a+m[0].length;if((vh||[]).some(h=>a<h.e&&b>h.s))continue;out.push({s:a,e:b,k:WMATCH.map.get(m[0]),x:m[0]})}
+ while((m=WMATCH.re.exec(text))){const a=m.index,b=a+m[0].length;if((vh||[]).some(h=>a<h.e&&b>h.s))continue;const k=WMATCH.map.get(m[0]);if(!SEL.has(WSL[k].u))continue;out.push({s:a,e:b,k,x:m[0]})}
  return out;
 }
 function showWsPop(k,c,x0){
@@ -3147,6 +3147,7 @@ function tokPass(){
    if(t.pos==="動詞"&&t.pos_detail_1==="非自立")return;
    const sf=t.surface_form,bf=t.basic_form&&t.basic_form!=="*"?t.basic_form:sf;
    const e=SHORTM.get(sf)||SHORTM.get(bf);if(!e)return;
+   if(!SEL.has(e.i!==undefined?VOCAB[e.i].u:WSL[e.k].u))return;
    const a=t.word_position-1,b=a+sf.length;
    if(l.hits.some(h=>a<h.e&&b>h.s)||l.wh.some(h=>a<h.e&&b>h.s))return;
    const cj=t.pos==='動詞'||t.pos==='形容詞'?tkConj(l.tk,l.tk.indexOf(t)):null;
@@ -3154,6 +3155,7 @@ function tokPass(){
    ch=true;
   });
   if(SHORTF){let m;SHORTF.lastIndex=0;while((m=SHORTF.exec(l.text))){const a=m.index,b=a+m[1].length,e=SHORTM.get(m[1]);if(!e)continue;
+   if(!SEL.has(e.i!==undefined?VOCAB[e.i].u:WSL[e.k].u))continue;
    if(l.hits.some(h=>a<h.e&&b>h.s)||l.wh.some(h=>a<h.e&&b>h.s))continue;
    if(l.tk.some(t=>{const ts=t.word_position-1,te=ts+t.surface_form.length;return t.pos!=="フィラー"&&ts<=a&&te>=b&&te-ts>b-a}))continue;
    if(e.i!==undefined)l.hits.push({s:a,e:b,i:e.i,x:m[1],c:null});else l.wh.push({s:a,e:b,k:e.k,x:m[1]});ch=true}}
