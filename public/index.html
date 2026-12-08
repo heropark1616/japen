@@ -1207,6 +1207,7 @@ button,.btn,summary,.pills button,.chip,#mini #mpp{min-height:40px}
 }
 @media (pointer:coarse){*{-webkit-user-select:none;user-select:none}input,textarea,.ln .jp,.ln .ko,#lyr,.sel{-webkit-user-select:text;user-select:text}}
 #mini #mpp{min-width:44px;min-height:44px}
+.ytitem img{width:96px;height:54px}.ytof{font-style:normal;font-size:10px;font-weight:800;color:#fff;background:var(--ac,#e5484d);border-radius:5px;padding:1px 5px;margin-right:2px}
 </style>
 </head>
 <body>
@@ -1274,7 +1275,7 @@ button,.btn,summary,.pills button,.chip,#mini #mpp{min-height:40px}
   </div>
   <div class="minis">
   <details class="mini" id="ytbox"><summary>▶ YouTube로 재생</summary>
-   <div class="row"><input type="text" id="yturl" placeholder="YouTube / YouTube Music 링크"><button class="gh" id="ytgo">재생</button></div>
+   <div class="row"><input type="text" id="yturl" placeholder="곡 제목으로 검색하거나 링크 붙여넣기"><button class="gh" id="ytgo">검색·재생</button></div>
   </details>
   <details class="mini" id="pastebox"><summary>📝 가사 직접 넣기</summary>
    <p class="note">일본어·발음·해석이 섞인 채로 통째로 붙여 넣어도 일본어와 해석만 골라 써요. 해석이 없으면 자동 번역을 써요.</p>
@@ -1440,7 +1441,7 @@ button,.btn,summary,.pills button,.chip,#mini #mpp{min-height:40px}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-2230</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2663,8 +2664,8 @@ async function mountYT(id){
  else loadLyricsFor(T);
 }
 $("ytgo").onclick=async()=>{
- const id=ytId($("yturl").value.trim());
- if(!id){spMsg("YouTube 또는 YouTube Music 링크를 확인해 주세요.");return}
+ const v=$("yturl").value.trim(),id=ytId(v);
+ if(!id){if(v&&!/^https?:\/\//i.test(v)){spMsg("");ytSearchRun(v,$("ytgo").parentNode);return}spMsg("YouTube 또는 YouTube Music 링크를 확인해 주세요.");return}
  spMsg("");$("qerr").hidden=true;
  try{await mountYT(id)}catch(e){spMsg(e.message)}
 };
@@ -2921,22 +2922,26 @@ function trackInfo(t){
 function syncNopl(){$("nopl").hidden=!!CURTRACK}
 $("relyr").onclick=()=>{pickCollapse(false);const q=(SQUERY||STITLE||"").trim();$("q")&&($("q").value=q);doLyricSearch(q);try{$("reslist").scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}};
 $("utfind").onclick=()=>{const t=($("ptitle").value||SQUERY||STITLE||"").trim();window.open("https://utaten.com/search?title="+encodeURIComponent(t),"_blank","noopener")};
-$("ytfind").onclick=async()=>{
- const q=(SQUERY||STITLE||"").trim();
+const fmtDur=n=>n?Math.floor(n/60)+":"+String(n%60).padStart(2,"0"):"";
+const fmtViews=n=>n>=1e8?(n/1e8).toFixed(1)+"억회":n>=1e4?Math.round(n/1e4)+"만회":n>0?n+"회":"";
+async function ytSearchRun(q,after,dur){
  const fb=()=>window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q+" 歌詞"),"_blank","noopener");
  if(!q){fb();return}
- let box=$("ytres");if(!box){box=document.createElement("div");box.id="ytres";box.className="ytres";$("nopl").after(box)}
+ let box=$("ytres");if(!box){box=document.createElement("div");box.id="ytres";box.className="ytres"}
+ (after||$("nopl")).after(box);
  box.innerHTML="<p class='sm'>검색 중…</p>";
  try{
-  const r=await fetch("/api/ytsearch?q="+encodeURIComponent(q));
+  const r=await fetch("/api/ytsearch?q="+encodeURIComponent(q+" 歌詞")+(dur?"&dur="+Math.round(dur):""));
   if(r.status===501){box.innerHTML="";fb();return}
-  const j=await r.json();if(!r.ok||!j.items||!j.items.length){box.innerHTML="";fb();return}
+  const j=await r.json();if(!r.ok||!j.items||!j.items.length){box.innerHTML="<p class='sm'>검색 결과가 없어요. 다른 검색어로 해 보세요.</p>";return}
   box.innerHTML="";
   j.items.forEach(x=>{const b=document.createElement("button");b.type="button";b.className="ytitem";
-   b.innerHTML=`<img src="${esc(x.thumb||"")}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>${esc(x.channel)}</small></span>`;
+   const meta=[x.channel,fmtDur(x.dur),fmtViews(x.views)].filter(Boolean).join(" · ");
+   b.innerHTML=`<img src="${esc(x.thumb||"")}" alt="" loading="lazy"><span><b>${esc(x.title)}</b><small>${x.official?'<i class="ytof">공식</i> ':''}${esc(meta)}</small></span>`;
    b.onclick=async()=>{box.innerHTML="";try{await mountYT(x.id)}catch(e){spMsg(e.message)}};box.appendChild(b)});
  }catch(e){box.innerHTML="";fb()}
-};
+}
+$("ytfind").onclick=()=>ytSearchRun((SQUERY||STITLE||"").trim());
 $("ytmfind").onclick=()=>{const q=(SQUERY||STITLE||"").trim();window.open("https://music.youtube.com/search?q="+encodeURIComponent(q),"_blank","noopener")};
 $("ytclip").onclick=async()=>{
  try{const t=await navigator.clipboard.readText(),id=ytId((t||"").trim());
