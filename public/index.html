@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3950</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3960</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5670,7 +5670,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  const N100=["ひゃく","にひゃく","さんびゃく","よんひゃく","ごひゃく","ろっぴゃく","ななひゃく","はっぴゃく","きゅうひゃく","なんびゃく"];
  const N1000=["せん","にせん","さんぜん","よんせん","ごせん","ろくせん","ななせん","はっせん","きゅうせん","なんぜん"];
  const N10000=["いちまん","にまん","さんまん","よんまん","ごまん","ろくまん","ななまん","はちまん","きゅうまん","なんまん"];
- const T=(cols,rows,say1)=>`<div class="rtw"><table class="rt"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i===0&&!say1?`<th>${c}</th>`:`<td class="rc" data-s="${e2(c)}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+ const T=(cols,rows,say1)=>`<div class="rtw"><table class="rt${cols.length>=5?" wide":""}"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>i===0&&!say1?`<th>${c}</th>`:`<td class="rc" data-s="${e2(c)}">${(m=>m?`<span class="jp">${m[1]}</span><span class="ko">${m[2]}</span>`:c)(String(c).match(/^(.*?)\s+([\uac00-\ud7a3\u2026].*)$/))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
  const REF={
   "발음":()=>{const y=[["きゃ","kya"],["きゅ","kyu"],["きょ","kyo"],["しゃ","sha"],["しゅ","shu"],["しょ","sho"],["ちゃ","cha"],["ちゅ","chu"],["ちょ","cho"],["にゃ","nya"],["にゅ","nyu"],["にょ","nyo"],["ひゃ","hya"],["ひゅ","hyu"],["ひょ","hyo"],["みゃ","mya"],["みゅ","myu"],["みょ","myo"],["りゃ","rya"],["りゅ","ryu"],["りょ","ryo"],["ぎゃ","gya"],["ぎゅ","gyu"],["ぎょ","gyo"],["じゃ","ja"],["じゅ","ju"],["じょ","jo"],["びゃ","bya"],["びゅ","byu"],["びょ","byo"],["ぴゃ","pya"],["ぴゅ","pyu"],["ぴょ","pyo"]];
    return `<h4>장음</h4><p class="note">앞 글자의 모음을 한 박자 더 길게 늘여서 발음해요. 가타카나는 「ー」로 써요.</p>`+T(["종류","예"],[["あ단 + あ","おかあさん 어머니"],["い단 + い","いい 좋다"],["う단 + う","やきゅう 야구"],["え단 + え","ええと 음…"],["え단 + い","せんせい 선생님"],["お단 + お","おおきい 크다"],["お단 + う","りょこう 여행"]],false)
@@ -5690,11 +5690,13 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   const k=document.getElementById("p-kana");if(!k||document.getElementById("reftab"))return;
   const sec=document.createElement("section");sec.className="card";sec.id="reftab";
   const names=Object.keys(REF);
-  sec.innerHTML=`<h2>읽기 표 <span class="sm">교과서 부록</span></h2><div class="chips" id="refnav">${names.map((n,i)=>`<button class="chip" data-r="${n}" aria-pressed="${i===0}">${n}</button>`).join("")}</div><div id="refbody"></div>`;
+  sec.innerHTML=`<div class="rhead"><h2>읽기 표</h2><button class="gh" id="rhide">뜻 가리기</button></div><div class="chips" id="refnav">${names.map((n,i)=>`<button class="chip" data-r="${n}" aria-pressed="${i===0}">${n}</button>`).join("")}</div><div id="refbody"></div>`;
   k.appendChild(sec);
   const show=n=>{sec.querySelectorAll("#refnav .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===n));sec.querySelector("#refbody").innerHTML=REF[n]()};
   sec.querySelector("#refnav").onclick=e=>{const b=e.target.closest(".chip");if(b)show(b.dataset.r)};
   sec.querySelector("#refbody").onclick=e=>{const c=e.target.closest(".rc");if(!c)return;const t=c.dataset.s||c.textContent;sayJ(t.split(/[\/ ]/)[0].replace(/[①-⑩]/g,"")||t)};
+  sec.querySelector("#rhide").onclick=e=>{const on=sec.classList.toggle("hidek");e.target.textContent=on?"뜻 보이기":"뜻 가리기"};
+  sec.querySelector("#refbody").addEventListener("click",e=>{const c=e.target.closest("td.rc");if(c&&sec.classList.contains("hidek"))c.classList.toggle("show")});
   show(names[0]);
  }
  refCard();
@@ -6011,6 +6013,32 @@ html body .top{padding-top:calc(env(safe-area-inset-top,0px) + 16px)!important}
 html body .top .tools{top:calc(env(safe-area-inset-top,0px) + 14px)!important}
 html body #learnseg::before{width:calc((100% - 14px)/5)!important}
 html body #learnseg button{padding-left:4px!important;padding-right:4px!important}
+#reftab .rhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+#reftab .rhead h2{margin:0}
+#reftab #refnav{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+#reftab #refnav::-webkit-scrollbar{display:none}
+#reftab #refnav .chip{flex:none;white-space:nowrap}
+#reftab h4{font-size:17px!important;margin:26px 0 4px!important;font-weight:700}
+#reftab .note{font-size:13.5px;margin:0 0 10px}
+#reftab .rtw{margin:6px 0 4px;border-radius:14px;overflow:hidden;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+html body #reftab .rt{width:100%;font-size:15px;border-collapse:collapse}
+html body #reftab .rt th,html body #reftab .rt td{white-space:normal!important;padding:11px 10px!important;border:0!important;border-top:.5px solid var(--line)!important;text-align:center;vertical-align:middle}
+html body #reftab .rt thead th{font-size:12.5px;font-weight:600;color:var(--mute);background:transparent!important;border-top:0!important;padding-bottom:6px!important}
+html body #reftab .rt tbody th{font-size:13.5px;text-align:left;color:var(--mute);background:transparent!important;white-space:nowrap!important;font-weight:600}
+#reftab .rt td .jp{display:block;font-size:19px;font-weight:600;line-height:1.35}
+#reftab .rt td .ko{display:block;font-size:12.5px;color:var(--mute);margin-top:1px}
+#reftab.hidek .rt td:not(.show) .ko{filter:blur(6px)}
+#reftab .rt td.rc:active{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+#reftab .ygrid{grid-template-columns:repeat(5,1fr);gap:8px}
+#reftab .ybtn{padding:10px 4px;border:0;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:14px}
+#reftab .ybtn b{font-size:24px}
+#reftab .ybtn span{font-size:12.5px;color:var(--mute);margin-top:2px}
+html body #reftab .rt{table-layout:auto;width:100%!important}
+#reftab .rtw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+html body #reftab .rt.wide{width:max-content!important;min-width:100%}
+html body #reftab .rt.wide td,html body #reftab .rt.wide th{white-space:nowrap!important;padding:11px 12px!important;font-size:15px}
+html body #reftab .rt.wide tbody th{position:sticky;left:0;background:color-mix(in srgb,var(--card) 92%,var(--bg))!important;z-index:1}
+html body #reftab .rt{display:table!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
