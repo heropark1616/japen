@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3820</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3830</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -6011,30 +6011,6 @@ addEventListener("error",ev=>window.__showErr(ev.error||ev.message));
 addEventListener("unhandledrejection",ev=>window.__showErr(ev.reason))})()</script>
 <script>(function(){const L=[];window.__llog=m=>{L.push(((Date.now()/1000)%1000).toFixed(1)+" "+m);if(L.length>30)L.shift()};
 let since=0;setInterval(()=>{try{const b=document.getElementById("pickbtn"),w=b&&/가사 찾는 중/.test(b.textContent);if(!w){since=0;return}if(!since)since=Date.now();if(Date.now()-since>12000){since=Date.now()+60000;window.__showErr("가사가 12초 넘게 안 떠요. 진단:\n"+L.slice(-8).join("\n"))}}catch(e){}},2000)})()</script>
-<script>(function(){
-let GN=-1;
-const SYM="[\\s\\[\\]()（）【】「」『』<>＜＞♪♫♬♩♭♯🎵🎶🎼\u{1D100}-\u{1D1FF}~〜～・·.…‥\\-–—_*#]*";
-const MK=new RegExp("^"+SYM+"((間奏|前奏|後奏|イントロ|アウトロ|インスト|ブレイク|ギターソロ|ソロ|楽器演奏|간주|전주|후주|반주|연주)(中|部分|パート)?|inst(rumental)?\\.?|interlude|intro|outro|solo|break|music)?"+SYM+"$","iu");
-const clean=()=>{GN=-1;window.__gapIdx=-1;try{$("lyr").classList.remove("gapon")}catch(e){}try{document.querySelectorAll("#lyr .gdots").forEach(e=>e.remove());document.querySelectorAll("#lyr .ln.hasgap").forEach(e=>e.classList.remove("hasgap"))}catch(e){}};
-function lineEnd(l){const len=String(l.text||"").replace(/\s/g,"").length;return l.t+Math.max(2.2,Math.min(6,len*.22))}
-const realAfter=i=>{for(let k=i;k<LINES.length;k++){const l=LINES[k];if(l.t!=null&&!l.gm)return k}return -1};
-setInterval(()=>{try{
- if(typeof LINES==="undefined"||!LINES.length||!CURTRACK){if(GN>=0)clean();return}
- if(!LINES.some(l=>l.t!=null)){if(GN>=0)clean();return}
- const kids=$("lyr").children;
- for(let i=0;i<LINES.length;i++){const l=LINES[i];if(l.gm===undefined)l.gm=MK.test(String(l.text||"").trim());if(l.gm&&kids[i]&&!kids[i].classList.contains("gmk"))kids[i].classList.add("gmk")}
- const t=pTime()-OFF;let next=-1,a=0,b=0;
- if(CUR<0){const f=realAfter(0);if(f>=0&&LINES[f].t>=4&&t<LINES[f].t-.1){next=f;a=0;b=LINES[f].t}}
- else{const c=LINES[CUR];
-  if(c&&c.t!=null){
-   if(c.gm){const n=realAfter(CUR+1);if(n>=0&&LINES[n].t-c.t>=3&&t<LINES[n].t-.1){next=n;a=c.t;b=LINES[n].t}}
-   else{const n=LINES[CUR+1];if(n&&n.t!=null&&!n.gm){const L=String(c.text||"").replace(/\s/g,"").length,e=c.t+Math.min(8,Math.max(4,L*.45+1.5));if(n.t-c.t>=11&&n.t-e>=6&&t>=e&&t<n.t-.1){next=CUR+1;a=e;b=n.t}}}}}
- if(next<0){if(GN>=0)clean();return}
- const el=kids[next];if(!el)return;
- if(GN!==next){clean();GN=next;const d=document.createElement("div");d.className="gdots";d.setAttribute("aria-hidden","true");d.innerHTML="<i></i><i></i><i></i>";el.prepend(d);el.classList.add("hasgap");window.__gapIdx=next;$("lyr").classList.add("gapon");try{lyrDist(next);lyrGo(next,CUR<0)}catch(e){}}
- const d=el.querySelector(".gdots");if(!d)return;
- const p=Math.max(0,Math.min(1,(t-a)/(b-a)));d.style.setProperty("--p",p.toFixed(3));d.classList.toggle("pop",p>.94)
-}catch(e){}},120)})()</script>
 <script>(function(){
 const red=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 window.__vt=function(fn,sel){if(red()){fn();return}
