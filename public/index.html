@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4230</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5166,7 +5166,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   if(LINES.length&&(LINES.length!==lastN||STITLE!==lastT)){lastN=LINES.length;lastT=STITLE;ly.classList.remove("fresh");void ly.offsetWidth;ly.classList.add("fresh");setTimeout(()=>ly.classList.remove("fresh"),1600)}
  }catch(e){}},400)})();
 </script>
-<div id="npf" aria-hidden="true" role="dialog" aria-label="재생 중"><button id="immbtn" aria-label="컨트롤 보기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><div class="bg"></div><div class="shade"></div><div class="in" id="npin">
+<div id="npf" aria-hidden="true" role="dialog" aria-label="재생 중"><button id="immm" class="immz" aria-label="가사 작게">−</button><button id="immp" class="immz" aria-label="가사 크게">+</button><button id="immbtn" aria-label="컨트롤 보기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><div class="bg"></div><div class="shade"></div><div class="in" id="npin">
  <div class="grab" id="npgrab"></div>
  <div class="cvw" id="npcvw"><div class="cv" id="npcv"></div></div>
  <div class="meta" id="npmeta"><div class="mc" id="npmc"></div><div class="tt"><b id="npt"></b><span id="npa"></span></div><button class="xb" id="npx" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg></button></div>
@@ -6269,6 +6269,18 @@ html body #khub.khm .krow:not(.show) .km{filter:blur(7px)}
 html body #reftab.hidek .rt tbody th:not(.show){filter:blur(7px)}
 html body #reftab.hidej .rt td.rc:not(.show):not(:has(.jp)){filter:blur(8px)}
 html body #reftab.hidek .rt:has(.ko) tbody th{filter:none}
+
+/* 몰입 모드: 지금 가사 외에는 더 흐리게, 스크롤하면 선명하게. 위쪽은 부드럽게 사라짐 */
+html body #npf.imm #stage:not(.usr) .ln:not(.on){filter:blur(calc(3px + min(var(--d,1),4)*1.6px))!important;opacity:.3!important}
+html body #npf.imm #stage .ln{transition:filter .5s ease,opacity .5s ease,transform .5s cubic-bezier(.32,.72,0,1)!important}
+html body #npf.imm #lyr{-webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 7%,#000 17%,#000 86%,transparent 100%)!important;mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 7%,#000 17%,#000 86%,transparent 100%)!important}
+
+html body #npf #nplw{touch-action:pan-y}
+html body #npf.imm #stage{height:100%!important;max-height:none!important}
+html body #npf .immz{display:none;position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;border:0;padding:0;align-items:center;justify-content:center;font-size:22px;line-height:1;background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:30}
+html body #npf #immm{left:calc(50% - 72px)}
+html body #npf #immp{left:calc(50% + 32px)}
+html body #npf.imm .immz{display:flex}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
@@ -6395,9 +6407,10 @@ document.querySelectorAll("#vkseg button").forEach(b=>b.onclick=()=>window.__set
 (function(){
  const $=id=>document.getElementById(id),F=$("npf");if(!F)return;
  const g=$("npgrab");if(g)g.addEventListener("click",()=>{const x=$("npx");if(x)x.click()});
- $("npko").onclick=()=>{const on=F.classList.toggle("noko");try{localStorage.setItem("ut_npko",on?"1":"0")}catch(e){}};
- $("npfu").onclick=()=>{const on=F.classList.toggle("nofu");document.body.classList.toggle("nofuri",on);try{localStorage.setItem("ut_npfu",on?"1":"0")}catch(e){}};
- try{if(localStorage.getItem("ut_npko")==="1")F.classList.add("noko");if(localStorage.getItem("ut_npfu")==="1"){F.classList.add("nofu");document.body.classList.add("nofuri")}}catch(e){}
+ $("npko").onclick=()=>$("kotog").click();
+ $("npfu").onclick=()=>$("furitog").click();
+ const syncSet=()=>{try{F.classList.toggle("nofu",!FURI);F.classList.toggle("noko",!$("showko").checked);F.classList.toggle("dkon",document.body.classList.contains("dkon"))}catch(e){}};
+ syncSet();setInterval(syncSet,250);
  const dots=$("npdots"),ds=dots.children;
  setInterval(()=>{
   if(!F.classList.contains("show")||!F.classList.contains("lm")){dots.classList.remove("on");return}
@@ -6529,12 +6542,21 @@ document.querySelectorAll("#vkseg button").forEach(b=>b.onclick=()=>window.__set
  const inLyr=e=>!!(e.target&&e.target.closest&&e.target.closest("#nplw"));
  const isW=e=>!!(e.target&&e.target.closest&&e.target.closest("mark,.pc"));
  const isB=e=>!!(e.target&&e.target.closest&&e.target.closest("#immbtn"));
+ const isZ=e=>!!(e.target&&e.target.closest&&e.target.closest(".immz"));
+ const zs=d=>{try{setLS(d)}catch(x){}};
+ document.getElementById("immm").onclick=e=>{e.stopPropagation();zs(-.1);last=Date.now()};
+ document.getElementById("immp").onclick=e=>{e.stopPropagation();zs(.1);last=Date.now()};
+ let pd=0,pl=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ F.addEventListener("touchstart",e=>{if(e.touches.length===2&&inLyr(e)){pd=dist(e.touches);try{pl=LS}catch(x){pl=1}}},{passive:true,capture:true});
+ F.addEventListener("touchmove",e=>{if(e.touches.length===2&&pd>0){const v=Math.min(1.6,Math.max(.7,Math.round(pl*dist(e.touches)/pd*20)/20));try{if(v!==LS){LS=v;applyLS()}}catch(x){}last=Date.now();mv=true}},{passive:true,capture:true});
+ F.addEventListener("touchend",e=>{if(e.touches.length<2)pd=0},{passive:true,capture:true});
  F.addEventListener("touchstart",e=>{touch=true;const t=e.touches[0];sx=t.clientX;sy=t.clientY;mv=false;wasImm=F.classList.contains("imm");last=Date.now()},{passive:true,capture:true});
  F.addEventListener("touchmove",e=>{const t=e.touches[0];if(Math.abs(t.clientY-sy)>10||Math.abs(t.clientX-sx)>10)mv=true;last=Date.now()},{passive:true,capture:true});
  F.addEventListener("touchend",e=>{last=Date.now();
   if(!wasImm&&mv&&inLyr(e)&&Math.abs((e.changedTouches[0]||{}).clientY-sy)>30)hide()},{passive:true,capture:true});
  F.addEventListener("click",e=>{
   if(isB(e)){e.stopPropagation();e.preventDefault();show();return}
+  if(isZ(e))return;
   if(F.classList.contains("imm")&&!isW(e)){e.stopPropagation();e.preventDefault()}
  },true);
  F.addEventListener("mousemove",()=>{if(!touch)last=Date.now()});
