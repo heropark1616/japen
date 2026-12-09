@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3860</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3880</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2790,6 +2790,7 @@ function palVars(dark){
  const big=P.filter(c=>(c.w||mw)>=mw*.22);
  const vsc=c=>((c.w||mw)/mw)*(.3+1.4*(c.s||0)*(1-Math.abs(2*(c.l||.5)-1)));const vivid=[...(big.length?big:P)].sort((x,y)=>vsc(y)-vsc(x));
  const A=vivid[0]||{h:255,s:.5,l:.5};
+ window.__palA=A.h;
  /* 앨범에 실제로 있는 비슷한 계열 색만 짝으로 쓰고, 없으면 같은 계열로 살짝만 이동 */
  let B=big.find(c=>c!==A&&hdist(c.h,A.h)>=14&&hdist(c.h,A.h)<=70&&(c.s||0)>.2)||{h:(A.h+(A.h>15&&A.h<100?-24:24)+360)%360,s:A.s};
  const dn=Math.min(1,(P.dk||0)/.55);
@@ -2811,6 +2812,7 @@ function syncMood(){
  // 가장 선명한 색을 강조색으로
  let H=TH?TH[0].h:255,H2=TH&&TH[1]?TH[1].h:300,AC=H;
  if(TH){const sc=[...TH].sort((p,q)=>(q.s*(1-Math.abs(2*q.l-1)))-(p.s*(1-Math.abs(2*p.l-1))))[0];AC=sc.h}
+ try{palVars(false)}catch(e){}if(TH&&window.__palA!=null){AC=window.__palA;H=window.__palA}
  if(on){
   const warm=H>=18&&H<65,h=(H>=45&&H<65)?36+(H-45)*.08:H,cs=Math.round((warm?5:12)*(1-.35*Math.min(1,((TH&&TH.dk)||0)/.55)));
   const v=Object.assign({"--bg":`hsl(${h} ${cs+4}% 6%)`,"--card":`hsl(${h} ${cs}% 14% / .78)`,"--stage":`hsl(${h} ${cs}% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} ${Math.round(cs*.7)}% 80%)`,"--line":`hsla(${h},${cs}%,85%,.2)`,"--soft":`hsl(${h} ${cs}% 24% / .75)`,"--ac":`hsl(${AC} 78% 72%)`,"--acx":`hsl(${AC} 45% 10%)`,"--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
@@ -5957,7 +5959,7 @@ details>*:not(summary){animation:dtin .35s cubic-bezier(.22,1,.36,1) backwards}
 @keyframes gwave{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.gdots i{animation:none!important}}
 /* ===== 애플뮤직처럼 차분하게 (이전 모션 완화) ===== */
-nav{view-transition-name:appnav}
+nav[role=tablist]{view-transition-name:appnav}
 ::view-transition-group(appnav){animation:none}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.3s;animation-timing-function:cubic-bezier(.25,.1,.25,1)}
 [id^="p-"]:not([hidden]){animation:none!important}
@@ -5986,6 +5988,7 @@ html body main .card>.sm,html body main .card p{font-size:13.5px}
 html body main .card button:not(#pp):not(.ib):not(.pn0):not([id^=np]){padding:7px 14px!important;font-size:14px!important;min-height:0!important}
 html body #q{height:40px!important;font-size:15px!important}
 html body main .chip,html body main .scope button{padding:6px 12px!important;font-size:13.5px!important}
+body.fx:not(.mood) #bgfx{opacity:.5}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
