@@ -146,10 +146,11 @@ mark{border-radius:5px;padding:0 2px;color:inherit;cursor:pointer}mark.tb{backgr
 .np h2{margin:12px 0 0}
 .mq{overflow:hidden;white-space:nowrap}
 .mq .mqi{display:inline-block}
-.mq.run .mqi{animation:mqs var(--t,10s) ease-in-out infinite alternate}
+.mq.run .mqi{animation:mqs var(--t,10s) linear infinite}
+.mq.run .mqi::after{content:attr(data-t);margin-left:40px}
 .mqt{font-size:19px;font-weight:800;line-height:1.4}
 .mqa{font-size:12.5px;font-weight:500;color:var(--mute);line-height:1.5}
-@keyframes mqs{0%,12%{transform:translateX(0)}88%,100%{transform:translateX(var(--d))}}
+@keyframes mqs{0%,8%{transform:translateX(0)}100%{transform:translateX(var(--d))}}
 .ctrl{display:flex;align-items:center;gap:8px;margin-top:10px}
 .ctrl input[type=range]{flex:1;accent-color:var(--ac)}
 .pp{width:44px;height:44px;border-radius:50%;border:0;background:var(--ac);color:var(--acx);font-size:18px;cursor:pointer}
@@ -1533,7 +1534,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4390</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4410</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2142,7 +2143,7 @@ function setStitle(full){
  const h=$("stitle");h.innerHTML=mqHTML(t,"mqt")+(ar?mqHTML(ar,"mqa"):"");
  requestAnimationFrame(()=>requestAnimationFrame(()=>h.querySelectorAll(".mq").forEach(m=>{
   const x=m.firstChild,ov=x.scrollWidth-m.clientWidth;m.classList.remove("run");
-  if(ov>4){x.style.setProperty("--d",(-ov-8)+"px");x.style.setProperty("--t",Math.max(6,(ov+40)/22)+"s");m.classList.add("run")}}))); 
+  if(ov>4){const w=x.scrollWidth;x.setAttribute("data-t",x.textContent);x.style.setProperty("--d",(-(w+40))+"px");x.style.setProperty("--t",Math.max(8,(w+40)/38)+"s");m.classList.add("run")}}))); 
 }
 /* 로마자로 된 일본어 가사를 히라가나로 바꾸기 */
 function romajiTok(w){return w.normalize("NFC").replace(/ā/gi,"aa").replace(/ī/gi,"ii").replace(/ū/gi,"uu").replace(/ē/gi,"ee").replace(/ō/gi,"ou")}
@@ -4751,7 +4752,7 @@ function hubWords(){
  L=VSORT==="aiueo"?gSort(L):uSort(L);
  return L}
 function hubRow(v,onTog){const k=kkey(v),on=KNOWN.has(k);const d=document.createElement("div");d.className="hrow"+(on?" done":"");
- d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(v.w)}</b>${v.w!==v.r?`<span class="hr">${esc(v.r)}</span>`:""}${(v.w0||v.w)!==v.r&&!KJON&&(v.w0||v.w)!==v.w?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}</div><div class="hm">${esc(mText(v))}</div></div><span class="hu">${v.ws?"학습지":v.u+"과"+(v.wk?" ":"")}</span><button class="gh hs" aria-label="듣기">🔊</button>`;
+ d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:""}</button><div class="hw"><div class="hl1"><b class="hj">${esc(v.w)}</b>${v.w!==v.r?`<span class="hr">${esc(v.r)}</span>`:""}${(v.w0||v.w)!==v.r&&!KJON&&(v.w0||v.w)!==v.w?`<span class="kjs">(${esc(v.w0||v.w)})</span>`:""}</div><div class="hm">${esc(mText(v))}</div></div><span class="hu">${v.ws?"학습지":v.u+"과"+(v.wk?" ":"")}</span><button class="gh hs" aria-label="듣기"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></svg></button>`;
  d.querySelector(".hk").onclick=()=>{KNOWN.has(k)?KNOWN.delete(k):KNOWN.add(k);saveKnown();onTog()};
  d.querySelector(".hs").onclick=e=>{e.stopPropagation();speak(v.r)};
  d.style.cursor="pointer";
@@ -5203,7 +5204,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  const cp=(a,b)=>{const x=$(a),y=$(b);if(x&&y)x.innerHTML=y.innerHTML};
  cp("npb","b5m");cp("npf5","b5p");
  const snap=()=>{try{const b=$("lyr"),k=b.children[CUR];if(k)b.scrollTop=lyrTarget(k)}catch(e){}};
- const npFit=el=>{const x=el.firstChild;if(!x||!x.style)return;const ov=x.scrollWidth-el.clientWidth;if(ov>4){x.style.setProperty("--d",(-ov-8)+"px");x.style.setProperty("--t",Math.max(6,(ov+40)/22)+"s");el.classList.add("run")}else{el.classList.remove("run");x.style.removeProperty("--d")}};
+ const npFit=el=>{const x=el.firstChild;if(!x||!x.style)return;if(el.classList.contains("run")&&x.dataset.w)return;const w=x.scrollWidth,ov=w-el.clientWidth;if(ov>4){x.dataset.w=w;x.setAttribute("data-t",x.textContent);x.style.setProperty("--d",(-(w+40))+"px");x.style.setProperty("--t",Math.max(8,(w+40)/38)+"s");el.classList.add("run")}else{el.classList.remove("run");x.style.removeProperty("--d")}};
  const npSet=(id,t)=>{const el=$(id);if(!el)return;if(el.dataset.t===t&&el.firstChild&&el.firstChild.className==="mqi")return;el.dataset.t=t;el.classList.add("mq");el.innerHTML='<span class="mqi"></span>';el.firstChild.textContent=t;requestAnimationFrame(()=>requestAnimationFrame(()=>npFit(el)))};
  setInterval(()=>{if(open){npFit($("npt"));npFit($("npa"))}},900);
  const lyrFx=()=>{[60,300,800].forEach(t=>setTimeout(()=>{try{lyrFix()}catch(e){}snap()},t))};
@@ -5225,7 +5226,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  window.openNowPlaying=show;
  $("npx").onclick=hide;
  $("nplt").onclick=()=>setMode(!F.classList.contains("lm"));
- $("npcvw").addEventListener("click",()=>{if(F.classList.contains("lm"))setMode(false)});
+ F.addEventListener("click",e=>{if(!F.classList.contains("lm")||e.target.closest("button,mark,.pc,.ln,input"))return;const r=$("npcv").getBoundingClientRect();if(e.clientX>=r.left-6&&e.clientX<=r.right+6&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6)setMode(false)});
  $("nppp").onclick=()=>{if(!CURTRACK)return;SPS.paused?pPlay():pPause();upd()};
  $("npb").onclick=()=>{if(CURTRACK)pSeek(Math.max(0,pTime()-5))};
  $("npf5").onclick=()=>{if(CURTRACK)pSeek(pTime()+5)};
@@ -6381,6 +6382,19 @@ html body.npopen #learnseg{visibility:hidden}
 html body #npf .fb{bottom:10px!important}
 
 html body #npf.lm #npcvw{cursor:pointer}
+
+/* 단어 목록 행: 작은 체크, 균형 잡힌 글자 크기, 납작한 스타일 */
+html body .hrow{display:flex;align-items:center;gap:12px;padding:11px 4px!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:.5px solid var(--line)!important}
+html body .hrow .gh.hk{flex:0 0 22px;width:22px!important;height:22px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;border:1.5px solid color-mix(in srgb,currentColor 35%,transparent)!important;display:grid;place-items:center;color:transparent;font-size:0!important;box-shadow:none!important}
+html body .hrow .gh.hk.on{background:var(--ac,#fa2d48)!important;border-color:transparent!important;color:#fff}
+html body .hrow .hw{flex:1;min-width:0}
+html body .hrow .hj{font-size:17px!important;font-weight:600!important;letter-spacing:0}
+html body .hrow .hr{font-size:13px!important;font-weight:400!important;opacity:.6;margin-left:6px}
+html body .hrow .kjs{font-size:12px!important;opacity:.5}
+html body .hrow .hm{font-size:14px!important;font-weight:400!important;opacity:.7;margin-top:2px;line-height:1.35}
+html body .hrow .hu{font-size:11px!important;font-weight:500;opacity:.5;background:transparent!important;padding:0!important}
+html body .hrow .gh.hs{flex:0 0 32px;width:32px!important;height:32px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;border:0!important;display:grid;place-items:center;opacity:.55;font-size:0!important}
+html body .hrow.done .hj{opacity:.55}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
@@ -6488,7 +6502,7 @@ window.renderKanjiHub=function(){const box=document.getElementById("khub");if(!b
  function fill(){const w=document.getElementById("kl");w.innerHTML="";const l=list();
   l.slice(0,200).forEach(v=>{const k=kkey(v),on=KJM.has(k),d=document.createElement("div");d.className="hrow krow"+(on?" done":"");
    const cs=[...kset(W(v))].map(c=>{const x=KJK&&KJK[c]?KJK[c].join(" · "):(HJ&&HJ[c]?HJ[c]:"");return `<span class="kc"><b>${esc(c)}</b><i class="km">${esc(x)}</i></span>`}).join("");
-   d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(W(v))}</b><span class="hr kr">${esc(v.r)}</span></div><div class="hm km">${esc(v.m)}</div><div class="kcs">${cs}</div></div><span class="hu">${v.u}과</span><button class="gh hs" aria-label="듣기">🔊</button>`;
+   d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`:""}</button><div class="hw"><div class="hl1"><b class="hj">${esc(W(v))}</b><span class="hr kr">${esc(v.r)}</span></div><div class="hm km">${esc(v.m)}</div><div class="kcs">${cs}</div></div><span class="hu">${v.u}과</span><button class="gh hs" aria-label="듣기">🔊</button>`;
    d.querySelector(".hk").onclick=e=>{e.stopPropagation();on?KJM.delete(k):KJM.add(k);save();renderKanjiHub()};
    d.querySelector(".hs").onclick=e=>{e.stopPropagation();speak(v.r)};
    d.addEventListener("click",e=>{if(e.target.closest("button"))return;d.classList.toggle("show")});
