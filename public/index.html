@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4280</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4290</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2887,7 +2887,15 @@ let SPP=null,DEVID=null,ACTSDK=false,CURTRACK=null,SEEKING=false,LTOKEN=0,POLL=n
 let SPS={pos:0,dur:0,paused:true,ts:0};
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const spMsg=(t,url)=>{const e=$("yterr");e.textContent=t||"";if(t&&url){const a=document.createElement("a");a.href=url;a.textContent=" ▶ Spotify 앱에서 열기";a.style.cssText="font-weight:800;color:var(--ac);white-space:nowrap";e.appendChild(a)}};
-function playFail(e){PEND=null;SPS.paused=true;SPS.ts=Date.now();try{ppIcon($("pp"),true)}catch(x){}spMsg(playErr(e))}
+let LASTPLAY=null;
+function playFail(e){PEND=null;SPS.paused=true;SPS.ts=Date.now();try{ppIcon($("pp"),true)}catch(x){}
+ spMsg(playErr(e));
+ if(e&&e.status===404&&LASTPLAY){const em=$("yterr"),u=LASTPLAY.uri,id=String(u).split(":").pop(),a=document.createElement("a");a.href="spotify:track:"+id;a.textContent=" ▶ Spotify 앱 열기";a.style.cssText="display:inline-block;margin-top:6px;font-weight:800;color:var(--ac)";
+  a.onclick=()=>{LASTPLAY.open=Date.now()};em.appendChild(document.createElement("br"));em.appendChild(a)}}
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState!=="visible"||!LASTPLAY||!LASTPLAY.open||Date.now()-LASTPLAY.open>180000)return;
+ const L=LASTPLAY;L.open=0;spMsg("Spotify가 켜졌는지 확인하고 다시 재생해요…");
+ setTimeout(async()=>{try{await playUri(L.uri);spMsg("")}catch(e){playFail(e)}},1200)});
 
 async function spLogin(){
  const v=b64u(crypto.getRandomValues(new Uint8Array(48)));
@@ -3072,6 +3080,9 @@ function pickCollapse(on){
  if(on){$("reslist").innerHTML=""}
 }
 $("pickbtn").onclick=()=>pickCollapse(!$("pickbody").hidden);
+(function(){let u=null;try{u=localStorage.getItem("ut_mood")}catch(e){}window.__moodOn=u===""?true:u==="0"?false:matchMedia("(prefers-color-scheme:dark)").matches;
+ try{if(window.__moodOn){const r0=recGet()[0];if(r0&&r0.art)themeFromArt(r0.art).then(t=>{if(t&&!CURTRACK&&!SONGON){applyTheme(t);syncMood()}})}}catch(e){}
+ try{syncMood()}catch(e){}})();
 $("moodtop").onclick=()=>{MOOD=!document.body.classList.contains("mood");window.__moodOn=MOOD;try{localStorage.setItem("ut_mood",MOOD?"":"0")}catch(e){}syncMood()};
 
 function recGet(){try{const v=JSON.parse(localStorage.getItem("ut_recent")||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
@@ -3111,6 +3122,7 @@ function playErr(e){
 }
 let PLAYSEQ=0;
 async function playUri(uri){
+ LASTPLAY={uri,open:0};
  const my=++PLAYSEQ,body=JSON.stringify({uris:[uri]}),id=String(uri).split(":").pop();
  const send=async dev=>{
   if(dev){try{await spApi("/me/player/play?device_id="+dev,{method:"PUT",body});return}catch(e){if(e.status!==404)throw e}}
