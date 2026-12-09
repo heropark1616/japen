@@ -1534,7 +1534,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4410</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4420</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -6395,6 +6395,32 @@ html body .hrow .hm{font-size:14px!important;font-weight:400!important;opacity:.
 html body .hrow .hu{font-size:11px!important;font-weight:500;opacity:.5;background:transparent!important;padding:0!important}
 html body .hrow .gh.hs{flex:0 0 32px;width:32px!important;height:32px!important;min-width:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;border:0!important;display:grid;place-items:center;opacity:.55;font-size:0!important}
 html body .hrow.done .hj{opacity:.55}
+
+/* 다크/무드 통일: 테두리·링 제거, 면으로만 구분 */
+@media (prefers-color-scheme:dark){
+html body .card,html body section.card,html body .item,html body .vcard,html body .pn-row,html body .kcell,html body .toc,html body #utoc,html body #pills,html body .pills,html body .seg,html body .chip,html body .pc{border:0!important;box-shadow:none!important;outline:0!important}
+html body .seg button,html body .seg button[aria-selected=true],html body #pills button,html body #utoc button,html body .chips button,html body .chip,html body .tabs button{border:0!important;box-shadow:none!important;outline:0!important}
+html body .pat{border:0!important;box-shadow:none!important}
+html body #utoc,html body .toc,html body #pills{background:transparent!important}
+html body .card,html body section.card,html body .vcard{background:rgba(255,255,255,.06)!important}
+html body .kcell{background:rgba(255,255,255,.07)!important}
+html body #reftab th,html body #reftab td,html body .card table th,html body .card table td{border:0!important;border-bottom:.5px solid rgba(255,255,255,.08)!important}
+html body .hrow{border-bottom:.5px solid rgba(255,255,255,.08)!important}
+html body #mini,html body nav[role=tablist]{border:0!important}
+}
+html body.mood .card,html body.mood section.card,html body.mood .item,html body.mood .vcard,html body.mood .pn-row,html body.mood .kcell,html body.mood .toc,html body.mood #utoc,html body.mood #pills,html body.mood .pills,html body.mood .seg,html body.mood .chip,html body.mood .pc{border:0!important;box-shadow:none!important;outline:0!important}
+html body.mood .seg button,html body.mood .seg button[aria-selected=true],html body.mood #pills button,html body.mood #utoc button,html body.mood .chips button,html body.mood .chip,html body.mood .tabs button{border:0!important;box-shadow:none!important;outline:0!important}
+html body.mood .pat{border:0!important;box-shadow:none!important}
+html body.mood #utoc,html body.mood .toc,html body.mood #pills{background:transparent!important}
+html body.mood .card,html body.mood section.card,html body.mood .vcard{background:rgba(255,255,255,.06)!important}
+html body.mood .kcell{background:rgba(255,255,255,.07)!important}
+html body.mood #reftab th,html body.mood #reftab td,html body.mood .card table th,html body.mood .card table td{border:0!important;border-bottom:.5px solid rgba(255,255,255,.08)!important}
+html body.mood .hrow{border-bottom:.5px solid rgba(255,255,255,.08)!important}
+html body.mood #mini,html body.mood nav[role=tablist]{border:0!important}
+@media (prefers-color-scheme:dark){
+html body main section.card:not(.card .card)+section.card,html body main .card+.card,html body main .scope+.card,html body main .card+.scope,html body section.card:not(.card .card)+section.card{border:0!important}
+}
+html body.mood main section.card:not(.card .card)+section.card,html body.mood main .card+.card,html body.mood main .scope+.card,html body.mood main .card+.scope,html body.mood section.card:not(.card .card)+section.card{border:0!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
