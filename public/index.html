@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3910</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3930</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2814,8 +2814,9 @@ function syncMood(){
  if(TH){const sc=[...TH].sort((p,q)=>(q.s*(1-Math.abs(2*q.l-1)))-(p.s*(1-Math.abs(2*p.l-1))))[0];AC=sc.h}
  try{palVars(false)}catch(e){}if(TH&&window.__palA!=null){AC=window.__palA;H=window.__palA}
  if(on){
-  const warm=H>=18&&H<65,h=(H>=45&&H<65)?36+(H-45)*.08:H,cs=Math.round((warm?5:12)*(1-.35*Math.min(1,((TH&&TH.dk)||0)/.55)));
-  const v=Object.assign({"--bg":`hsl(${h} ${cs+4}% 6%)`,"--card":`hsl(${h} ${cs}% 14% / .78)`,"--stage":`hsl(${h} ${cs}% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} ${Math.round(cs*.7)}% 80%)`,"--line":`hsla(${h},${cs}%,85%,.2)`,"--soft":`hsl(${h} ${cs}% 24% / .75)`,"--ac":`hsl(${AC} 78% 72%)`,"--acx":`hsl(${AC} 45% 10%)`,"--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
+  const warm=H>=18&&H<65,h=(H>=45&&H<65)?36+(H-45)*.08:H,cs=0;
+  const v=Object.assign({"--bg":`hsl(${h} ${cs+4}% 6%)`,"--card":`hsl(${h} ${cs}% 14% / .78)`,"--stage":`hsl(${h} ${cs}% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} ${Math.round(cs*.7)}% 80%)`,"--line":`hsla(${h},${cs}%,85%,.2)`,"--soft":`hsl(${h} ${cs}% 24% / .75)`,"--ac":SONGON?`hsl(${AC} 60% 72%)`:"hsl(0 0% 44%)","--acx":SONGON?`hsl(${AC} 45% 10%)`:"#fff","--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
+  if(!SONGON){["--p1","--p2","--p3","--p4"].forEach(k=>v[k]="rgba(120,120,128,.14)")}
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
   MV.forEach(k=>r.removeProperty(k));
@@ -5991,6 +5992,17 @@ html body main .chip,html body main .scope button{padding:6px 12px!important;fon
 body.fx:not(.mood) #bgfx{opacity:.5}
 html body .row:has(>#pickbtn[hidden]){display:none!important}
 html body .row:has(>#pickbtn:not([hidden])){justify-content:flex-end!important}
+html body.mood #srsbar,html body.mood #srsbar *:not(button){border-color:transparent!important;box-shadow:none!important}
+html body.mood #srsbar{outline:0!important}
+html body details.mini{border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;border-radius:0!important}
+html body details.mini>summary{display:inline-flex!important;align-items:center;width:auto!important;height:auto!important;min-height:0!important;line-height:1.3!important;padding:7px 14px!important;font-size:13.5px!important;font-weight:600;border-radius:99px!important;border:0!important;box-shadow:none!important;background:var(--soft)!important;color:var(--ink)!important;margin:0 0 6px!important}
+html body details.mini[open]>summary{background:var(--soft)!important;color:var(--ink)!important}
+html body details.mini[open]{flex:1 1 100%}
+html body details.mini>:not(summary){border:0!important;background:none!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important;border-radius:0!important}
+html body .scope2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+html body .scope2>b{flex:1 1 100%;font-size:14px;margin-top:4px}
+html body.mood #scopebox{border:0!important;background:none!important;box-shadow:none!important;outline:0!important}
+html body.mood nav[role=tablist] button[aria-selected=true]{color:#fff!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
