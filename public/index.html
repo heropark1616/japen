@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4250</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4280</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3117,13 +3117,21 @@ async function playUri(uri){
   try{await spApi("/me/player/play",{method:"PUT",body});return}
   catch(e){if(e.status!==404)throw e}
   /* 활성 기기가 없을 때: 켜져 있는 Spotify 기기를 찾아 그 기기로 바로 보내요 */
-  const dl=await spApi("/me/player/devices");const ds=(dl&&dl.devices||[]).filter(d=>!d.is_restricted&&d.id);
-  const d=ds.find(x=>x.is_active)||ds.find(x=>/smartphone|tablet/i.test(x.type))||ds.find(x=>x.id!==DEVID)||ds[0];
+  let d=null;
+  for(let t=0;t<4&&!d;t++){
+   const dl=await spApi("/me/player/devices");const ds=(dl&&dl.devices||[]).filter(x=>!x.is_restricted&&x.id);
+   d=ds.find(x=>x.is_active)||ds.find(x=>/smartphone|tablet/i.test(x.type))||ds.find(x=>x.id!==DEVID)||ds[0]||null;
+   if(d)break;
+   /* 기기가 하나도 안 보이면 이 페이지의 웹 플레이어를 다시 깨워서 그쪽으로 보내요 */
+   if(t===0&&SPP){try{SPP.activateElement&&SPP.activateElement()}catch(e){}try{if(!DEVID)await SPP.connect()}catch(e){}}
+   for(let w=0;w<6&&!DEVID;w++)await new Promise(r=>setTimeout(r,400));
+   if(DEVID){d={id:DEVID};break}
+   await new Promise(r=>setTimeout(r,500))}
   if(!d){const er=new Error("no device");er.status=404;throw er}
   try{await spApi("/me/player",{method:"PUT",body:JSON.stringify({device_ids:[d.id],play:false})})}catch(e){}
   await new Promise(r=>setTimeout(r,500));
   await spApi("/me/player/play?device_id="+d.id,{method:"PUT",body})};
- await send(DEVID);
+ try{await send(DEVID)}catch(e){if(e&&(e.status===500||e.status===502||e.status===503||e.status===409)){await new Promise(r=>setTimeout(r,900));await send(DEVID)}else throw e}
  /* 재생 상태가 새 곡으로 확인되는지만 조용히 지켜봐요. 확인되지 않을 때만 한 번 다시 보내요 */
  (async()=>{
   await new Promise(r=>setTimeout(r,7000));
@@ -3230,7 +3238,7 @@ async function startSpotify(){
   await loadSDK();
   SPP=new Spotify.Player({name:"노래로 배우는 일본어",getOAuthToken:cb=>spAccess().then(cb).catch(()=>{}),volume:0.8});
   SPP.addListener("ready",({device_id})=>{DEVID=device_id});
-  SPP.addListener("not_ready",()=>{DEVID=null});
+  SPP.addListener("not_ready",()=>{DEVID=null;setTimeout(()=>{try{if(SPP&&!DEVID)SPP.connect()}catch(e){}},1500)});
   SPP.addListener("player_state_changed",st=>{
    if(!st||!st.track_window||!st.track_window.current_track||st.loading)return;
    applyState(trackInfo(st.track_window.current_track),st.position,st.paused,true,st.timestamp?Date.now()-st.timestamp:0);
@@ -6274,8 +6282,9 @@ html body #reftab.hidej .rt td.rc:not(.show):not(:has(.jp)){filter:blur(8px)}
 html body #reftab.hidek .rt:has(.ko) tbody th{filter:none}
 
 /* 몰입 모드: 지금 가사 외에는 더 흐리게, 스크롤하면 선명하게. 위쪽은 부드럽게 사라짐 */
-html body #npf.imm #stage:not(.usr) .ln:not(.on){filter:blur(calc(3px + min(var(--d,1),4)*1.6px))!important;opacity:.3!important}
-html body #npf.imm #stage .ln{transition:filter .5s ease,opacity .5s ease,transform .5s cubic-bezier(.32,.72,0,1)!important}
+html body #npf.imm #stage:not(.usr) .ln:not(.on){filter:none!important;opacity:.32!important}
+html body #npf #stage .ln>*{transition:filter .7s ease}
+html body #npf.imm #stage:not(.usr) .ln:not(.on)>*{filter:blur(calc(3px + min(var(--d,1),4)*1.6px))}
 html body #npf.imm #lyr{-webkit-mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 7%,#000 17%,#000 86%,transparent 100%)!important;mask-image:linear-gradient(transparent 0,rgba(0,0,0,.35) 7%,#000 17%,#000 86%,transparent 100%)!important}
 
 html body #npf #nplw{touch-action:pan-y}
@@ -6295,6 +6304,12 @@ html body #npf.imm #lyr{padding-right:62px!important}
 html body #npf .tt{min-width:0;flex:1}
 html body #npf .tt #npt,html body #npf .tt #npa{display:block;overflow:hidden;white-space:nowrap;text-overflow:clip!important;max-width:100%}
 html body #npf .tt .mqi{display:inline-block;white-space:nowrap}
+
+/* 독음: 플레이어에서 더 또렷하게 */
+html body #npf.dkon #lyr .ln .dk{color:inherit!important;opacity:.62!important;font-weight:600!important}
+html body #npf.dkon #lyr .ln.on .dk{opacity:.95!important}
+html body #npf.dkon #lyr .ln.on .ko{opacity:.8!important}
+html body #npf.dkon #stage.usr .ln .dk{opacity:.8!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
