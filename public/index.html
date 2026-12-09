@@ -1519,7 +1519,7 @@ button,.gh{font-weight:600}
  </section>
 </div>
 </main>
-<div id="p-vocab" role="tabpanel" hidden><div class="chips" id="vkseg" style="margin:0 0 4px"><button class="gh" data-k="w" aria-pressed="true">단어</button><button class="gh" data-k="k" aria-pressed="false">한자</button></div><section class="card" id="vsec"><div id="vhub"></div></section><section class="card" id="kjsec" hidden><div id="khub"></div></section></div>
+<div id="p-vocab" role="tabpanel" hidden><section class="card" id="vsec"><div id="vhub"></div></section><section class="card" id="kjsec" hidden><div id="khub"></div></section></div>
 <div id="p-kanji" role="tabpanel" hidden></div>
 <div id="p-verb" role="tabpanel" hidden><section class="card"><div id="bhub"></div></section></div>
 <div id="p-path" role="tabpanel" hidden>
@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4150</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4200</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3288,7 +3288,7 @@ const LYR_ANCH=.3;
 let LYR_AT=0;
 let LYR_FT=0;function lyrFix(){if(Date.now()<LYR_USER)return;if(CUR<0){const box=$("lyr"),f=box.children[0];if(f){const t=lyrTarget(f);if(Math.abs(t-box.scrollTop)>2)box.scrollTop=t}return}const w=1600-(Date.now()-LYR_AT);if(w>0){clearTimeout(LYR_FT);LYR_FT=setTimeout(lyrFix,w+30);return}const box=$("lyr"),el=box.children[CUR];if(!el)return;const t=lyrTarget(el);if(Math.abs(t-box.scrollTop)>2)box.scrollTop=t}
 (function(){let q=0;try{new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;lyrFix()})}).observe($("lyr"),{subtree:true,characterData:true,childList:true})}catch(e){}})();
-function lyrTarget(el){const box=$("lyr");return Math.max(0,el.offsetTop+el.offsetHeight/2-box.clientHeight*.5+(box.clientHeight>380?18:0))}
+function lyrTarget(el){const box=$("lyr");const im=document.getElementById("npf")&&document.getElementById("npf").classList.contains("imm");return Math.max(0,el.offsetTop+el.offsetHeight/2-box.clientHeight*(im?.36:.5)+(!im&&box.clientHeight>380?18:0))}
 function lyrDist(idx){const k=$("lyr").children;for(let i=0;i<k.length;i++){k[i].style.setProperty("--d",idx<0?0:Math.min(Math.abs(i-idx),6))}}
 function lyrGo(idx,first){
  const box=$("lyr"),kids=box.children,el=kids[idx];if(!el)return;
@@ -4879,7 +4879,7 @@ $("scopetog").onclick=()=>{const o=$("scopebox").classList.toggle("open");$("sco
 </script>
 
 <script>
-(function(){const mk=(host,cur)=>{if(!host||host.querySelector(":scope>.vvsw"))return;const d=document.createElement("div");d.className="seg vvsw";d.innerHTML=`<button aria-selected="${cur==="vocab"}" data-t="vocab">단어</button><button aria-selected="${cur==="verb"}" data-t="verb">동사 활용</button>`;d.querySelectorAll("button").forEach(b=>b.onclick=()=>showTab(b.dataset.t));host.prepend(d)};
+(function(){const mk=(host,cur)=>{if(!host||host.querySelector(":scope>.vvsw"))return;const d=document.createElement("div");d.className="seg vvsw";d.innerHTML=`<button aria-selected="${cur==="vocab"}" data-t="vocab">단어</button><button aria-selected="${cur==="verb"}" data-t="verb">동사 활용</button><button aria-selected="${cur==="kanji"}" data-t="kanji">한자</button>`;d.querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.t==="vocab")window.__vkWant="w";showTab(b.dataset.t)});host.prepend(d)};window.__mkVSeg=mk;
  const w=(n,id,t)=>{const f=window[n];if(typeof f!=="function")return;window[n]=function(){const r=f.apply(this,arguments);try{mk(document.getElementById(id),t)}catch(e){}return r}};
  w("renderVocabHub","vhub","vocab");w("renderVerbHub","bhub","verb")})();
 </script>
@@ -5166,7 +5166,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   if(LINES.length&&(LINES.length!==lastN||STITLE!==lastT)){lastN=LINES.length;lastT=STITLE;ly.classList.remove("fresh");void ly.offsetWidth;ly.classList.add("fresh");setTimeout(()=>ly.classList.remove("fresh"),1600)}
  }catch(e){}},400)})();
 </script>
-<div id="npf" aria-hidden="true" role="dialog" aria-label="재생 중"><div class="bg"></div><div class="shade"></div><div class="in" id="npin">
+<div id="npf" aria-hidden="true" role="dialog" aria-label="재생 중"><button id="immbtn" aria-label="컨트롤 보기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><div class="bg"></div><div class="shade"></div><div class="in" id="npin">
  <div class="grab" id="npgrab"></div>
  <div class="cvw" id="npcvw"><div class="cv" id="npcv"></div></div>
  <div class="meta" id="npmeta"><div class="mc" id="npmc"></div><div class="tt"><b id="npt"></b><span id="npa"></span></div><button class="xb" id="npx" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg></button></div>
@@ -5692,13 +5692,14 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   const k=document.getElementById("p-kana");if(!k||document.getElementById("reftab"))return;
   const sec=document.createElement("section");sec.className="card";sec.id="reftab";
   const names=Object.keys(REF);
-  sec.innerHTML=`<div class="rhead"><h2>읽기 표</h2><button class="gh" id="rhide">가리기</button></div><div class="chips" id="refnav">${names.map((n,i)=>`<button class="chip" data-r="${n}" aria-pressed="${i===0}">${n}</button>`).join("")}</div><div id="refbody"></div>`;
+  sec.innerHTML=`<div class="rhead"><h2>읽기 표</h2><div class="rhb"><button class="gh" id="rhide" aria-pressed="false">뜻 가리기</button><button class="gh" id="rhidej" aria-pressed="false">읽기 가리기</button></div></div><div class="chips" id="refnav">${names.map((n,i)=>`<button class="chip" data-r="${n}" aria-pressed="${i===0}">${n}</button>`).join("")}</div><div id="refbody"></div>`;
   k.appendChild(sec);
   const show=n=>{sec.querySelectorAll("#refnav .chip").forEach(b=>b.setAttribute("aria-pressed",b.dataset.r===n));sec.querySelector("#refbody").innerHTML=REF[n]();sec.querySelectorAll("#refbody .rt.wide").forEach(t=>{const hs=[...t.querySelectorAll("thead th")].slice(1);if(hs.length<2)return;const bar=document.createElement("div");bar.className="chips rsel";hs.forEach((h,i)=>{const b=document.createElement("button");b.className="chip";b.textContent=h.textContent.trim()||("열 "+(i+1));b.setAttribute("aria-pressed",i===0);b.onclick=()=>{t.dataset.c=i+1;bar.querySelectorAll(".chip").forEach((x,j)=>x.setAttribute("aria-pressed",j===i))};bar.appendChild(b)});t.dataset.c=1;t.closest(".rtw").before(bar)})};
   sec.querySelector("#refnav").onclick=e=>{const b=e.target.closest(".chip");if(b)show(b.dataset.r)};
   sec.querySelector("#refbody").onclick=e=>{const c=e.target.closest(".rc");if(!c)return;const t=c.dataset.s||c.textContent;sayJ(t.split(/[\/ ]/)[0].replace(/[①-⑩]/g,"")||t)};
-  sec.querySelector("#rhide").onclick=e=>{const on=sec.classList.toggle("hidek");e.target.textContent=on?"보이기":"가리기"};
-  sec.querySelector("#refbody").addEventListener("click",e=>{const c=e.target.closest("td.rc");if(c&&sec.classList.contains("hidek"))c.classList.toggle("show")});
+  const hb=(id,cls)=>{sec.querySelector(id).onclick=e=>{const on=sec.classList.toggle(cls);e.currentTarget.setAttribute("aria-pressed",on);e.currentTarget.textContent=(cls==="hidek"?"뜻 ":"읽기 ")+(on?"보이기":"가리기");sec.querySelectorAll("td.show").forEach(x=>x.classList.remove("show"))}};
+  hb("#rhide","hidek");hb("#rhidej","hidej");
+  sec.querySelector("#refbody").addEventListener("click",e=>{const c=e.target.closest("td,th");if(c&&c.tagName&&(sec.classList.contains("hidek")||sec.classList.contains("hidej")))c.classList.toggle("show")});
   show(names[0]);
  }
  refCard();
@@ -6181,7 +6182,10 @@ html body #reftab .rt.wide[data-c="6"] :is(th,td):not(:first-child):not(:nth-chi
 #reftab .rsel{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:2px 0 8px;scrollbar-width:none}
 #reftab .rsel::-webkit-scrollbar{display:none}
 #reftab .rsel .chip{flex:none;white-space:nowrap}
-html body #reftab.hidek .rt td.rc:not(:has(.ko)):not(.show){filter:blur(8px)}
+html body #reftab.hidej .rt td.rc:not(.show) .jp{filter:blur(8px)}
+html body #reftab.hidek .rt:not(:has(.ko)) tbody td:first-child:not(.rc):not(.show){filter:blur(8px)}
+#reftab .rhb{display:flex;gap:8px}
+#reftab .rhb .gh[aria-pressed=true]{background:var(--ac,#e5707e)!important;color:#fff!important}
 /* 하단 탭 막대 알약이 되돌아갔다 오는 현상: 화면 전환 스냅샷이 겹치지 않게 따로 분리 */
 #learnseg{view-transition-name:lseg}
 ::view-transition-group(lseg){animation:none}
@@ -6247,6 +6251,24 @@ html body #clrch #clrno{text-align:center!important;font-weight:600}
 html body.mood #clrch>div,html[data-theme=dark] #clrch>div,html body.dk #clrch>div{background:#2c2c2e!important;color:#f2f2f7!important}
 html body.mood #clrch .gh,html[data-theme=dark] #clrch .gh,html body.dk #clrch .gh{background:#3a3a3c!important;color:#f2f2f7!important}
 html body.mood #clrch .gh .sm,html[data-theme=dark] #clrch .gh .sm,html body.dk #clrch .gh .sm{color:#aeaeb2!important}
+
+html body #npf.imm #lyr{padding:8vh 24px 60vh!important;-webkit-mask-image:linear-gradient(transparent 0,#000 5%,#000 88%,transparent 100%)!important;mask-image:linear-gradient(transparent 0,#000 5%,#000 88%,transparent 100%)!important}
+
+html body #npf #immbtn{display:none;position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:40px;height:40px;border-radius:50%;border:0;padding:0;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:30}
+html body #npf.imm #immbtn{display:flex}
+
+#khub .hrow.krow{align-items:flex-start}
+#khub .kcs{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px}
+#khub .kc{display:inline-flex;align-items:baseline;gap:5px;font-size:13px}
+#khub .kc b{font-size:20px;font-weight:500}
+#khub .kc i{font-style:normal;opacity:.7}
+html body #khub.khr .krow:not(.show) .kr{filter:blur(7px)}
+html body #khub.khm .krow:not(.show) .km{filter:blur(7px)}
+#khub .row .gh[aria-pressed=true]{background:var(--ac,#e5707e)!important;color:#fff!important}
+/* 읽기 표: 뜻 = 왼쪽 라벨/한글 뜻, 읽기 = 일본어 */
+html body #reftab.hidek .rt tbody th:not(.show){filter:blur(7px)}
+html body #reftab.hidej .rt td.rc:not(.show):not(:has(.jp)){filter:blur(8px)}
+html body #reftab.hidek .rt:has(.ko) tbody th{filter:none}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
@@ -6309,9 +6331,9 @@ window.closeModal=closeModal=function(){const m=document.getElementById("modal")
   mc.animate([{transform:"none",opacity:1},{transform:"translateY(40px) scale(.96)",opacity:0}],{duration:220,easing:"cubic-bezier(.4,0,1,1)",fill:"forwards"}).finished.then(()=>{done();m.getAnimations().forEach(x=>x.cancel())},done)}catch(e){done()}};
 })()</script>
 <script>(function(){
-const KJ=/[一-鿿々]/;let KJK=new Set(),KF="all",KQ="",KHIDE=false;
-try{KJK=new Set(JSON.parse(localStorage.getItem("ut_kjk")||"[]"))}catch(e){}
-const save=()=>{try{localStorage.setItem("ut_kjk",JSON.stringify([...KJK]))}catch(e){}};
+const KJ=/[一-鿿々]/;let KJM=new Set(),KF="all",KQ="",KHR=false,KHM=false;
+try{KJM=new Set(JSON.parse(localStorage.getItem("ut_kjk")||"[]"))}catch(e){}
+const save=()=>{try{localStorage.setItem("ut_kjk",JSON.stringify([...KJM]))}catch(e){}};
 const W=v=>v.w0||v.w;const kw=()=>allWords().filter(v=>KJ.test(W(v))&&SEL.has(v.u));
 const kset=w=>new Set([...w].filter(c=>KJ.test(c)));
 function share(a,b){const x=kset(a);let n=0;kset(b).forEach(c=>{if(x.has(c))n++});return n}
@@ -6322,28 +6344,42 @@ function jSteps(L){const pool=allWords().filter(v=>KJ.test(W(v))),S=[];
   let c=shuf([v.r,...near(v,pool,"r")]);S.push({k:kkey(v),t:"mc",ask:"이 한자의 읽기는?",q:W(v),choices:c,answer:c.indexOf(v.r),why:why(v),sayOk:v.r});
   c=shuf([v.m,...near(v,pool,"m")]);S.push({k:kkey(v),t:"mc",ask:"이 한자의 뜻은?",q:W(v),choices:c,answer:c.indexOf(v.m),why:why(v)});
   c=shuf([W(v),...near(v,pool,"w")]);S.push({k:kkey(v),t:"mc",ask:"알맞은 한자는?",q:v.m+" · "+v.r,choices:c,answer:c.indexOf(W(v)),why:why(v)});
- });return shuf(S)}
+ });
+ const cp=[...new Set(pool.flatMap(v=>[...kset(W(v))]))].filter(c=>KJK&&KJK[c]);
+ L.words.forEach(v=>{const c=[...kset(W(v))].find(x=>KJK&&KJK[x]);if(!c)return;const ans=KJK[c][0];
+  const o=shuf(cp.filter(x=>x!==c&&KJK[x][0]!==ans)).slice(0,3).map(x=>KJK[x][0]);if(o.length<3)return;const ch=shuf([ans,...o]);
+  S.push({k:kkey(v),t:"mc",ask:"이 한자의 훈음은?",q:c,choices:ch,answer:ch.indexOf(ans),why:W(v)+" ("+v.r+") · "+v.m});});
+ return shuf(S)}
 const _bs=window.buildSteps;if(typeof _bs==="function"){window.buildSteps=buildSteps=function(L){return L&&L.kind==="j"?jSteps(L):_bs.apply(this,arguments)}}
-function list(){let l=kw();if(KF==="new")l=l.filter(v=>!KJK.has(kkey(v)));
+function list(){let l=kw();if(KF==="new")l=l.filter(v=>!KJM.has(kkey(v)));
  if(KQ){const q=KQ.trim();l=l.filter(v=>W(v).includes(q)||v.r.includes(q)||v.m.includes(q))}return l}
 window.renderKanjiHub=function(){const box=document.getElementById("khub");if(!box||!VOCAB.length)return;
- const base=kw(),kn=base.filter(v=>KJK.has(kkey(v))).length,pct=base.length?Math.round(kn/base.length*100):0,L=list();
+ const base=kw(),kn=base.filter(v=>KJM.has(kkey(v))).length,pct=base.length?Math.round(kn/base.length*100):0,L=list();
  const chars=new Set();base.forEach(v=>kset(W(v)).forEach(c=>chars.add(c)));
- box.innerHTML=`<h2>한자 외우기</h2><p class="note" style="margin-top:0">선택한 범위(${[...SEL].sort().join("·")}과)의 한자 단어 ${base.length}개, 한자 ${chars.size}자예요. 읽기와 뜻, 한자를 번갈아 골라요.</p>
+ box.className=(KHR?"khr ":"")+(KHM?"khm":"");
+ box.innerHTML=`<h2>한자 외우기</h2><p class="note" style="margin-top:0">선택한 범위(${[...SEL].sort().join("·")}과)의 한자 단어 ${base.length}개, 한자 ${chars.size}자예요. 단어마다 한자별 훈음이 같이 나와요.</p>
  <div class="item"><b>외운 한자 단어 ${kn} / ${base.length}</b> <span class="sm">(${pct}%)</span><div class="bar"><i style="width:${pct}%"></i></div></div>
  <div class="seg" id="kf">${[["all","전체"],["new","외울 한자"]].map(([k,t])=>`<button data-f="${k}" aria-selected="${KF===k}">${t}</button>`).join("")}</div>
- <div class="row bhgrid" style="margin:10px 0"><button class="btn" id="kles">10개 집중 레슨</button><button class="gh" id="khide">${KHIDE?"읽기 보이기":"읽기 가리기"}</button></div>
- <input id="kq" class="field" placeholder="한자·읽기·뜻 검색" value="${esc(KQ)}" style="width:100%;margin-bottom:8px"><div class="sm" style="margin-bottom:6px">${L.length}개 · ○를 누르면 외운 걸로 표시돼요${KHIDE?" · 읽기를 가렸어요. 눌러서 확인해요":""}</div><div id="kl"></div>`;
+ <div class="row bhgrid" style="margin:10px 0"><button class="btn" id="kcard">고르며 외우기</button><button class="gh" id="kflip">카드로 넘겨 보기</button><button class="btn" id="kles">10개 집중 레슨</button><button class="gh" id="ktype">⌨️ 타자로 외우기</button></div>
+ <div class="row" style="margin:0 0 8px;gap:8px"><button class="gh" id="khm" aria-pressed="${KHM}">${KHM?"뜻 보이기":"뜻 가리기"}</button><button class="gh" id="khr" aria-pressed="${KHR}">${KHR?"읽기 보이기":"읽기 가리기"}</button></div>
+ <input id="kq" class="field" placeholder="한자·읽기·뜻 검색" value="${esc(KQ)}" style="width:100%;margin-bottom:8px"><div class="sm" style="margin-bottom:6px">${L.length}개 · ○를 누르면 외운 걸로 표시돼요${KHR||KHM?" · 가린 곳은 줄을 눌러 확인해요":""}</div><div id="kl"></div>`;
+ try{window.__mkVSeg(box,"kanji")}catch(e){}
  box.querySelectorAll("#kf button").forEach(b=>b.onclick=()=>{KF=b.dataset.f;renderKanjiHub()});
- document.getElementById("khide").onclick=()=>{KHIDE=!KHIDE;renderKanjiHub()};
+ document.getElementById("khm").onclick=()=>{KHM=!KHM;renderKanjiHub()};
+ document.getElementById("khr").onclick=()=>{KHR=!KHR;renderKanjiHub()};
  document.getElementById("kq").oninput=e=>{KQ=e.target.value;fill()};
- document.getElementById("kles").onclick=()=>{const a=list().filter(v=>!KJK.has(kkey(v))),w=(a.length>=4?a:list());const ws=shuf(w).slice(0,10);if(ws.length>=4)runLesson({id:"kanji-"+Date.now()%1e6,kind:"j",title:"한자 집중",words:ws});else alert("한자 단어가 너무 적어요. 공부 범위를 넓혀 보세요.")};
+ const idx=()=>list().map(v=>VOCAB.indexOf(v)).filter(n=>n>=0);
+ document.getElementById("kcard").onclick=()=>{const l=shuf(list()).slice(0,15);if(l.length>=4)runLesson({id:"kanji-c"+Date.now()%1e6,kind:"j",title:"한자 고르며 외우기",words:l});else alert("한자 단어가 너무 적어요. 공부 범위를 넓혀 보세요.")};
+ document.getElementById("kflip").onclick=()=>{const l=idx();if(l.length)openCards(shuf(l),0);else alert("카드로 볼 한자 단어가 없어요.")};
+ document.getElementById("ktype").onclick=()=>{const l=shuf(list().filter(v=>isKanaStr(v.r)&&v.r.length>=2)).slice(0,10);if(l.length>=4)runLesson({id:"kanji-t",kind:"t",title:"한자 단어 타자",words:l});else alert("단어가 너무 적어요.")};
+ document.getElementById("kles").onclick=()=>{const a=list().filter(v=>!KJM.has(kkey(v))),w=(a.length>=4?a:list());const ws=shuf(w).slice(0,10);if(ws.length>=4)runLesson({id:"kanji-"+Date.now()%1e6,kind:"j",title:"한자 집중",words:ws});else alert("한자 단어가 너무 적어요. 공부 범위를 넓혀 보세요.")};
  function fill(){const w=document.getElementById("kl");w.innerHTML="";const l=list();
-  l.slice(0,200).forEach(v=>{const k=kkey(v),on=KJK.has(k),d=document.createElement("div");d.className="item";
-   d.innerHTML=`<div class="row" style="align-items:center;gap:10px;flex-wrap:nowrap"><button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div style="flex:1;min-width:0"><b style="font-size:20px">${esc(W(v))}</b> <span class="kr" style="${KHIDE?"filter:blur(6px);cursor:pointer":""}">${esc(v.r)}</span><div class="sm kr" style="${KHIDE?"filter:blur(6px)":""}">${esc(v.m)} · ${v.u}과</div></div><button class="gh hs" aria-label="듣기">🔊</button></div>`;
-   d.querySelector(".hk").onclick=()=>{on?KJK.delete(k):KJK.add(k);save();renderKanjiHub()};
-   d.querySelector(".hs").onclick=()=>speak(v.r);
-   if(KHIDE)d.addEventListener("click",e=>{if(e.target.closest("button"))return;d.querySelectorAll(".kr").forEach(x=>x.style.filter=x.style.filter?"":"blur(6px)")});
+  l.slice(0,200).forEach(v=>{const k=kkey(v),on=KJM.has(k),d=document.createElement("div");d.className="hrow krow"+(on?" done":"");
+   const cs=[...kset(W(v))].map(c=>{const x=KJK&&KJK[c]?KJK[c].join(" · "):(HJ&&HJ[c]?HJ[c]:"");return `<span class="kc"><b>${esc(c)}</b><i class="km">${esc(x)}</i></span>`}).join("");
+   d.innerHTML=`<button class="gh hk ${on?"on":""}" aria-label="외웠어요">${on?"✔":"○"}</button><div class="hw"><div class="hl1"><b class="hj">${esc(W(v))}</b><span class="hr kr">${esc(v.r)}</span></div><div class="hm km">${esc(v.m)}</div><div class="kcs">${cs}</div></div><span class="hu">${v.u}과</span><button class="gh hs" aria-label="듣기">🔊</button>`;
+   d.querySelector(".hk").onclick=e=>{e.stopPropagation();on?KJM.delete(k):KJM.add(k);save();renderKanjiHub()};
+   d.querySelector(".hs").onclick=e=>{e.stopPropagation();speak(v.r)};
+   d.addEventListener("click",e=>{if(e.target.closest("button"))return;d.classList.toggle("show")});
    w.appendChild(d)});
   if(!l.length)w.innerHTML="<p class='note'>해당하는 한자 단어가 없어요. 공부 범위를 넓혀 보세요.</p>"}
  fill()};
@@ -6491,13 +6527,16 @@ document.querySelectorAll("#vkseg button").forEach(b=>b.onclick=()=>window.__set
  const hide=()=>{if(!F.classList.contains("imm")&&F.classList.contains("lm")){F.classList.add("imm");refit()}};
  const show=()=>{if(F.classList.contains("imm")){F.classList.remove("imm");refit()}last=Date.now()};
  const inLyr=e=>!!(e.target&&e.target.closest&&e.target.closest("#nplw"));
- F.addEventListener("touchstart",e=>{touch=true;const t=e.touches[0];sx=t.clientX;sy=t.clientY;mv=false;wasImm=F.classList.contains("imm");sup=false;last=Date.now()},{passive:true,capture:true});
+ const isW=e=>!!(e.target&&e.target.closest&&e.target.closest("mark,.pc"));
+ const isB=e=>!!(e.target&&e.target.closest&&e.target.closest("#immbtn"));
+ F.addEventListener("touchstart",e=>{touch=true;const t=e.touches[0];sx=t.clientX;sy=t.clientY;mv=false;wasImm=F.classList.contains("imm");last=Date.now()},{passive:true,capture:true});
  F.addEventListener("touchmove",e=>{const t=e.touches[0];if(Math.abs(t.clientY-sy)>10||Math.abs(t.clientX-sx)>10)mv=true;last=Date.now()},{passive:true,capture:true});
  F.addEventListener("touchend",e=>{last=Date.now();
-  if(wasImm&&!mv){show();sup=true;setTimeout(()=>{sup=false},450)}
-  else if(!wasImm&&mv&&inLyr(e)&&Math.abs((e.changedTouches[0]||{}).clientY-sy)>30)hide()},{passive:true,capture:true});
- F.addEventListener("click",e=>{if(sup){e.stopPropagation();e.preventDefault();sup=false;return}
-  if(!touch&&F.classList.contains("imm")){e.stopPropagation();e.preventDefault();show()}},true);
+  if(!wasImm&&mv&&inLyr(e)&&Math.abs((e.changedTouches[0]||{}).clientY-sy)>30)hide()},{passive:true,capture:true});
+ F.addEventListener("click",e=>{
+  if(isB(e)){e.stopPropagation();e.preventDefault();show();return}
+  if(F.classList.contains("imm")&&!isW(e)){e.stopPropagation();e.preventDefault()}
+ },true);
  F.addEventListener("mousemove",()=>{if(!touch)last=Date.now()});
  F.addEventListener("wheel",()=>{if(inLyr({target:document.getElementById("nplw")}))last=Date.now()},{passive:true});
  setInterval(()=>{
@@ -6508,6 +6547,10 @@ document.querySelectorAll("#vkseg button").forEach(b=>b.onclick=()=>window.__set
   if(Date.now()-last>3000)hide();
  },300);
 })();
+</script>
+<script>
+(function(){const upd=()=>{const sk=document.getElementById("nps");if(sk)sk.style.setProperty("--pg",(sk.value/10)+"%")};
+ setInterval(upd,100);const sk=document.getElementById("nps");if(sk){sk.addEventListener("input",upd);}})();
 </script>
 </body>
 </html>
