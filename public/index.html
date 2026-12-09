@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4140</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4150</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -6237,6 +6237,16 @@ html body.mood .np.card,html body.mood #stage{border:0!important;box-shadow:none
 html body.mood #npf #stage{background:none!important}
 html body.mood .gh{background:color-mix(in srgb,var(--ink) 11%,transparent)!important;box-shadow:none!important}
 html body.mood nav[role=tablist]{border:0!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
+
+/* 지우기 확인창: 배경이 비치지 않게 불투명 + 평평한 버튼 */
+html body #clrch{-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important;background:rgba(0,0,0,.45)!important}
+html body #clrch>div{background:#f2f2f7!important;color:#111!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #clrch .gh{background:#e3e3e8!important;color:#111!important;border:0!important;box-shadow:none!important;border-radius:16px!important;padding:12px 16px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;width:100%}
+html body #clrch .gh .sm{color:#555!important;font-size:13px}
+html body #clrch #clrno{text-align:center!important;font-weight:600}
+html body.mood #clrch>div,html[data-theme=dark] #clrch>div,html body.dk #clrch>div{background:#2c2c2e!important;color:#f2f2f7!important}
+html body.mood #clrch .gh,html[data-theme=dark] #clrch .gh,html body.dk #clrch .gh{background:#3a3a3c!important;color:#f2f2f7!important}
+html body.mood #clrch .gh .sm,html[data-theme=dark] #clrch .gh .sm,html body.dk #clrch .gh .sm{color:#aeaeb2!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
