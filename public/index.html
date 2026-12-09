@@ -1534,7 +1534,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4450</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4460</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2989,7 +2989,7 @@ function setSrcm(m){SRCM=m;try{localStorage.setItem("ut_srcm",m)}catch(e){}
  document.querySelectorAll("#srcmode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
  $("q").placeholder=m==="yt"?"YouTube(음원)에서 찾을 곡 제목, 가수 · 링크를 붙여 넣어도 돼요":m==="lo"?"가사만 찾기: 곡 제목, 가수":"Spotify로 틀 곡 제목, 가수";
  const yr=$("ytres");if(m==="yt"){$("reslist").innerHTML=""}else if(yr)yr.innerHTML=""}
-document.querySelectorAll("#srcmode button").forEach(b=>b.onclick=()=>{setSrcm(b.dataset.m);if($("q").value.trim())doSearch()});
+document.querySelectorAll("#srcmode button").forEach(b=>b.onclick=()=>{const bx=$("srcmode");if(!bx.classList.contains("open")){bx.classList.add("open");return}bx.classList.remove("open");if(b.dataset.m===SRCM)return;setSrcm(b.dataset.m);if($("q").value.trim())doSearch()});
 setSrcm(SRCM);
 async function doSearch(){
  const q=$("q").value.trim();if(!q)return;
@@ -6441,6 +6441,14 @@ html body #pastebox .row .gh{background:rgba(120,120,128,.18)!important;color:in
 html body #pastebox .row .btn{background:var(--ac,#fa2d48)!important;color:#fff!important}
 html body #pastebox #ptitle{flex:1 1 140px;min-width:0;height:40px;padding:0 14px;border:0!important;border-radius:99px;background:rgba(120,120,128,.14)!important;color:inherit;font-size:15px}
 html body #ytwrap{border:0!important;border-radius:14px!important}
+
+/* 검색 방식: 고른 것만 보이고, 누르면 펼쳐져서 바꿀 수 있어요 */
+html body .srcm{gap:6px;margin:8px 0 2px}
+html body .srcm:not(.open) button[aria-pressed=false]{display:none}
+html body .srcm button{flex:0 1 auto;min-height:36px!important;padding:0 16px!important;border-radius:99px!important;font-size:13px!important;white-space:nowrap}
+html body .srcm:not(.open) button[aria-pressed=true]::after{content:"";display:inline-block;width:6px;height:6px;margin:0 0 3px 8px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;transform:rotate(45deg)}
+html body .srcm button[aria-pressed=false]{background:rgba(120,120,128,.18)!important;color:inherit!important}
+html body .srcm button[aria-pressed=true]{background:var(--ac,#fa2d48)!important;color:#fff!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
