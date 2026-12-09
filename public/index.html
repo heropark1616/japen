@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4370</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4380</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -6586,7 +6586,7 @@ document.querySelectorAll("#vkseg button").forEach(b=>b.onclick=()=>window.__set
  document.getElementById("dktog").onclick=()=>{window.__setDK(!document.body.classList.contains("dkon"));refit()};
  setInterval(()=>{
   if(!document.body.classList.contains("dkon"))return;
-  try{const b=document.getElementById("lyr");let add=0;
+  try{if(!KURO){loadKuro().catch(()=>{});return}const b=document.getElementById("lyr");let add=0;
    for(let i=0;i<LINES.length;i++){const n=b.children[i],l=LINES[i];if(!n||!l||n.querySelector(".dk"))continue;if(!l.tk){if(!String(l.text||"").trim())continue;try{l.tk=KURO.tokenize(l.text)}catch(e){continue}}
     const j=n.querySelector(".jp");if(!j)continue;const d=document.createElement("div");d.className="dk";d.textContent=lineDk(l.tk);j.after(d);add++}
    if(add)refit()}catch(e){}
