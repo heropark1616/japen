@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4000</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4010</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -6111,6 +6111,28 @@ html body #npf .bt #nplt{width:46px;height:46px;border-radius:50%;border:0;color
 html body #npf.lm .bt #nplt{opacity:1;background:color-mix(in srgb,currentColor 20%,transparent)}
 html body #npf .bt #nplt svg{width:24px;height:24px}
 @media (prefers-reduced-motion:reduce){html body #npf,html body #npf.show .in>*:not(.grab){animation:none!important;transition:none!important}}
+
+/* ===== 재생 화면 배경: 앨범 색이 대각선으로 번지는 애플뮤직 그라데이션 (항상 어둡게) ===== */
+html body #npf,html body:not(.mood) #npf{color:#fff;background:#141414}
+html body #npf .bg,html body:not(.mood) #npf .bg{inset:-30%;filter:blur(90px) saturate(2) brightness(.62);opacity:.9;transform:scale(1.15)}
+html body #npf .shade,html body:not(.mood) #npf .shade{background:
+ radial-gradient(120% 62% at 0% 0%,var(--p1) 0%,transparent 62%),
+ radial-gradient(95% 70% at 100% 34%,var(--p2) 0%,transparent 64%),
+ radial-gradient(130% 62% at 12% 100%,var(--p4) 0%,transparent 68%),
+ linear-gradient(180deg,rgba(0,0,0,.04) 0%,rgba(0,0,0,.18) 55%,rgba(0,0,0,.46) 100%)}
+html body:not(.mood) #npf .grab{background:rgba(255,255,255,.38)}
+html body:not(.mood) #npf .xb{background:rgba(255,255,255,.16);color:#fff}
+html body:not(.mood) #npf .sk input{accent-color:#fff}
+html body:not(.mood) #npf .cs button,html body:not(.mood) #npf .cs #nppp{color:#fff}
+html body:not(.mood) #npf.lm .bt #nplt{background:rgba(255,255,255,.22)}
+html body:not(.mood) #npf #lyr .ln .jp,html body:not(.mood) #npf #lyr .ln .jp *{color:#fff!important}
+html body:not(.mood) #npf #lyr .ln .ko{color:rgba(255,255,255,.62)!important}
+html body:not(.mood) #npf #lyr .ln .jp rt{color:rgba(255,255,255,.75)!important}
+html body:not(.mood) #npf #lyr .ln .nt{color:rgba(255,255,255,.7)!important}
+html body:not(.mood) #npf #lback{background:rgba(255,255,255,.22);color:#fff}
+html body #npf .cv{border-radius:14px;width:min(100%,46vh,420px)}
+html body #npf .meta .tt{text-align:left}
+html body #npf .meta b{font-size:19px}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
@@ -6233,6 +6255,13 @@ window.renderKanjiHub=function(){const box=document.getElementById("khub");if(!b
   }catch(e){dots.classList.remove("on")}
   const sk=$("nps");if(sk)sk.style.setProperty("--pg",(sk.value/10)+"%");
  },120);
+})();
+</script>
+<script>
+(function(){
+ const F=document.getElementById("npf");if(!F)return;let last="";
+ setInterval(()=>{if(!F.classList.contains("show"))return;
+  try{const v=palVars(true),sig=JSON.stringify(v);if(sig===last)return;last=sig;Object.keys(v).forEach(k=>F.style.setProperty(k,v[k]))}catch(e){}},500);
 })();
 </script>
 </body>
