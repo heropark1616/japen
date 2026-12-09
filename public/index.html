@@ -1534,7 +1534,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4430</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4440</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -6423,6 +6423,24 @@ html body.mood #mini,html body.mood nav[role=tablist]{border:0!important}
 html body main section.card:not(.card .card)+section.card,html body main .card+.card,html body main .scope+.card,html body main .card+.scope,html body section.card:not(.card .card)+section.card{border:0!important}
 }
 html body.mood main section.card:not(.card .card)+section.card,html body.mood main .card+.card,html body.mood main .scope+.card,html body.mood main .card+.scope,html body.mood section.card:not(.card .card)+section.card{border:0!important}
+
+/* 유튜브 영상 칸이 폭 0으로 접히던 문제 */
+html body #ytwrap{width:100%!important;justify-self:stretch!important;box-sizing:border-box}
+html body.ytm #ytwrap{max-width:none!important;width:100%!important;min-width:0}
+/* 가사 직접 넣기 패널 정리 */
+html body #pastebox{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+html body #pastebox[open]{padding:0 0 4px!important}
+html body #pastebox>summary{width:fit-content}
+html body #pastebox .note{font-size:13px!important;line-height:1.5;opacity:.7;margin:10px 2px 8px!important}
+html body #pastebox textarea{display:block;width:100%;box-sizing:border-box;min-height:96px;max-height:220px;padding:12px 14px;border:0!important;border-radius:14px;background:rgba(120,120,128,.14)!important;color:inherit;font-size:15px!important;line-height:1.5;font-family:inherit;resize:vertical;outline:0}
+html body #pastebox textarea::placeholder{font-size:13px!important;opacity:.5;line-height:1.45}
+html body #pastebox #pko{min-height:64px;margin-top:8px!important}
+html body #pastebox .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 0!important}
+html body #pastebox .row .gh,html body #pastebox .row .btn{height:40px;padding:0 16px!important;border-radius:99px!important;font-size:14px!important;font-weight:600!important;border:0!important;box-shadow:none!important;white-space:nowrap}
+html body #pastebox .row .gh{background:rgba(120,120,128,.18)!important;color:inherit!important}
+html body #pastebox .row .btn{background:var(--ac,#fa2d48)!important;color:#fff!important}
+html body #pastebox #ptitle{flex:1 1 140px;min-width:0;height:40px;padding:0 14px;border:0!important;border-radius:99px;background:rgba(120,120,128,.14)!important;color:inherit;font-size:15px}
+html body #ytwrap{border:0!important;border-radius:14px!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
