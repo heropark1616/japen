@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4230</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4250</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5183,9 +5183,12 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
  const cp=(a,b)=>{const x=$(a),y=$(b);if(x&&y)x.innerHTML=y.innerHTML};
  cp("npb","b5m");cp("npf5","b5p");
  const snap=()=>{try{const b=$("lyr"),k=b.children[CUR];if(k)b.scrollTop=lyrTarget(k)}catch(e){}};
+ const npFit=el=>{const x=el.firstChild;if(!x||!x.style)return;const ov=x.scrollWidth-el.clientWidth;if(ov>4){x.style.setProperty("--d",(-ov-8)+"px");x.style.setProperty("--t",Math.max(6,(ov+40)/22)+"s");el.classList.add("run")}else{el.classList.remove("run");x.style.removeProperty("--d")}};
+ const npSet=(id,t)=>{const el=$(id);if(!el)return;if(el.dataset.t===t&&el.firstChild&&el.firstChild.className==="mqi")return;el.dataset.t=t;el.classList.add("mq");el.innerHTML='<span class="mqi"></span>';el.firstChild.textContent=t;requestAnimationFrame(()=>requestAnimationFrame(()=>npFit(el)))};
+ setInterval(()=>{if(open){npFit($("npt"));npFit($("npa"))}},900);
  const lyrFx=()=>{[60,300,800].forEach(t=>setTimeout(()=>{try{lyrFix()}catch(e){}snap()},t))};
  const upd=()=>{if(!open)return;
-  const T=window.CURT||{};$("npt").textContent=T.name||($("stitle").textContent||"재생 중");$("npa").textContent=(T.artists||[]).filter(Boolean).join(", ");
+  const T=window.CURT||{};npSet("npt",T.name||($("stitle").textContent||"재생 중"));npSet("npa",(T.artists||[]).filter(Boolean).join(", "));
   const art=(typeof ART!=="undefined"&&ART)||"";const bi=art?`url("${art}")`:"";
   if($("npcv").dataset.a!==art){$("npcv").dataset.a=art;$("npcv").style.backgroundImage=bi;$("npmc").style.backgroundImage=bi;F.querySelector(".bg").style.backgroundImage=bi}
   F.classList.toggle("paused",!!SPS.paused);ppIcon($("nppp"),SPS.paused);
@@ -6281,6 +6284,17 @@ html body #npf .immz{display:none;position:absolute;bottom:calc(16px + env(safe-
 html body #npf #immm{left:calc(50% - 72px)}
 html body #npf #immp{left:calc(50% + 32px)}
 html body #npf.imm .immz{display:flex}
+
+/* 몰입 모드 버튼: 오른쪽 가장자리 세로 (＋ − 컨트롤) */
+html body #npf #immbtn,html body #npf .immz{left:auto!important;right:12px!important;bottom:auto!important;transform:none!important;width:38px!important;height:38px!important}
+html body #npf #immp{top:calc(50% - 63px)!important}
+html body #npf #immm{top:calc(50% - 19px)!important}
+html body #npf #immbtn{top:calc(50% + 25px)!important}
+html body #npf.imm #lyr{padding-right:62px!important}
+
+html body #npf .tt{min-width:0;flex:1}
+html body #npf .tt #npt,html body #npf .tt #npa{display:block;overflow:hidden;white-space:nowrap;text-overflow:clip!important;max-width:100%}
+html body #npf .tt .mqi{display:inline-block;white-space:nowrap}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
