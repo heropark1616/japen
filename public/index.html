@@ -1533,11 +1533,11 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4320</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4330</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
-<div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button><a class="gh" id="kpnv" target="_blank" rel="noopener" style="text-decoration:none">네이버 일본어사전</a></div></div>
+<div id="kpop" hidden role="dialog" aria-label="한자 단어 정보"><button class="gh" id="kpx" aria-label="닫기">✕</button><div id="kpw"></div><div id="kpr"></div><div id="kpm"></div><div id="kps" class="sm"></div><div class="row" style="margin-top:6px"><button class="gh" id="kpsay">🔊 듣기</button><button class="gh" id="kpcopy">복사</button><a class="gh" id="kpnv" target="_blank" rel="noopener" style="text-decoration:none">네이버 일본어사전</a></div></div>
 
 
 <div id="onb" hidden role="dialog" aria-modal="true" aria-label="사용 안내">
@@ -1578,7 +1578,7 @@ button,.gh{font-weight:600}
   <div id="mwhere"></div>
   <div id="mch" class="quiz" hidden><div class="ch"></div></div>
   <div id="mfb" hidden><div id="mfbt" style="font-weight:800;margin:8px 0 2px"></div><div id="mfbs" class="sm"></div><button class="btn" id="mcont" style="margin-top:8px;width:100%">계속</button></div>
-  <div class="row" style="justify-content:center"><button class="gh" id="mshow">뜻 보기</button><button class="gh" id="mspeak">🔊</button><button class="gh" id="mknow">외웠어요</button><button class="btn" id="mok" hidden>알아요 ✔</button><button class="gh" id="mmiss" hidden>몰라요 ✖</button></div>
+  <div class="row" style="justify-content:center"><button class="gh" id="mshow">뜻 보기</button><button class="gh" id="mspeak">🔊</button><button class="gh" id="mcopy">복사</button><button class="gh" id="mknow">외웠어요</button><button class="btn" id="mok" hidden>알아요 ✔</button><button class="gh" id="mmiss" hidden>몰라요 ✖</button></div>
   <div class="row" style="justify-content:center"><button class="gh" id="mprev">◀</button><button class="gh" id="mclose">닫기</button><button class="gh" id="mnext">▶</button></div>
  </div>
 </div>
@@ -6332,6 +6332,28 @@ html body #npf #immp{top:auto!important;bottom:calc(92px + env(safe-area-inset-b
 html body #npf.imm #lyr{padding-right:52px!important}
 
 html body #npf.imm #lyr{padding:8vh 24px 46vh!important}
+
+/* 단어·문형 글자는 길게 눌러 선택·복사 가능 */
+@media (pointer:coarse){#mw,#mr,#mm,#kpw,#kpr,#kpm,#nbody,#nbody *,.hrow .hj,.hrow .hr,.hrow .hm,.pat,.pat *,#khub .hj,#khub .kr,#khub .km,#vhl .hj,#vhl .hr,#vhl .hm{-webkit-user-select:text!important;user-select:text!important}}
+
+/* 이 곡의 노트: 한 겹으로 평평하게, 읽기 쉽게 */
+html body #ntabs{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px;scrollbar-width:none;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #ntabs::-webkit-scrollbar{display:none}
+html body #ntabs button{flex:none;white-space:nowrap;background:transparent!important;color:var(--mute)!important;border:0!important;box-shadow:none!important;padding:8px 14px;font-weight:600}
+html body #ntabs button[aria-selected=true]{background:color-mix(in srgb,var(--ink) 16%,transparent)!important;color:var(--ink)!important}
+html body #nbody .pat{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:18px 0!important;margin:0!important;border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)!important}
+html body #nbody .pat .h{gap:8px;margin-bottom:6px}
+html body #nbody .num{width:22px!important;height:22px!important;min-width:22px;font-size:12px!important;background:color-mix(in srgb,var(--ink) 16%,transparent)!important;color:var(--ink)!important;box-shadow:none!important}
+html body #nbody .pat .lab{background:color-mix(in srgb,var(--ink) 11%,transparent);color:var(--ink);border-radius:10px;padding:2px 9px;font-size:13px;font-weight:600}
+html body #nbody .pat .ja{font-size:21px;font-weight:600;margin-top:6px}
+html body #nbody .pat>.sm{font-size:15px;color:var(--mute);margin-top:2px}
+html body #nbody .pat .why{font-size:15px;line-height:1.6;margin-top:8px;color:color-mix(in srgb,var(--ink) 82%,transparent)}
+html body #nbody .where{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13px;color:var(--mute)}
+html body #nbody .where a{text-decoration:none!important;color:var(--ink)!important;background:color-mix(in srgb,var(--ink) 10%,transparent);border-radius:12px;padding:4px 10px;font-size:13px}
+html body #nbody .pat>button.gh{background:color-mix(in srgb,var(--ink) 9%,transparent)!important;border:0!important;box-shadow:none!important;padding:7px 14px;font-size:13.5px;margin-top:10px!important}
+html body #nbody .chips .chip{background:color-mix(in srgb,var(--ink) 9%,transparent)!important;border:0!important;box-shadow:none!important;color:var(--ink)!important}
+html body #nbody .chips .chip .tag{background:color-mix(in srgb,var(--ink) 14%,transparent)!important;color:var(--mute)!important}
+html body #nbody .note{font-size:15px;color:var(--mute)}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
@@ -6628,6 +6650,15 @@ document.querySelectorAll("#vkseg button").forEach(b=>b.onclick=()=>window.__set
 <script>
 (function(){const upd=()=>{const sk=document.getElementById("nps");if(sk)sk.style.setProperty("--pg",(sk.value/10)+"%")};
  setInterval(upd,100);const sk=document.getElementById("nps");if(sk){sk.addEventListener("input",upd);}})();
+</script>
+<script>
+(function(){
+ const flash=t=>{let e=document.getElementById("cpflash");if(!e){e=document.createElement("div");e.id="cpflash";e.style.cssText="position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99997;padding:9px 16px;border-radius:20px;background:rgba(30,30,34,.92);color:#fff;font:600 14px -apple-system,system-ui,sans-serif;opacity:0;transition:opacity .2s;pointer-events:none";document.body.appendChild(e)}
+  e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>{e.style.opacity=0},1400)};
+ const copy=async txt=>{try{await navigator.clipboard.writeText(txt);flash("복사했어요")}catch(e){const a=document.createElement("textarea");a.value=txt;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();flash(ok?"복사했어요":"복사하지 못했어요")}};
+ const val=(w,r,m)=>{const g=i=>((document.getElementById(i)||{}).textContent||"").trim();const a=g(w),b=g(r),c=g(m);return [a,b&&b!==a?"("+b+")":"",c].filter(Boolean).join(" ")};
+ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#mcopy,#kpcopy");if(!b)return;e.stopPropagation();copy(b.id==="mcopy"?val("mw","mr","mm"):val("kpw","kpr","kpm"))},true);
+})();
 </script>
 </body>
 </html>
