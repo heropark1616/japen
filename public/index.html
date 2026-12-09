@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4340</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4370</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -5186,7 +5186,7 @@ document.addEventListener("click",e=>{if(e.target.closest("nav[role=tablist] but
   if(LINES.length&&(LINES.length!==lastN||STITLE!==lastT)){lastN=LINES.length;lastT=STITLE;ly.classList.remove("fresh");void ly.offsetWidth;ly.classList.add("fresh");setTimeout(()=>ly.classList.remove("fresh"),1600)}
  }catch(e){}},400)})();
 </script>
-<div id="npf" aria-hidden="true" role="dialog" aria-label="재생 중"><button id="immm" class="immz" aria-label="가사 작게">−</button><button id="immp" class="immz" aria-label="가사 크게">+</button><button id="immbtn" aria-label="컨트롤 보기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button><div class="bg"></div><div class="shade"></div><div class="in" id="npin">
+<div id="npf" aria-hidden="true" role="dialog" aria-label="재생 중"><div id="immbar"><button id="immp" class="immz" aria-label="가사 크게"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d='M12 5v14M5 12h14'/></svg></button><button id="immm" class="immz" aria-label="가사 작게"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d='M5 12h14'/></svg></button><button id="immbtn" aria-label="컨트롤 보기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d='M6 15l6-6 6 6'/></svg></button></div><div class="bg"></div><div class="shade"></div><div class="in" id="npin">
  <div class="grab" id="npgrab"></div>
  <div class="cvw" id="npcvw"><div class="cv" id="npcv"></div></div>
  <div class="meta" id="npmeta"><div class="mc" id="npmc"></div><div class="tt"><b id="npt"></b><span id="npa"></span></div><button class="xb" id="npx" aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg></button></div>
@@ -6187,7 +6187,7 @@ html body #npf.dkon #lyr .ln .dk{font-size:calc(14.5px*var(--ls,1));font-weight:
 html body #npf #lyr .ln .ko{font-size:calc(18px*var(--ls,1))!important;font-weight:600!important;opacity:.62;margin-top:5px!important}
 html body #npf .bt #nplt{width:40px;height:40px}
 html body #npf .bt #nplt svg{width:21px;height:21px}
-body.npopen nav[role=tablist],body.npopen #mini,body.npopen #minihandle{view-transition-name:none!important}
+body.npopen nav[role=tablist],body.npopen #mini,body.npopen #minihandle,body.npopen #learnseg{view-transition-name:none!important}
 
 /* 읽기 표: 넓은 표는 단위를 골라 두 칸으로 크게, 고정 칸 없음 */
 html body #reftab .rt.wide{width:100%!important;min-width:0}
@@ -6362,6 +6362,22 @@ html body .sub .sb2 .opts{display:flex;align-items:center;gap:10px;flex-wrap:wra
 html body .sub .sb2 .opts .gh{font-size:13.5px;padding:7px 14px;background:color-mix(in srgb,var(--ink) 10%,transparent)!important;border:0!important;box-shadow:none!important}
 html body .sub .sb2 #offv{min-width:58px;text-align:center;font-weight:700;color:var(--ink)}
 html body .sub .sb2>.sm{margin-top:8px;font-size:12.5px;color:var(--mute)}
+
+/* 몰입 모드 버튼: 하나의 작은 유리 캡슐 */
+html body #npf #immbar{display:none;position:absolute;right:12px;bottom:calc(18px + env(safe-area-inset-bottom));flex-direction:column;align-items:center;gap:2px;padding:4px;border-radius:20px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:30;opacity:.7}
+html body #npf.imm #immbar{display:flex}
+html body #npf #immbar button,html body #npf #immbar #immp,html body #npf #immbar #immm,html body #npf #immbar #immbtn{display:flex!important;position:static!important;top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;transform:none!important;width:34px!important;height:34px!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:rgba(255,255,255,.88)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;align-items:center;justify-content:center;opacity:1!important}
+html body #npf #immbar button:active{background:rgba(255,255,255,.18)!important}
+html body #npf #immbar #immbtn{border-top:1px solid rgba(255,255,255,.14)!important;border-radius:0 0 17px 17px!important;margin-top:2px!important}
+html body #npf #immbar svg{width:16px;height:16px}
+
+/* 번역/발음/후리가나 버튼: 가사 위에서 항상 눌리게 */
+html body #npf .fb{z-index:40!important}
+html body #npf:not(.imm) .fb{pointer-events:auto!important}
+
+/* 재생 화면: 뒤 화면 요소가 위로 비치지 않게, 하단 버튼은 가사 영역 밖으로 */
+html body.npopen #learnseg{visibility:hidden}
+html body #npf .fb{bottom:10px!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
@@ -6571,7 +6587,7 @@ document.querySelectorAll("#vkseg button").forEach(b=>b.onclick=()=>window.__set
  setInterval(()=>{
   if(!document.body.classList.contains("dkon"))return;
   try{const b=document.getElementById("lyr");let add=0;
-   for(let i=0;i<LINES.length;i++){const n=b.children[i],l=LINES[i];if(!n||!l||!l.tk||n.querySelector(".dk"))continue;
+   for(let i=0;i<LINES.length;i++){const n=b.children[i],l=LINES[i];if(!n||!l||n.querySelector(".dk"))continue;if(!l.tk){if(!String(l.text||"").trim())continue;try{l.tk=KURO.tokenize(l.text)}catch(e){continue}}
     const j=n.querySelector(".jp");if(!j)continue;const d=document.createElement("div");d.className="dk";d.textContent=lineDk(l.tk);j.after(d);add++}
    if(add)refit()}catch(e){}
  },600);
