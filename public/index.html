@@ -1534,7 +1534,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4420</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4430</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3144,12 +3144,14 @@ async function playUri(uri){
   try{await spApi("/me/player",{method:"PUT",body:JSON.stringify({device_ids:[d.id],play:false})})}catch(e){}
   await new Promise(r=>setTimeout(r,500));
   await spApi("/me/player/play?device_id="+d.id,{method:"PUT",body})};
- try{await send(DEVID)}catch(e){if(e&&(e.status===500||e.status===502||e.status===503||e.status===409)){await new Promise(r=>setTimeout(r,900));await send(DEVID)}else throw e}
+ /* 이미 재생 중인 기기가 있으면 그 기기로 바로 보내요 (곡을 중간에 바꿀 때 웹 플레이어로 잘못 가는 걸 막아요) */
+ let TGT=DEVID;try{const dl=await spApi("/me/player/devices");const ds=(dl&&dl.devices||[]).filter(x=>!x.is_restricted&&x.id),ext=ds.filter(x=>x.id!==DEVID);const pk=ext.find(x=>x.is_active)||ext.find(x=>/smartphone|tablet|computer/i.test(x.type))||ext[0]||ds.find(x=>x.is_active);if(pk)TGT=pk.id}catch(e){}
+ try{await send(TGT)}catch(e){if(e&&(e.status===500||e.status===502||e.status===503||e.status===409)){await new Promise(r=>setTimeout(r,900));await send(TGT)}else throw e}
  /* 재생 상태가 새 곡으로 확인되는지만 조용히 지켜봐요. 확인되지 않을 때만 한 번 다시 보내요 */
  (async()=>{
   await new Promise(r=>setTimeout(r,7000));
   if(my!==PLAYSEQ||SEEN===id||ALIAS[SEEN]===id||!PEND)return;
-  try{await send(DEVID)}catch(e){return}
+  try{await send(TGT)}catch(e){return}
   await new Promise(r=>setTimeout(r,6000));
   if(my===PLAYSEQ&&PEND&&PEND.id===id){PEND=null;spMsg("곡이 바로 시작되지 않았어요. Spotify 앱이 꺼져 있거나 잠들어 있을 수 있어요.","https://open.spotify.com/track/"+id)}
  })();
