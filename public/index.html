@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4290</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4320</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -3308,7 +3308,7 @@ const LYR_ANCH=.3;
 let LYR_AT=0;
 let LYR_FT=0;function lyrFix(){if(Date.now()<LYR_USER)return;if(CUR<0){const box=$("lyr"),f=box.children[0];if(f){const t=lyrTarget(f);if(Math.abs(t-box.scrollTop)>2)box.scrollTop=t}return}const w=1600-(Date.now()-LYR_AT);if(w>0){clearTimeout(LYR_FT);LYR_FT=setTimeout(lyrFix,w+30);return}const box=$("lyr"),el=box.children[CUR];if(!el)return;const t=lyrTarget(el);if(Math.abs(t-box.scrollTop)>2)box.scrollTop=t}
 (function(){let q=0;try{new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;lyrFix()})}).observe($("lyr"),{subtree:true,characterData:true,childList:true})}catch(e){}})();
-function lyrTarget(el){const box=$("lyr");const im=document.getElementById("npf")&&document.getElementById("npf").classList.contains("imm");return Math.max(0,el.offsetTop+el.offsetHeight/2-box.clientHeight*(im?.36:.5)+(!im&&box.clientHeight>380?18:0))}
+function lyrTarget(el){const box=$("lyr");const im=document.getElementById("npf")&&document.getElementById("npf").classList.contains("imm");return Math.max(0,el.offsetTop+el.offsetHeight/2-box.clientHeight*(window.__LF==null?(im?.36:.5):window.__LF)+(!im&&box.clientHeight>380?18:0))}
 function lyrDist(idx){const k=$("lyr").children;for(let i=0;i<k.length;i++){k[i].style.setProperty("--d",idx<0?0:Math.min(Math.abs(i-idx),6))}}
 function lyrGo(idx,first){
  const box=$("lyr"),kids=box.children,el=kids[idx];if(!el)return;
@@ -6322,6 +6322,16 @@ html body #npf.dkon #lyr .ln .dk{color:inherit!important;opacity:.62!important;f
 html body #npf.dkon #lyr .ln.on .dk{opacity:.95!important}
 html body #npf.dkon #lyr .ln.on .ko{opacity:.8!important}
 html body #npf.dkon #stage.usr .ln .dk{opacity:.8!important}
+
+/* 몰입 모드 버튼: 오른쪽 아래 구석, 작고 흐리게 */
+html body #npf #immbtn,html body #npf .immz{top:auto!important;left:auto!important;right:12px!important;width:30px!important;height:30px!important;font-size:18px!important;opacity:.5;background:rgba(255,255,255,.09)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+html body #npf #immbtn svg{width:15px;height:15px}
+html body #npf #immbtn{top:auto!important;bottom:calc(16px + env(safe-area-inset-bottom))!important}
+html body #npf #immm{top:auto!important;bottom:calc(54px + env(safe-area-inset-bottom))!important}
+html body #npf #immp{top:auto!important;bottom:calc(92px + env(safe-area-inset-bottom))!important}
+html body #npf.imm #lyr{padding-right:52px!important}
+
+html body #npf.imm #lyr{padding:8vh 24px 46vh!important}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
@@ -6577,11 +6587,15 @@ document.querySelectorAll("#vkseg button").forEach(b=>b.onclick=()=>window.__set
 (function(){
  const F=document.getElementById("npf");if(!F)return;
  let last=Date.now(),sx=0,sy=0,mv=false,wasImm=false,sup=false,touch=false;
- const refit=()=>{[120,420,700].forEach(t=>setTimeout(()=>{try{lyrFix()}catch(e){}try{const b=document.getElementById("lyr"),k=b.children[CUR];if(k&&!document.getElementById("stage").classList.contains("usr"))b.scrollTop=lyrTarget(k)}catch(e){}},t))};
+ let raf=0;const refit=()=>{cancelAnimationFrame(raf);const t0=performance.now();
+  const step=now=>{const tg=F.classList.contains("imm")?.36:.5;let f=window.__LF==null?.5:window.__LF;f+=(tg-f)*.13;if(Math.abs(tg-f)<.003)f=tg;window.__LF=f;
+   try{const b=document.getElementById("lyr"),k=b.children[CUR];if(k&&!document.getElementById("stage").classList.contains("usr")&&Date.now()>=LYR_USER)b.scrollTop=lyrTarget(k)}catch(e){}
+   if(f!==tg&&now-t0<1600)raf=requestAnimationFrame(step);else{try{lyrFix()}catch(e){}}};
+  raf=requestAnimationFrame(step)};
  const hide=()=>{if(!F.classList.contains("imm")&&F.classList.contains("lm")){F.classList.add("imm");refit()}};
  const show=()=>{if(F.classList.contains("imm")){F.classList.remove("imm");refit()}last=Date.now()};
  const inLyr=e=>!!(e.target&&e.target.closest&&e.target.closest("#nplw"));
- const isW=e=>!!(e.target&&e.target.closest&&e.target.closest("mark,.pc"));
+ const isW=e=>!!(e.target&&e.target.closest&&e.target.closest("mark,.pc,.ln"));
  const isB=e=>!!(e.target&&e.target.closest&&e.target.closest("#immbtn"));
  const isZ=e=>!!(e.target&&e.target.closest&&e.target.closest(".immz"));
  const zs=d=>{try{setLS(d)}catch(x){}};
