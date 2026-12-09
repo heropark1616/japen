@@ -1533,7 +1533,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3980</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3990</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2798,7 +2798,7 @@ function palVars(dark){
  const dn=Math.min(1,(P.dk||0)/.55);
  const hs=[A.h,B.h,(A.h+B.h)/2,A.h-14],ss=[A.s,B.s,(A.s+B.s)/2,A.s];
  for(let i=0;i<4;i++){
-  if(dark){let hh=hs[i],sat=Math.round(Math.min(80,Math.max(52,(ss[i]||.5)*100*.95)));let L=[34,25,29,18][i]*(1-.2*dn);
+  if(dark){let hh=hs[i],sat=Math.round(Math.min(88,Math.max(62,(ss[i]||.5)*100*1.05)));let L=[42,32,37,24][i]*(1-.14*dn);
    /* 노랑·올리브 계열은 어두우면 탁한 똥색이 되므로 호박빛으로 옮기고 밝기·채도를 올림 */
    if(hh>=45&&hh<65){hh=36+(hh-45)*.08;L+=[12,9,10,4][i];sat=Math.max(sat,70)}else if(hh>=65&&hh<=110){L+=[10,8,9,4][i];sat=Math.max(sat,58)}else if(hh>=18&&hh<45){L+=[8,6,7,2][i];sat=Math.max(sat,64)}
    out["--p"+(i+1)]=`hsl(${Math.round(hh)} ${sat}% ${L}%)`}
@@ -2817,7 +2817,7 @@ function syncMood(){
  try{palVars(false)}catch(e){}if(TH&&window.__palA!=null){AC=window.__palA;H=window.__palA}
  if(on){
   const warm=H>=18&&H<65,h=(H>=45&&H<65)?36+(H-45)*.08:H,cs=0;
-  const v=Object.assign({"--bg":`hsl(${h} ${cs+4}% 6%)`,"--card":`hsl(${h} ${cs}% 14% / .78)`,"--stage":`hsl(${h} ${cs}% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} ${Math.round(cs*.7)}% 80%)`,"--line":`hsla(${h},${cs}%,85%,.2)`,"--soft":`hsl(${h} ${cs}% 24% / .75)`,"--ac":SONGON?`hsl(${AC} 60% 72%)`:"hsl(0 0% 44%)","--acx":SONGON?`hsl(${AC} 45% 10%)`:"#fff","--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
+  const v=Object.assign({"--bg":SONGON?`hsl(${h} 52% 11%)`:`hsl(${h} ${cs+4}% 6%)`,"--card":`hsl(${h} ${cs}% 14% / .78)`,"--stage":`hsl(${h} ${cs}% 11% / .6)`,"--ink":"#f5f5f7","--mute":`hsl(${h} ${Math.round(cs*.7)}% 80%)`,"--line":`hsla(${h},${cs}%,85%,.2)`,"--soft":`hsl(${h} ${cs}% 24% / .75)`,"--ac":SONGON?`hsl(${AC} 60% 72%)`:"hsl(0 0% 44%)","--acx":SONGON?`hsl(${AC} 45% 10%)`:"#fff","--shd":"rgba(0,0,0,.45)","--tb":"hsl(42 45% 32%)","--g1":"hsl(214 32% 30%)","--g2":"hsl(150 24% 26%)","--g3":"hsl(285 22% 30%)"},palVars(true));
   if(!SONGON){["--p1","--p2","--p3","--p4"].forEach(k=>v[k]="rgba(120,120,128,.14)")}
   Object.keys(v).forEach(k=>r.setProperty(k,v[k]));
  }else{
@@ -6047,6 +6047,16 @@ html body .rt td .jp{font-weight:500!important}
 html body,html body button,html body input,html body textarea,html body select{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Apple SD Gothic Neo","Hiragino Sans","Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif!important;-webkit-font-smoothing:antialiased;letter-spacing:-.011em}
 html body h1,html body h2,html body h3,html body h4,html body .sh,html body #npf .tt{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Apple SD Gothic Neo","Pretendard Variable",system-ui,sans-serif!important;font-weight:700;letter-spacing:-.022em}
 html body #lyr .ln .ko{font-weight:500!important}
+body.fx.mood #bgfx{opacity:1}
+body.fx.mood #bgfx i{opacity:.95;filter:saturate(1.25)}
+body.fx.mood #bgfx .b1{background:radial-gradient(circle,var(--p1) 0%,transparent 68%)}
+body.fx.mood #bgfx .b2{background:radial-gradient(circle,var(--p2) 0%,transparent 68%)}
+body.fx.mood #bgfx .b3{background:radial-gradient(circle,var(--p3) 0%,transparent 68%)}
+body.fx.mood #bgfx .b4{background:radial-gradient(circle,var(--p4) 0%,transparent 68%)}
+body.mood #bgvig{background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.45))!important}
+body.mood #bgart{opacity:.28!important;filter:blur(60px) saturate(1.6)}
+body.fx:not(.mood) #bgfx{opacity:.85!important}
+body.fx:not(.mood) #bgfx i{filter:saturate(1.2)}
 </style>
 <script>
 /* 곡이 바뀌면 이전 곡의 단어 팝업/선택 표시를 항상 지운다 */
