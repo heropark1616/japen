@@ -1532,7 +1532,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3890</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-3900</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -4845,8 +4845,8 @@ function secHTML(P,title,color,L){
  let cur=true,h=`<div class="phead" style="background:${color}">${esc(title)}</div><div class="ptrack">`;
  L.forEach((l,i)=>{
   const st=P.done[l.id]||0,unlocked=i===0||P.done[L[i-1].id],isCur=unlocked&&!st&&cur;if(isCur)cur=false;
-  const off=[0,36,54,36][i%4],ic=l.kind==="w"?(l.id.includes("ws")?"어":"어"):l.kind==="s"?"문":l.kind==="v"?"동":l.kind==="n"?"수":"복";
-  h+=`<div class="pn-row" style="margin-left:${off}px"><button class="pn ${st?"done":""} ${isCur?"cur":""} ${unlocked?"":"lock"}" data-l="${l.id}" ${unlocked?"":"disabled"} style="--c:${color}">${unlocked?ic:"–"}</button><div><b>${esc(l.title)}</b>${l.sub?`<span class="sm"> · ${esc(l.sub)}</span>`:""}<div class="sm">${st?"★".repeat(st)+"☆".repeat(3-st):unlocked?(isCur?"시작하기":"도전"):"이전 레슨을 끝내세요"}</div></div></div>`;
+  const off=[0,36,54,36][i%4],ic=l.kind==="w"?(l.id.includes("ws")?"📝":"📘"):l.kind==="s"?"💬":l.kind==="v"?"🔤":l.kind==="n"?"🔢":"🔁";
+  h+=`<div class="pn-row" style="margin-left:${off}px"><button class="pn ${st?"done":""} ${isCur?"cur":""} ${unlocked?"":"lock"}" data-l="${l.id}" ${unlocked?"":"disabled"} style="--c:${color}">${unlocked?ic:"🔒"}</button><div><b>${esc(l.title)}</b>${l.sub?`<span class="sm"> · ${esc(l.sub)}</span>`:""}<div class="sm">${st?"★".repeat(st)+"☆".repeat(3-st):unlocked?(isCur?"시작하기":"도전"):"이전 레슨을 끝내세요"}</div></div></div>`;
  });
  return h+`</div>`;
 }
@@ -4855,7 +4855,7 @@ function renderPath(){
  const P=pathGet(),lv=Math.floor(P.xp/100)+1;
  let h=`<div class="pst"><span class="pill">Lv ${lv}</span><div class="gbar" style="flex:1;margin:0"><i style="width:${P.xp%100}%"></i></div><span class="sm">${P.xp%100}/100 XP</span></div>`;
  const wm=wmGet(),wk=allWords().filter(v=>wm[kkey(v)]!==undefined&&wm[kkey(v)]<=2).sort((a,b)=>wm[kkey(a)]-wm[kkey(b)]);
- h+=`<div class="pnode weak ${wk.length?"":"off"}" id="pweak"><button class="pn0" aria-label="헷갈리는 단어">복</button><div><b>헷갈리는 단어 복습</b><div class="sm">${wk.length?`틀리기 쉬운 단어 ${Math.min(8,wk.length)}개로 연습해요`:"레슨을 하다 보면 헷갈리는 단어가 여기 모여요"}</div></div></div>`;
+ h+=`<div class="pnode weak ${wk.length?"":"off"}" id="pweak"><button class="pn0" aria-label="헷갈리는 단어">💪</button><div><b>헷갈리는 단어 복습</b><div class="sm">${wk.length?`틀리기 쉬운 단어 ${Math.min(8,wk.length)}개로 연습해요`:"레슨을 하다 보면 헷갈리는 단어가 여기 모여요"}</div></div></div>`;
  h+=`<div class="pnode kana" id="pkana"><button class="pn0" aria-label="가나 익히기">あ</button><div><b>히라가나·가타카나 익히기</b><div class="sm">글자부터 차근차근 — 가나 연습으로 이동</div></div></div>`;
  [...SEL].sort((a,b)=>a-b).forEach(u=>{const U=UNITS[u-1];h+=secHTML(P,`${u}과 · ${U.t||""}`,"var(--ac)",lessonsOf(u))});
  h+=secHTML(P,"수 표현 (인원·시간·날짜·엔)","var(--ac)",numLessons());
