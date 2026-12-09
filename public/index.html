@@ -1346,7 +1346,7 @@ button,.gh{font-weight:600}
   <div id="spbox"></div>
   <div id="spsearch" hidden>
    <div class="row"><input type="text" id="q" placeholder="곡 제목, 가수 검색 (로그인 없이 가사 찾기)"><button class="btn" id="qgo" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button></div>
-   <div class="srcm" id="srcmode" role="tablist" aria-label="검색 방식"><button type="button" data-m="lyr" aria-pressed="true">가사·Spotify 검색</button><button type="button" data-m="yt" aria-pressed="false">▶ YouTube 검색</button></div>
+   <div class="srcm" id="srcmode" role="tablist" aria-label="검색 방식"><button type="button" data-m="lyr" aria-pressed="true">Spotify 재생</button><button type="button" data-m="lo" aria-pressed="false">가사만 검색</button><button type="button" data-m="yt" aria-pressed="false">▶ YouTube</button></div>
    <p class="note" id="autohint" style="margin:6px 0 0" hidden></p>
    <div class="chips" id="samples" hidden></div>
    <ul class="res" id="reslist"></ul>
@@ -1534,7 +1534,7 @@ button,.gh{font-weight:600}
  <section class="card" id="exres" hidden></section>
 </div>
 
-<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4440</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
+<footer data-build="1207-0245">교과서 어휘·문장은 「고등학교 일본어 회화」 교사용 교재의 어휘 색인과 단원 첫머리 의사소통 기본 표현을 학습용으로 정리한 거예요. 가사의 저작권은 각 권리자에게 있어요.<br><span class="sm">빌드 1208-4450</span> · 일본어 사전 뜻은 <a href="https://github.com/kongchu2/jmdict-ko" target="_blank" rel="noopener">JMdict-ko</a>(CC BY-SA 4.0, JMdict © EDRDG 기반, AI 번역)를 사용해요.</footer>
 </div>
 
 <div id="lsn" hidden role="dialog" aria-label="레슨"><div class="lh"><button class="gh" id="lx">✕</button><div class="gbar" style="flex:1;margin:0"><i id="lbar"></i></div><span id="lxp" class="sm"></span></div><div id="lbody"></div><div id="lfoot"></div></div>
@@ -2984,18 +2984,18 @@ $("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){clearT
 let QT=null;
 $("q").addEventListener("input",()=>{clearTimeout(QT);if(SRCM==="yt")return;const v=$("q").value.trim();if(v.length<2){$("reslist").innerHTML="";return}QT=setTimeout(doSearch,600)});
 $("qgo").onclick=doSearch;
-let SRCM="lyr";try{SRCM=localStorage.getItem("ut_srcm")==="yt"?"yt":"lyr"}catch(e){}
+let SRCM="lyr";try{const _m=localStorage.getItem("ut_srcm");SRCM=_m==="yt"||_m==="lo"?_m:"lyr"}catch(e){}
 function setSrcm(m){SRCM=m;try{localStorage.setItem("ut_srcm",m)}catch(e){}
  document.querySelectorAll("#srcmode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
- $("q").placeholder=m==="yt"?"YouTube(음원)에서 찾을 곡 제목, 가수 · 링크를 붙여 넣어도 돼요":"곡 제목, 가수 검색 (로그인 없이 가사 찾기)";
+ $("q").placeholder=m==="yt"?"YouTube(음원)에서 찾을 곡 제목, 가수 · 링크를 붙여 넣어도 돼요":m==="lo"?"가사만 찾기: 곡 제목, 가수":"Spotify로 틀 곡 제목, 가수";
  const yr=$("ytres");if(m==="yt"){$("reslist").innerHTML=""}else if(yr)yr.innerHTML=""}
-document.querySelectorAll("#srcmode button").forEach(b=>b.onclick=()=>{setSrcm(b.dataset.m);if(b.dataset.m==="yt"&&$("q").value.trim())doSearch()});
+document.querySelectorAll("#srcmode button").forEach(b=>b.onclick=()=>{setSrcm(b.dataset.m);if($("q").value.trim())doSearch()});
 setSrcm(SRCM);
 async function doSearch(){
  const q=$("q").value.trim();if(!q)return;
  if(/youtu/i.test(q)&&ytId(q)){$("qerr").hidden=true;spMsg("");try{await mountYT(ytId(q))}catch(e){spMsg(e.message)}return}
  if(SRCM==="yt"){$("qerr").hidden=true;$("reslist").innerHTML="";return ytSearchRun(q,$("srcmode"))}
- if(!SPTOK)return doLyricSearch(q);
+ if(!SPTOK||SRCM==="lo")return doLyricSearch(q);
  $("qerr").hidden=true;$("reslist").innerHTML="<li class='sm'>검색 중…</li>";
  try{
   const j=await spApi("/search?type=track&limit=10&q="+encodeURIComponent(q));
